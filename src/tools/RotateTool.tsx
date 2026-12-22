@@ -1,0 +1,121 @@
+import { useEffect, useState } from "react";
+import { RotateCw } from "lucide-react";
+import { degrees } from "pdf-lib";
+import { Dropzone } from "../components/Dropzone";
+import { Button, Field, Input, Skeleton } from "../components/ui";
+import { ResultCard, ToolPage, useSingleFile, canvasToDataUrl } from "./shared";
+import { useProcessor } from "./useProcessor";
+import { loadPdf, renderPages } from "../lib/pdf";
+import { baseName } from "../lib/utils";
+
+export default function RotateTool() {
+  const { file, onFiles } = useSingleFile();
+  const [thumbs, setThumbs] = useState<string[]>([]);
+  const [rotations, setRotations] = useState<number[]>([]);
+  const [name, setName] = useState("rotated");
+  const [loading, setLoading] = useState(false);
+  const { busy, result, run, reset } = useProcessor({ id: "rotate", name: "Rotate PDF" });
+
+  useEffect(() => {
+    let alive = true;
+    if (!file) {
+      setThumbs([]);
+      setRotations([]);
+      return;
+    }
+    setName(`${baseName(file.name)}-rotated`);
+    setLoading(true);
+    (async () => {
+      const doc = await loadPdf(file.bytes);
+      const pages = Array.from({ length: Math.min(doc.getPageCount(), 60) }, (_, i) => i + 1);
+      const canvases = await renderPages(file.bytes, pages, 0.45);
+      if (!alive) return;
+      setThumbs(canvases.map(canvasToDataUrl));
+      setRotations(pages.map(() => 0));
+      setLoading(false);
+    })().catch(() => {
+      if (alive) setLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [file]);
+
+  const rotate = (i: number) =>
+    setRotations((prev) => prev.map((r, j) => (j === i ? (r + 90) % 360 : r)));
+
+  const apply = () =>
+    run(async () => {
+      if (!file) throw new Error("Choose a PDF first");
+      const doc = await loadPdf(file.bytes);
+      doc.getPages().forEach((page, i) => {
+        const extra = rotations[i] ?? 0;
+        if (extra) page.setRotation(degrees((page.getRotation().angle + extra) % 360));
+      });
+      return {
+        name: `${name.trim() || "rotated"}.pdf`,
+        mime: "application/pdf",
+        bytes: await doc.save(),
+      };
+    });
+
+  const anyRotation = rotations.some((r) => r !== 0);
+
+  return (
+    <ToolPage
+      title="Rotate PDF"
+      description="Tap a page to turn it 90 degrees. The file is fixed when you save."
+      action={
+        <Button className="w-full" disabled={!file || !anyRotation} loading={busy} onClick={apply}>
+          Save rotated PDF
+        </Button>
+      }
+    >
+      {file ? (
+        <>
+          {loading ? (
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="status" aria-label="Loading page previews">
+              {Array.from({ length: 8 }, (_, i) => (
+                <Skeleton key={i} className="aspect-[3/4]" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {thumbs.map((t, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => rotate(i)}
+                  aria-label={`Rotate page ${i + 1}, currently ${rotations[i] ?? 0} degrees`}
+                  className="relative overflow-hidden rounded-sm border border-border bg-white"
+                >
+                  <img
+                    src={t}
+                    alt=""
+                    className="w-full transition-transform duration-base"
+                    style={{ transform: `rotate(${rotations[i] ?? 0}deg)` }}
+                  />
+                  <span className="absolute right-1 top-1 rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-muted">
+                    {i + 1}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+          <Field label="Output filename" htmlFor="rotate-name">
+            <Input id="rotate-name" value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+        </>
+      ) : (
+        <Dropzone
+          accept="application/pdf"
+          icon={<RotateCw className="h-6 w-6" />}
+          title="Select PDF"
+          hint="Tap to start rotating"
+          onFiles={onFiles}
+        />
+      )}
+    </ToolPage>
+  );
+}

@@ -1,0 +1,51 @@
+feature,area,priority,original,clone,notes
+Tool dashboard with 17 tools,home,must,yes,no,
+Search tools by name and description,home,must,yes,no,
+Merge PDFs,merge,must,yes,no,
+Split by visual page selection,split,must,yes,no,
+Split into one document or separate files,split,must,yes,no,
+Compress with 3 strategies,compress,must,yes,no,High quality / Standard / Smallest with tier details
+Protect PDF with a password,protect,must,yes,no,
+Unlock PDF with a password,unlock,must,yes,no,
+Rotate individual pages,rotate,must,yes,no,
+Rearrange pages by drag and drop,rearrange,must,yes,no,
+Page numbers,page numbers,must,yes,no,
+Watermark,watermark,must,yes,no,
+Metadata editor and wipe,metadata,must,yes,no,
+Signature draw upload and place,signature,must,yes,no,
+Grayscale conversion,grayscale,must,yes,no,
+PDF to image with DPI and format,convert,must,yes,no,72/150/300 DPI; JPG/PNG; single ZIP or separate files
+Image to PDF,convert,must,yes,no,JPG PNG WebP
+Extract embedded images,convert,must,yes,no,
+PDF to text fast scan,extract,must,yes,no,
+Repair PDF,repair,must,yes,no,
+Result preview share and download,result,must,yes,no,
+Rename output before saving,result,must,yes,no,
+Activity history with redownload,history,must,yes,no,
+Success and named error toasts,feedback,must,yes,no,
+Theme light dark system,settings,must,yes,no,
+100% local processing with no server,architecture,must,yes,no,the core product promise
+Mobile-first responsive layout,platform,must,yes,no,
+Category filters,home,should,yes,no,
+Range selection with apply,split,should,yes,no,syntax like 1, 3-5
+Reorder rotate and remove files before merge,merge,should,yes,no,
+Per-file unlock for locked inputs,unlock,should,yes,no,
+History limit and auto-wipe,history,should,yes,no,5/10/20/50/Unlimited
+Auto-download results,settings,should,yes,no,
+Tool switcher menu,home,should,yes,no,
+PWA install and offline cache,platform,should,yes,no,
+Tap-to-open PDFs from file manager,platform,should,yes,no,Android only
+Back button order handling,platform,should,yes,no,Android only
+Signature reuse library,signature,should,yes,no,
+Deep OCR extraction,extract,should,yes,no,full APK only; Tesseract engine
+Haptic feedback,settings,could,yes,no,
+Default author metadata,settings,could,yes,no,
+Restore defaults and erase all data,settings,could,yes,no,
+About page,about,could,yes,no,
+Hall of Fame page,about,could,yes,no,
+Signature auto-crop,signature,could,yes,no,
+Original brand name and visual identity,brand,skip,yes,skip,rebrand; AGPL-3.0 forbids copying assets
+Sponsor and support payment links,support,skip,yes,skip,the original's funding network
+GitHub repo and issue tracker,support,skip,yes,skip,the original's infrastructure
+F-Droid and IzzyOnDroid distribution,distribution,skip,yes,skip,the original's channels
+Hall of Fame supporter names,about,skip,yes,skip,the original's community content

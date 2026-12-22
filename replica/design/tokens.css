@@ -1,0 +1,117 @@
+/* pdfkan design tokens - generated from tokens.json
+   Roles only; components use these variables, never raw hex. */
+
+:root {
+  /* colour - light (default) */
+  --color-bg: #ffffff;
+  --color-surface: #f5f8f6;
+  --color-surface-2: #eef3ef;
+  --color-border: #e3e9e5;
+  --color-border-input: #7f8c85;
+  --color-text: #101613;
+  --color-text-muted: #556159;
+  --color-accent: #b9f1cf;
+  --color-on-accent: #0a2e1b;
+  --color-accent-strong: #117a42;
+  --color-accent-subtle: #e7f7ee;
+  --color-danger: #c42b2b;
+  --color-success: #157a3c;
+  --color-warning: #a9610a;
+  --color-skeleton: #e9efeb;
+  --color-focus: #2f9e63;
+
+  /* type */
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* space scale (4px base) */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* elevation */
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .08);
+  --shadow-pop: 0 12px 32px rgba(16, 24, 40, .14);
+
+  /* motion */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* layout */
+  --content-max: 1200px;
+  --header-h: 64px;
+  --sidebar-w: 320px;
+  --gutter: 16px;
+}
+
+.dark {
+  --color-bg: #0a0f0c;
+  --color-surface: #111814;
+  --color-surface-2: #17201a;
+  --color-border: #1f2a23;
+  --color-border-input: #5d6b63;
+  --color-text: #eef5f0;
+  --color-text-muted: #9aa7a0;
+  --color-accent: #a5e8c1;
+  --color-on-accent: #06210f;
+  --color-accent-strong: #6fd39a;
+  --color-accent-subtle: #12291b;
+  --color-danger: #f07c7c;
+  --color-success: #5ddb97;
+  --color-warning: #e5b567;
+  --color-skeleton: #182019;
+  --color-focus: #7fd6a4;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, .45);
+}
+
+/* skeleton shimmer */
+@keyframes pk-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg,
+    var(--color-skeleton) 25%,
+    var(--color-surface-2) 37%,
+    var(--color-skeleton) 63%);
+  background-size: 200% 100%;
+  animation: pk-shimmer 1.6s linear infinite;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
