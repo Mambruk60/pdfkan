@@ -200,3 +200,13 @@ function toRgba(img: PdfJsImage): Uint8ClampedArray | null {
   }
   return null;
 }
+
+/** Page count through pdf.js, which tolerates more broken files than pdf-lib. */
+export async function pdfJsPageCount(bytes: ArrayBuffer): Promise<number> {
+  const doc = await pdfjs.getDocument({ data: copy(bytes) }).promise;
+  try {
+    return doc.numPages;
+  } finally {
+    await doc.destroy();
+  }
+}

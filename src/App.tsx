@@ -9,6 +9,8 @@ import { SettingsPage } from "./pages/SettingsPage";
 import { AboutPage } from "./pages/AboutPage";
 import { ThanksPage } from "./pages/ThanksPage";
 import { WelcomePage } from "./pages/WelcomePage";
+import { PrivacyPage } from "./pages/PrivacyPage";
+import { TermsPage } from "./pages/TermsPage";
 import { ActivityPage } from "./pages/ActivityPage";
 import { wipeOldHistory } from "./lib/history";
 import { EmptyState } from "./components/ui";
@@ -42,6 +44,10 @@ function Router() {
         <ThanksPage />
       ) : route === "/welcome" ? (
         <WelcomePage />
+      ) : route === "/privacy" ? (
+        <PrivacyPage />
+      ) : route === "/terms" ? (
+        <TermsPage />
       ) : route === "/activity" ? (
         <ActivityPage />
       ) : (

@@ -66,3 +66,9 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - The owner's chosen headline line is kept verbatim.
 - e2e specs updated to the Indonesian labels: 84 passed.
 - Known leftovers: history entries saved earlier keep their old English tool names (stored data, not UI).
+
+## Round 5 - deploy blockers (2026-12-23)
+
+- Repair: rebuild + recovery verified on a file with a fully broken xref table (2 e2e tests). A last-resort image-salvage fallback exists but could not be triggered in tests because pdf-lib already recovers from simple corruption.
+- Privacy policy (#/privacy) and terms (#/terms) pages added, with a visible pre-release note on the terms page (operator identity, contact and jurisdiction must be filled by the owner before launch).
+- Brand assets generated from the tokens (no original assets): icon 1024/512/192/apple-touch, OG image 1200x630, manifest icons and OG meta tags.

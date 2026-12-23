@@ -18,7 +18,7 @@ PDF to image with DPI and format,convert,must,yes,yes,72/150/300; JPG/PNG; zip o
 Image to PDF,convert,must,yes,yes,JPG PNG WebP
 Extract embedded images,convert,must,yes,yes,PNG export; mask/grayscale kinds skipped
 PDF to text fast scan,extract,must,yes,yes,text layer only
-Repair PDF,repair,must,yes,partial,rebuild-and-save; no xref surgery
+Repair PDF,repair,must,yes,yes,rebuild + xref recovery; image-salvage fallback untested
 Result preview share and download,result,must,yes,yes,preview opens the result in a new tab
 Rename output before saving,result,must,yes,yes,
 Activity history with redownload,history,must,yes,yes,IndexedDB; delete and clear

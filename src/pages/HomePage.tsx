@@ -109,6 +109,12 @@ export function HomePage() {
             <a href="#/thanks" className="hover:text-text">
               Terima kasih
             </a>
+            <a href="#/privacy" className="hover:text-text">
+              Privasi
+            </a>
+            <a href="#/terms" className="hover:text-text">
+              Ketentuan
+            </a>
             <a href="#/settings" className="hover:text-text">
               Pengaturan
             </a>
