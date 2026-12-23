@@ -1,22 +1,10 @@
-<p align="center">
-  <img src="public/icon-192.png" width="88" height="88" alt="pdfkan logo">
-</p>
-
 <h1 align="center">pdfkan</h1>
 
 <p align="center"><strong>Alat PDF privat yang berjalan sepenuhnya di perangkatmu.</strong><br>
 Gabung, pisah, kompres, tanda tangan, kunci dan konversi PDF - tanpa unggahan, tanpa akun, tanpa pelacakan.</p>
 
 <p align="center">
-  <a href="https://github.com/Mambruk60/pdfkan/releases"><img alt="versi" src="https://img.shields.io/badge/versi-0.1.0-117a42"></a>
-  <img alt="platform" src="https://img.shields.io/badge/platform-web%20%2B%20android-b9f1cf">
-  <img alt="bahasa" src="https://img.shields.io/badge/bahasa-Indonesia-117a42">
-  <img alt="tanpa server" src="https://img.shields.io/badge/tanpa%20server-100%25-b9f1cf">
-  <a href="https://github.com/Mambruk60/pdfkan/actions"><img alt="build" src="https://img.shields.io/badge/build-vite%20%2B%20tsc-117a42"></a>
-</p>
-
-<p align="center">
-  <img src="docs/assets/og-image.png" alt="pdfkan - alat PDF yang tidak pernah menghubungi server" width="820">
+  <code>versi 0.1.0</code> &nbsp;·&nbsp; <code>web + android</code> &nbsp;·&nbsp; <code>bahasa Indonesia</code> &nbsp;·&nbsp; <code>100% tanpa server</code>
 </p>
 
 ---
@@ -41,12 +29,6 @@ Kebanyakan alat PDF di internet adalah situs yang meminta kamu mengunggah dokume
 
 Plus: riwayat hasil dengan unduh ulang, pengaturan tema terang/gelap/sistem, batas riwayat dan hapus otomatis, serta UI berbahasa Indonesia.
 
-## Tampilan
-
-| Beranda | Gabung PDF | Pengaturan |
-| --- | --- | --- |
-| ![Beranda](docs/assets/beranda.png) | ![Gabung](docs/assets/gabung.png) | ![Pengaturan](docs/assets/pengaturan.png) |
-
 ## Demo & unduhan
 
 - **APK Android:** [GitHub Releases](https://github.com/Mambruk60/pdfkan/releases) - APK muncul di sana setelah rilis pertama.
@@ -55,14 +37,14 @@ Plus: riwayat hasil dengan unduh ulang, pengaturan tema terang/gelap/sistem, bat
 
 Landing page dan versi web sudah ada di repo ini (folder `docs/`), tetapi **GitHub Pages belum diaktifkan**, jadi tautan di bawah baru hidup setelah itu:
 
-1. Buka **Settings ? Pages** di repo ini.
+1. Buka **Settings → Pages** di repo ini.
 2. Source: **Deploy from a branch**, branch **`main`**, folder **`/docs`**, lalu **Save**.
 3. Tunggu sekitar satu menit.
 
 - Landing page: https://mambruk60.github.io/pdfkan/
 - Versi web: https://mambruk60.github.io/pdfkan/app/
 
-Setelah aktif, tautan yang sama bisa dipasang di kolom **About ? Website** repo.
+Setelah aktif, tautan yang sama bisa dipasang di kolom **About → Website** repo.
 
 ## Paket & rilis
 
@@ -116,12 +98,12 @@ public/         manifest PWA, service worker, ikon
 
 ## Pengujian
 
-- 86 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
+- 86 test end-to-end (Playwright + Chrome terpasang): alur utama setiap alat, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
 - Typecheck strict TypeScript dan build produksi bersih.
 
 ## Privasi
 
-Aplikasi tidak mengirim dokumen ke mana pun. Kebijakan lengkapnya ada di aplikasi: `#/privacy`, ketentuan di `#/terms`. Riwayat dan pengaturan tersimpan lokal di perangkatmu dan bisa dihapus dari halaman Pengaturan.
+Aplikasi tidak mengirim dokumen ke mana pun. Kebijakan lengkap ada di aplikasi: `#/privacy`, ketentuan di `#/terms`. Riwayat dan pengaturan tersimpan lokal di perangkatmu dan bisa dihapus dari halaman Pengaturan.
 
 ## Roadmap
 
@@ -140,5 +122,16 @@ Repo ini adalah produk komersial. Ide dan laporan bug bisa dikirim lewat [Issues
 &copy; 2026 pdfkan. Semua hak dilindungi - kode ditampilkan untuk transparansi, bukan lisensi open source.
 
 Dibangun dengan pustaka open source: @cantoo/pdf-lib, pdf.js, fflate, idb, React, Vite, Tailwind CSS, lucide. Terima kasih untuk para maintainer-nya.
+
+<details>
+<summary>Tampilan aplikasi (gambar)</summary>
+
+Gambar di-host GitHub, jadi butuh koneksi yang bisa memuat host gambar GitHub.
+
+| Beranda | Gabung PDF | Pengaturan |
+| --- | --- | --- |
+| ![Beranda](docs/assets/beranda.png) | ![Gabung](docs/assets/gabung.png) | ![Pengaturan](docs/assets/pengaturan.png) |
+
+</details>
 
 <p align="center"><sub>Dibuat dengan hati-hati oleh pdfkan.</sub></p>
