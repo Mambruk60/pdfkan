@@ -11,11 +11,11 @@ import { baseName } from "../lib/utils";
 export default function GrayscaleTool() {
   const { file, onFiles } = useSingleFile();
   const [name, setName] = useState("grayscale");
-  const { busy, result, run, reset } = useProcessor({ id: "grayscale", name: "Grayscale" });
+  const { busy, result, run, reset } = useProcessor({ id: "grayscale", name: "Hitam Putih" });
 
   const process = () =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
+      if (!file) throw new Error("Pilih PDF dulu");
       const src = await loadPdf(file.bytes);
       const count = src.getPageCount();
       const canvases = await renderPages(
@@ -47,17 +47,17 @@ export default function GrayscaleTool() {
 
   return (
     <ToolPage
-      title="Grayscale"
-      description="Turn every page black and white to save ink. Pages become images, so text stops being selectable."
+      title="Hitam Putih"
+      description="Ubah setiap halaman jadi hitam putih untuk hemat tinta. Halaman menjadi gambar, jadi teks tidak bisa dipilih lagi."
       action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
-          Convert to grayscale
+          Ubah ke hitam putih
         </Button>
       )}
     >
       {file ? (
         <>
-          <Field label="Output filename" htmlFor="gray-name">
+          <Field label="Nama berkas keluaran" htmlFor="gray-name">
             <Input id="gray-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
@@ -66,8 +66,8 @@ export default function GrayscaleTool() {
         <Dropzone
           accept="application/pdf"
           icon={<Contrast className="h-6 w-6" />}
-          title="Select PDF"
-          hint="Tap to start desaturating"
+          title="Pilih PDF"
+          hint="Ketuk untuk mulai menghitamputihkan"
           onFiles={onFiles}
         />
       )}

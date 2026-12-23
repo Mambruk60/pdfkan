@@ -6,7 +6,7 @@ import { Button, Field, Input, Segmented } from "../components/ui";
 import { ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { loadPdf, renderPages } from "../lib/pdf";
-import { baseName, downloadBytes } from "../lib/utils";
+import { baseName, turunloadBytes } from "../lib/utils";
 
 type Dpi = "72" | "150" | "300";
 type Fmt = "jpg" | "png";
@@ -18,11 +18,11 @@ export default function PdfToImageTool() {
   const [fmt, setFmt] = useState<Fmt>("jpg");
   const [saveAs, setSaveAs] = useState<SaveAs>("zip");
   const [name, setName] = useState("images");
-  const { busy, result, run, reset } = useProcessor({ id: "pdf-to-image", name: "PDF to Image" });
+  const { busy, result, run, reset } = useProcessor({ id: "pdf-to-image", name: "PDF ke Gambar" });
 
   const process = () =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
+      if (!file) throw new Error("Pilih PDF dulu");
       const doc = await loadPdf(file.bytes);
       const count = doc.getPageCount();
       const scale = Number(dpi) / 72;
@@ -44,35 +44,35 @@ export default function PdfToImageTool() {
         return { name: `${outBase}.zip`, mime: "application/zip", bytes: zipSync(images) };
       }
       const entries = Object.entries(images);
-      entries.forEach(([n, b]) => downloadBytes(b, n, mime));
+      entries.forEach(([n, b]) => turunloadBytes(b, n, mime));
       const [firstName, firstBytes] = entries[0];
       return { name: firstName, mime, bytes: firstBytes };
     });
 
   return (
     <ToolPage
-      title="PDF to Image"
-      description="Export every page as a picture. Pick the quality and where it goes."
+      title="PDF ke Gambar"
+      description="Ekspor setiap halaman sebagai gambar. Pilih kualitas dan tujuannya."
       action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
-          Convert to images
+          Konversi ke gambar
         </Button>
       )}
     >
       {file ? (
         <>
           <Segmented<Dpi>
-            label="Quality (DPI)"
+            label="Kualitas (DPI)"
             value={dpi}
             onChange={setDpi}
             options={[
-              { value: "72", label: "72", sub: "Draft" },
-              { value: "150", label: "150", sub: "Standard" },
-              { value: "300", label: "300", sub: "Print" },
+              { value: "72", label: "72", sub: "Draf" },
+              { value: "150", label: "150", sub: "Standar" },
+              { value: "300", label: "300", sub: "Cetak" },
             ]}
           />
           <Segmented<Fmt>
-            label="Image format"
+            label="Format gambar"
             value={fmt}
             onChange={setFmt}
             options={[
@@ -81,15 +81,15 @@ export default function PdfToImageTool() {
             ]}
           />
           <Segmented<SaveAs>
-            label="Save as"
+            label="Simpan sebagai"
             value={saveAs}
             onChange={setSaveAs}
             options={[
-              { value: "zip", label: "Single ZIP" },
-              { value: "separate", label: "Separate files" },
+              { value: "zip", label: "Satu ZIP" },
+              { value: "separate", label: "Berkas terpisah" },
             ]}
           />
-          <Field label="Output name" htmlFor="p2i-name">
+          <Field label="Nama keluaran" htmlFor="p2i-name">
             <Input id="p2i-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
@@ -98,8 +98,8 @@ export default function PdfToImageTool() {
         <Dropzone
           accept="application/pdf"
           icon={<FileImage className="h-6 w-6" />}
-          title="Select PDF"
-          hint="Tap to start converting"
+          title="Pilih PDF"
+          hint="Ketuk untuk mulai mengonversi"
           onFiles={onFiles}
         />
       )}

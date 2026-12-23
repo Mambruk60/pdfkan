@@ -1,21 +1,30 @@
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { Button, EmptyState, Pill } from "../components/ui";
-import { CATEGORIES, TOOLS, type ToolMeta } from "../tools/registry";
+import { CATEGORIES, CATEGORY_LABEL, TOOLS, type ToolMeta } from "../tools/registry";
 
-function ToolCard({ tool }: { tool: ToolMeta }) {
+function DirectoryRow({ tool, index }: { tool: ToolMeta; index: number }) {
   const Icon = tool.icon;
   return (
-    <a
-      href={`#${tool.route}`}
-      className="group rounded-lg border border-border bg-surface p-5 transition-all duration-fast hover:-translate-y-0.5 hover:border-accent-strong/40"
-    >
-      <span className="mb-3 grid h-10 w-10 place-items-center rounded-md bg-accent-subtle text-accent-strong">
-        <Icon className="h-5 w-5" aria-hidden />
-      </span>
-      <h2 className="text-base font-semibold">{tool.name}</h2>
-      <p className="mt-1 text-[13px] leading-snug text-muted">{tool.description}</p>
-    </a>
+    <li>
+      <a
+        href={`#${tool.route}`}
+        className="group -mx-2 flex items-center gap-4 rounded-md px-2 py-4 hover:bg-surface/70"
+      >
+        <span className="w-8 flex-none font-mono text-xs text-muted">{String(index + 1).padStart(2, "0")}</span>
+        <span className="grid h-9 w-9 flex-none place-items-center rounded-md bg-accent-subtle text-accent-strong">
+          <Icon className="h-4 w-4" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">{tool.name}</span>
+          <span className="block truncate text-xs text-muted">{tool.description}</span>
+        </span>
+        <span className="hidden rounded-pill border border-border px-2 py-0.5 font-mono text-[10px] naikpercase tracking-wider text-muted sm:block">
+          {CATEGORY_LABEL[tool.category]}
+        </span>
+        <ArrowRight className="h-4 w-4 flex-none text-muted transition-transform duration-fast group-hover:translate-x-0.5" aria-hidden />
+      </a>
+    </li>
   );
 }
 
@@ -30,76 +39,78 @@ export function HomePage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-content px-4">
-      <section className="pb-6 pt-10 text-center sm:pt-14">
-        <span className="rounded-pill border border-accent-strong/30 bg-accent-subtle px-3 py-1 text-[10px] font-semibold uppercase tracking-[.16em] text-accent-strong">
-          Private PDF engine
-        </span>
-        <h1 className="mx-auto mt-4 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+    <div className="mx-auto w-full max-w-content px-4 lg:px-10">
+      <section className="pb-8 pt-10 lg:pt-14">
+        <p className="font-mono text-[11px] naikpercase tracking-[.12em] text-accent-strong">Mesin PDF privat</p>
+        <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
           Stop Upload kam pu <span className="text-accent-strong">privacy</span>
         </h1>
-        <p className="mx-auto mt-3 max-w-md text-sm text-muted">
-          Every tool runs on your device. No uploads, no account, no tracking.
+        <p className="mt-3 max-w-md text-sm text-muted">
+          Setiap alat berjalan di perangkatmu. Tanpa unggahan, tanpa akun, tanpa pelacakan.
         </p>
-        <div className="relative mx-auto mt-6 max-w-md">
+        <div className="relative mt-6 max-w-md">
           <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tools (merge, compress, protect...)"
-            aria-label="Search tools"
+            placeholder="Cari alat (gabung, kompres, kunci...)"
+            aria-label="Cari alat"
             className="h-11 w-full rounded-pill border border-border bg-surface pl-11 pr-4 text-sm placeholder:text-muted focus:outline-2 focus:outline-focus"
           />
         </div>
       </section>
 
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        {CATEGORIES.map((c) => (
-          <Pill key={c} active={cat === c} onClick={() => setCat(c)}>
-            {c}
-          </Pill>
-        ))}
-        <span className="ml-auto font-mono text-[10px] uppercase tracking-wider text-muted">
-          {filtered.length} module{filtered.length === 1 ? "" : "s"} active
-        </span>
-      </div>
-
-      {filtered.length === 0 ? (
-        <EmptyState
-          title="No tools matched."
-          body="Try a different keyword or clear the filters."
-          action={
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setQuery("");
-                setCat("ALL");
-              }}
-            >
-              Reset dashboard
-            </Button>
-          }
-        />
-      ) : (
-        <div className="grid grid-cols-1 gap-4 pb-10 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((t) => (
-            <ToolCard key={t.id} tool={t} />
+      <section aria-labelledby="direktori-alat">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
+          <h2 id="direktori-alat" className="mr-auto font-mono text-[11px] naikpercase tracking-[.12em] text-muted">
+            {filtered.length} alat
+          </h2>
+          {CATEGORIES.map((c) => (
+            <Pill key={c} active={cat === c} onClick={() => setCat(c)}>
+              {CATEGORY_LABEL[c]}
+            </Pill>
           ))}
         </div>
-      )}
 
-      <footer className="border-t border-border py-8 text-xs text-muted">
+        {filtered.length === 0 ? (
+          <div className="pt-6">
+            <EmptyState
+              title="Tidak ada alat yang cocok."
+              body="Coba kata kunci lain atau bersihkan filter."
+              action={
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setQuery("");
+                    setCat("ALL");
+                  }}
+                >
+                  Atur ulang
+                </Button>
+              }
+            />
+          </div>
+        ) : (
+          <ol className="divide-y divide-border">
+            {filtered.map((t, i) => (
+              <DirectoryRow key={t.id} tool={t} index={i} />
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <footer className="mt-6 border-t border-border py-8 text-xs text-muted">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span>pdfkan - every file stays on your device.</span>
+          <span>pdfkan - setiap berkas tetap di perangkatmu.</span>
           <nav className="flex gap-4" aria-label="Footer">
             <a href="#/about" className="hover:text-text">
-              About
+              Tentang
             </a>
             <a href="#/thanks" className="hover:text-text">
-              Thanks
+              Terima kasih
             </a>
             <a href="#/settings" className="hover:text-text">
-              Settings
+              Pengaturan
             </a>
           </nav>
         </div>

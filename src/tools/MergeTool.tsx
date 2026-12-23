@@ -16,7 +16,7 @@ export default function MergeTool() {
   const [name, setName] = useState("merged");
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const toast = useToast();
-  const { busy, result, run, reset } = useProcessor({ id: "merge", name: "Merge PDF" });
+  const { busy, result, run, reset } = useProcessor({ id: "merge", name: "Gabung PDF" });
 
   const add = async (list: File[]) => {
     const next: Item[] = [];
@@ -31,7 +31,7 @@ export default function MergeTool() {
       }
     }
     setFiles((prev) => [...prev, ...next]);
-    if (skipped.length > 0) toast("error", `Not a readable PDF: ${skipped.join(", ")}`);
+    if (skipped.length > 0) toast("error", `Bukan PDF yang bisa dibaca: ${skipped.join(", ")}`);
   };
 
   const move = (index: number, dir: -1 | 1) => {
@@ -57,7 +57,7 @@ export default function MergeTool() {
 
   const merge = () =>
     run(async () => {
-      if (files.length === 0) throw new Error("Add at least one PDF first");
+      if (files.length === 0) throw new Error("Tambahkan minimal satu PDF dulu");
       const out = await PDFDocument.create();
       for (const f of files) {
         const doc = await loadPdf(f.bytes);
@@ -70,11 +70,11 @@ export default function MergeTool() {
 
   return (
     <ToolPage
-      title="Merge PDF"
-      description="Combine several documents into one file, in the order you choose."
+      title="Gabung PDF"
+      description="Gabungkan beberapa dokumen jadi satu berkas, urutannya kamu tentukan."
       action={result ? undefined : (
         <Button className="w-full" disabled={files.length === 0} loading={busy} onClick={merge}>
-          Merge PDFs
+          Gabung PDF
         </Button>
       )}
     >
@@ -89,8 +89,8 @@ export default function MergeTool() {
       ) : (
         <>
           {files.length > 0 ? (
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-              {files.length} file{files.length > 1 ? "s" : ""} &middot; {totalPages} page{totalPages > 1 ? "s" : ""}
+            <p className="text-[11px] font-semibold naikpercase tracking-wider text-muted">
+              {files.length} berkas &middot; {totalPages} halaman
             </p>
           ) : null}
           {files.map((f, i) => (
@@ -110,13 +110,13 @@ export default function MergeTool() {
             >
               <FileCard
                 name={f.name}
-                meta={`${formatBytes(f.size)} · ${f.pages} page${f.pages > 1 ? "s" : ""}`}
+                meta={`${formatBytes(f.size)} · ${f.pages} halaman`}
                 actions={
                   <>
-                    <IconButton label={`Move ${f.name} up`} onClick={() => move(i, -1)} disabled={i === 0}>
+                    <IconButton label={`Pindahkan ${f.name} naik`} onClick={() => move(i, -1)} disabled={i === 0}>
                       <ArrowUp className="h-4 w-4" />
                     </IconButton>
-                    <IconButton label={`Move ${f.name} down`} onClick={() => move(i, 1)} disabled={i === files.length - 1}>
+                    <IconButton label={`Pindahkan ${f.name} turun`} onClick={() => move(i, 1)} disabled={i === files.length - 1}>
                       <ArrowDown className="h-4 w-4" />
                     </IconButton>
                   </>
@@ -129,12 +129,12 @@ export default function MergeTool() {
             accept="application/pdf"
             multiple
             icon={<Layers className="h-6 w-6" />}
-            title="Select PDF files"
-            hint="Tap to browse or drop them here"
+            title="Pilih berkas PDF"
+            hint="Ketuk untuk memilih atau lepas di sini"
             onFiles={add}
           />
           {files.length > 0 ? (
-            <Field label="Output filename" htmlFor="merge-name">
+            <Field label="Nama berkas keluaran" htmlFor="merge-name">
               <Input id="merge-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="merged" />
             </Field>
           ) : null}

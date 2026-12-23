@@ -8,10 +8,10 @@ test.describe("F07 PDF to Image", () => {
     const errors = monitor(page);
     await page.goto("/#/pdf-to-image");
     await upload(page, [PDF2]);
-    await page.getByRole("button", { name: "Convert to images" }).click();
-    await expect(page.getByText("Ready to save")).toBeVisible();
+    await page.getByRole("button", { name: "Konversi ke gambar" }).click();
+    await expect(page.getByText("Siap disimpan")).toBeVisible();
     const dl = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Download" }).click();
+    await page.getByRole("button", { name: "Unduh" }).click();
     expect((await dl).suggestedFilename()).toBe("images.zip");
     expect(errors.filter((e) => !e.includes("net::"))).toEqual([]);
   });

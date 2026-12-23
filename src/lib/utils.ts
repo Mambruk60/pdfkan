@@ -16,7 +16,7 @@ export async function readFileAsArrayBuffer(file: File): Promise<ArrayBuffer> {
   return file.arrayBuffer();
 }
 
-export function downloadBytes(bytes: Uint8Array, name: string, mime = "application/pdf"): void {
+export function turunloadBytes(bytes: Uint8Array, name: string, mime = "application/pdf"): void {
   const blob = new Blob([bytes as BlobPart], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -28,7 +28,7 @@ export function downloadBytes(bytes: Uint8Array, name: string, mime = "applicati
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-export function downloadBlob(blob: Blob, name: string): void {
+export function turunloadBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

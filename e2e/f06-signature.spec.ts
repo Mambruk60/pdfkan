@@ -8,7 +8,7 @@ test.describe("F06 Signature", () => {
     const errors = monitor(page);
     await page.goto("/#/signature");
     await upload(page, [PDF2]);
-    await expect(page.getByText("PAGE 1 OF 2")).toBeVisible();
+    await expect(page.getByText("HALAMAN 1 DARI 2")).toBeVisible();
 
     const pad = page.locator('canvas[aria-label="Draw your signature"]');
     await pad.scrollIntoViewIfNeeded();
@@ -20,11 +20,11 @@ test.describe("F06 Signature", () => {
     await page.mouse.move(box.x + 140, box.y + 8, { steps: 6 });
     await page.mouse.move(box.x + 260, box.y + 16, { steps: 6 });
     await page.mouse.up();
-    await expect(page.getByText("Current signature")).toBeVisible();
+    await expect(page.getByText("Tanda tangan aktif")).toBeVisible();
 
-    await page.getByRole("button", { name: /Page preview/ }).click({ position: { x: 120, y: 140 } });
-    await page.getByRole("button", { name: "Sign & save" }).click();
-    await expect(page.getByText("Ready to save")).toBeVisible();
+    await page.getByRole("button", { name: /Pratinjau halaman/ }).click({ position: { x: 120, y: 140 } });
+    await page.getByRole("button", { name: "Tandatangani & simpan" }).click();
+    await expect(page.getByText("Siap disimpan")).toBeVisible();
     expectNoErrors(errors);
   });
 });

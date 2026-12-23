@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useToast } from "../components/Toast";
 import { useSettings } from "../lib/settings";
 import { addHistory } from "../lib/history";
-import { downloadBytes } from "../lib/utils";
+import { turunloadBytes } from "../lib/utils";
 import type { ToolOutput } from "../lib/pdf";
 
 /**
@@ -24,7 +24,7 @@ export function useProcessor(tool: { id: string; name: string }) {
       try {
         const out = await fn();
         setResult(out);
-        toast("success", `${out.name} is ready`);
+        toast("success", `${out.name} siap`);
         try {
           await addHistory(
             {
@@ -39,9 +39,9 @@ export function useProcessor(tool: { id: string; name: string }) {
         } catch {
           /* history is best-effort; never fail the tool over it */
         }
-        if (settings.autoDownload) downloadBytes(out.bytes, out.name, out.mime);
+        if (settings.autoDownload) turunloadBytes(out.bytes, out.name, out.mime);
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "Something went wrong while processing";
+        const msg = e instanceof Error ? e.message : "Terjadi kesalahan saat memproses";
         setError(msg);
         toast("error", msg);
       } finally {

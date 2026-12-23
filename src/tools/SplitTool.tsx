@@ -43,7 +43,7 @@ export default function SplitTool() {
   const [range, setRange] = useState("1-");
   const [rangeError, setRangeError] = useState<string | null>(null);
   const [loadingThumbs, setLoadingThumbs] = useState(false);
-  const { busy, result, run, reset } = useProcessor({ id: "split", name: "Split PDF" });
+  const { busy, result, run, reset } = useProcessor({ id: "split", name: "Pisah PDF" });
 
   const pageCount = thumbs.length;
 
@@ -88,15 +88,15 @@ export default function SplitTool() {
       setSelected(new Set(pages));
       setRangeError(null);
     } else {
-      setRangeError("That range is not valid. Use pages like 1, 3-5.");
+      setRangeError("Rentang tidak valid. Gunakan format seperti 1, 3-5.");
     }
   };
 
   const process = () =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
+      if (!file) throw new Error("Pilih PDF dulu");
       const pages = [...selected].sort((a, b) => a - b);
-      if (pages.length === 0) throw new Error("Select at least one page");
+      if (pages.length === 0) throw new Error("Pilih minimal satu halaman");
       const src = await loadPdf(file.bytes);
       const outName = name.trim() || "split";
       if (mode === "one") {
@@ -120,11 +120,11 @@ export default function SplitTool() {
 
   return (
     <ToolPage
-      title="Split PDF"
-      description="Pick pages visually or by range, then extract them. Everything stays on your device."
+      title="Pisah PDF"
+      description="Pilih halaman secara visual atau lewat rentang, lalu ekstrak. Semuanya tetap di perangkatmu."
       action={result ? undefined : (
         <Button className="w-full" disabled={!file || selected.size === 0} loading={busy} onClick={process}>
-          {selected.size > 0 ? `Extract ${selected.size} page${selected.size > 1 ? "s" : ""}` : "Extract pages"}
+          {selected.size > 0 ? `Ekstrak ${selected.size} halaman` : "Ekstrak halaman"}
         </Button>
       )}
     >
@@ -138,7 +138,7 @@ export default function SplitTool() {
             }}
           />
           {loadingThumbs ? (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="status" aria-label="Loading page previews">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="status" aria-label="Memuat pratinjau halaman">
               {Array.from({ length: 8 }, (_, i) => (
                 <Skeleton key={i} className="aspect-[3/4]" />
               ))}
@@ -146,15 +146,15 @@ export default function SplitTool() {
           ) : (
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  {selected.size} of {pageCount} selected
+                <span className="text-[11px] font-semibold naikpercase tracking-wider text-muted">
+                  {selected.size} dari {pageCount} dipilih
                 </span>
                 <div className="flex gap-3 text-xs">
                   <button className="text-accent-strong" onClick={() => setSelected(new Set(thumbs.map((_, i) => i + 1)))}>
-                    Select all
+                    Pilih semua
                   </button>
                   <button className="text-muted" onClick={() => setSelected(new Set())}>
-                    Clear
+                    Bersihkan
                   </button>
                 </div>
               </div>
@@ -168,7 +168,7 @@ export default function SplitTool() {
                       type="button"
                       onClick={() => toggle(n)}
                       aria-pressed={on}
-                      aria-label={`Page ${n}`}
+                      aria-label={`Halaman ${n}`}
                       className={
                         "relative overflow-hidden rounded-sm border-2 bg-white transition " +
                         (on ? "border-accent-strong" : "border-border opacity-50")
@@ -191,29 +191,29 @@ export default function SplitTool() {
             </div>
           )}
           <Segmented<Mode>
-            label="Split mode"
+            label="Mode pemisahan"
             value={mode}
             onChange={setMode}
             options={[
-              { value: "one", label: "One document", sub: "Merge selected pages" },
-              { value: "separate", label: "Separate files", sub: "One PDF per page (ZIP)" },
+              { value: "one", label: "Satu dokumen", sub: "Gabung halaman terpilih" },
+              { value: "separate", label: "Berkas terpisah", sub: "Satu PDF per halaman (ZIP)" },
             ]}
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label="Range selection"
+              label="Rentang halaman"
               htmlFor="split-range"
-              hint="Commas for pages, dashes for ranges."
+              hint="Pisah dengan koma, rentang dengan tanda hubung."
               error={rangeError ?? undefined}
             >
               <div className="flex gap-2">
-                <Input id="split-range" value={range} onChange={(e) => setRange(e.target.value)} placeholder="e.g. 1, 3-5" />
+                <Input id="split-range" value={range} onChange={(e) => setRange(e.target.value)} placeholder="mis. 1, 3-5" />
                 <Button variant="secondary" onClick={applyRange}>
-                  Apply
+                  Terapkan
                 </Button>
               </div>
             </Field>
-            <Field label="Output filename" htmlFor="split-name">
+            <Field label="Nama berkas keluaran" htmlFor="split-name">
               <Input id="split-name" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
           </div>
@@ -231,8 +231,8 @@ export default function SplitTool() {
         <Dropzone
           accept="application/pdf"
           icon={<Scissors className="h-6 w-6" />}
-          title="Select PDF file"
-          hint="Tap to start splitting"
+          title="Pilih berkas PDF"
+          hint="Ketuk untuk mulai memisah"
           onFiles={onFiles}
         />
       )}

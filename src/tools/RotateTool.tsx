@@ -14,7 +14,7 @@ export default function RotateTool() {
   const [rotations, setRotations] = useState<number[]>([]);
   const [name, setName] = useState("rotated");
   const [loading, setLoading] = useState(false);
-  const { busy, result, run, reset } = useProcessor({ id: "rotate", name: "Rotate PDF" });
+  const { busy, result, run, reset } = useProcessor({ id: "rotate", name: "Putar PDF" });
 
   useEffect(() => {
     let alive = true;
@@ -46,7 +46,7 @@ export default function RotateTool() {
 
   const apply = () =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
+      if (!file) throw new Error("Pilih PDF dulu");
       const doc = await loadPdf(file.bytes);
       doc.getPages().forEach((page, i) => {
         const extra = rotations[i] ?? 0;
@@ -63,18 +63,18 @@ export default function RotateTool() {
 
   return (
     <ToolPage
-      title="Rotate PDF"
-      description="Tap a page to turn it 90 degrees. The file is fixed when you save."
+      title="Putar PDF"
+      description="Ketuk halaman untuk memutar 90 derajat. Berkas diubah saat kamu menyimpan."
       action={result ? undefined : (
         <Button className="w-full" disabled={!file || !anyRotation} loading={busy} onClick={apply}>
-          Save rotated PDF
+          Simpan PDF yang diputar
         </Button>
       )}
     >
       {file ? (
         <>
           {loading ? (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="status" aria-label="Loading page previews">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="status" aria-label="Memuat pratinjau halaman">
               {Array.from({ length: 8 }, (_, i) => (
                 <Skeleton key={i} className="aspect-[3/4]" />
               ))}
@@ -86,7 +86,7 @@ export default function RotateTool() {
                   key={i}
                   type="button"
                   onClick={() => rotate(i)}
-                  aria-label={`Rotate page ${i + 1}, currently ${rotations[i] ?? 0} degrees`}
+                  aria-label={`Putar halaman ${i + 1}, sekarang ${rotations[i] ?? 0} derajat`}
                   className="relative overflow-hidden rounded-sm border border-border bg-white"
                 >
                   <img
@@ -102,7 +102,7 @@ export default function RotateTool() {
               ))}
             </div>
           )}
-          <Field label="Output filename" htmlFor="rotate-name">
+          <Field label="Nama berkas keluaran" htmlFor="rotate-name">
             <Input id="rotate-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
@@ -111,8 +111,8 @@ export default function RotateTool() {
         <Dropzone
           accept="application/pdf"
           icon={<RotateCw className="h-6 w-6" />}
-          title="Select PDF"
-          hint="Tap to start rotating"
+          title="Pilih PDF"
+          hint="Ketuk untuk mulai memutar"
           onFiles={onFiles}
         />
       )}

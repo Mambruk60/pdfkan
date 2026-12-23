@@ -7,7 +7,7 @@ import { useToast } from "../components/Toast";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="mb-3 font-mono text-[11px] uppercase tracking-[.12em] text-accent-strong">{title}</h2>
+      <h2 className="mb-3 font-mono text-[11px] naikpercase tracking-[.12em] text-accent-strong">{title}</h2>
       <div className="rounded-lg border border-border bg-surface px-4">{children}</div>
     </section>
   );
@@ -31,92 +31,99 @@ export function SettingsPage() {
   const [author, setAuthor] = useState(settings.defaultAuthor);
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-16">
-      <header className="pb-6 pt-8">
-        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Settings<span className="text-accent-strong">.</span>
+    <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6 lg:px-8">
+      <header className="pb-6">
+        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+          Pengaturan<span className="text-accent-strong">.</span>
         </h1>
-        <p className="mt-1 text-sm text-muted">Everything is stored on this device only.</p>
+        <p className="mt-1 text-sm text-muted">Semua tersimpan hanya di perangkat ini.</p>
       </header>
 
-      <Section title="Appearance">
+      <Section title="Tampilan">
         <div className="py-4">
           <Segmented<Theme>
-            label="Theme"
+            label="Tema"
             value={settings.theme}
             onChange={(theme) => update({ theme })}
             options={[
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-              { value: "system", label: "System" },
+              { value: "light", label: "Terang" },
+              { value: "dark", label: "Gelap" },
+              { value: "system", label: "Sistem" },
             ]}
           />
         </div>
         <Row
-          title="Haptic feedback"
-          sub="Vibrate when tapping buttons"
-          control={<Switch label="Haptic feedback" checked={settings.haptics} onChange={(haptics) => update({ haptics })} />}
+          title="Getaran"
+          sub="Bergetar saat tombol diketuk"
+          control={<Switch label="Getaran" checked={settings.haptics} onChange={(haptics) => update({ haptics })} />}
         />
       </Section>
 
-      <Section title="Automation">
+      <Section title="Otomatisasi">
         <Row
-          title="Auto-download"
-          sub="Save results automatically"
-          control={<Switch label="Auto-download" checked={settings.autoDownload} onChange={(autoDownload) => update({ autoDownload })} />}
+          title="Unduh otomatis"
+          sub="Simpan hasil secara otomatis"
+          control={<Switch label="Unduh otomatis" checked={settings.autoDownload} onChange={(autoDownload) => update({ autoDownload })} />}
         />
         <div className="py-4">
-          <Field label="Default author" htmlFor="author" hint="Used for document metadata when you set it.">
+          <Field label="Penulis default" htmlFor="author" hint="Dipakai untuk metadata dokumen saat kamu mengisinya.">
             <Input
               id="author"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
               onBlur={() => update({ defaultAuthor: author.trim() })}
-              placeholder="Your name"
+              placeholder="Namamu"
             />
           </Field>
         </div>
       </Section>
 
-      <Section title="Privacy">
+      <Section title="Privasi">
         <Row
-          title="Auto-wipe history"
-          sub="Delete history entries older than 24 hours"
-          control={<Switch label="Auto-wipe history" checked={settings.autoWipeHistory} onChange={(autoWipeHistory) => update({ autoWipeHistory })} />}
+          title="Hapus riwayat otomatis"
+          sub="Hapus entri yang lebih dari 24 jam"
+          control={<Switch label="Hapus riwayat otomatis" checked={settings.autoWipeHistory} onChange={(autoWipeHistory) => update({ autoWipeHistory })} />}
         />
         <Row
-          title="History limit"
-          sub="Maximum entries kept"
+          title="Batas riwayat"
+          sub="Entri maksimum yang disimpan"
           control={
             <Select
-              aria-label="History limit"
+              aria-label="Batas riwayat"
               className="w-36"
               value={settings.historyLimit}
               onChange={(e) => update({ historyLimit: Number(e.target.value) })}
             >
-              <option value={5}>5 files</option>
-              <option value={10}>10 files</option>
-              <option value={20}>20 files</option>
-              <option value={50}>50 files</option>
-              <option value={0}>Unlimited</option>
+              <option value={5}>5 berkas</option>
+              <option value={10}>10 berkas</option>
+              <option value={20}>20 berkas</option>
+              <option value={50}>50 berkas</option>
+              <option value={0}>Tanpa batas</option>
             </Select>
           }
         />
       </Section>
 
-      <Section title="Danger zone">
+      <Section title="Zona bahaya">
         <Row
-          title="Restore defaults"
-          sub="Reset every setting"
+          title="Kembalikan default"
+          sub="Atur ulang semua pengaturan"
           control={
-            <Button variant="secondary" onClick={() => { update(DEFAULT_SETTINGS); setAuthor(DEFAULT_SETTINGS.defaultAuthor); toast("info", "Settings restored"); }}>
-              Restore
+            <Button
+              variant="secondary"
+              onClick={() => {
+                update(DEFAULT_SETTINGS);
+                setAuthor(DEFAULT_SETTINGS.defaultAuthor);
+                toast("info", "Pengaturan dikembalikan");
+              }}
+            >
+              Kembalikan
             </Button>
           }
         />
         <Row
-          title="Erase all data"
-          sub="Settings and history - cannot be undone"
+          title="Hapus semua data"
+          sub="Pengaturan dan riwayat - tidak bisa dibatalkan"
           control={
             <Button
               variant="danger"
@@ -124,16 +131,16 @@ export function SettingsPage() {
                 await clearHistory();
                 update(DEFAULT_SETTINGS);
                 setAuthor("");
-                toast("info", "All local data erased");
+                toast("info", "Semua data lokal dihapus");
               }}
             >
-              Erase
+              Hapus
             </Button>
           }
         />
       </Section>
 
-      <p className="text-center font-mono text-[10px] uppercase tracking-wider text-muted">pdfkan v0.1.0</p>
+      <p className="text-center font-mono text-[10px] naikpercase tracking-wider text-muted">pdfkan v0.1.0</p>
     </div>
   );
 }

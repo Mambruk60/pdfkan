@@ -15,7 +15,7 @@ export default function RearrangeTool() {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [name, setName] = useState("rearranged");
   const [loading, setLoading] = useState(false);
-  const { busy, result, run, reset } = useProcessor({ id: "rearrange", name: "Rearrange PDF" });
+  const { busy, result, run, reset } = useProcessor({ id: "rearrange", name: "Susun Ulang PDF" });
 
   useEffect(() => {
     let alive = true;
@@ -63,7 +63,7 @@ export default function RearrangeTool() {
 
   const apply = () =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
+      if (!file) throw new Error("Pilih PDF dulu");
       const src = await loadPdf(file.bytes);
       const out = await PDFDocument.create();
       const copied = await out.copyPages(
@@ -82,18 +82,18 @@ export default function RearrangeTool() {
 
   return (
     <ToolPage
-      title="Rearrange PDF"
-      description="Put the pages in a new order. Tap the arrows to move a page."
+      title="Susun Ulang PDF"
+      description="Susun halaman dalam urutan baru. Ketuk panah untuk memindahkan halaman."
       action={result ? undefined : (
         <Button className="w-full" disabled={!file || !changed} loading={busy} onClick={apply}>
-          Save new order
+          Simpan urutan baru
         </Button>
       )}
     >
       {file ? (
         <>
           {loading ? (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="status" aria-label="Loading page previews">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="status" aria-label="Memuat pratinjau halaman">
               {Array.from({ length: 8 }, (_, i) => (
                 <Skeleton key={i} className="aspect-[3/4]" />
               ))}
@@ -124,7 +124,7 @@ export default function RearrangeTool() {
                       className="flex h-7 flex-1 items-center justify-center text-muted disabled:opacity-30"
                       onClick={() => move(i, -1)}
                       disabled={i === 0}
-                      aria-label={`Move page ${n} earlier`}
+                      aria-label={`Pindahkan halaman ${n} ke depan`}
                     >
                       <ChevronUp className="h-3.5 w-3.5" />
                     </button>
@@ -133,7 +133,7 @@ export default function RearrangeTool() {
                       className="flex h-7 flex-1 items-center justify-center border-l border-border text-muted disabled:opacity-30"
                       onClick={() => move(i, 1)}
                       disabled={i === order.length - 1}
-                      aria-label={`Move page ${n} later`}
+                      aria-label={`Pindahkan halaman ${n} ke belakang`}
                     >
                       <ChevronDown className="h-3.5 w-3.5" />
                     </button>
@@ -142,7 +142,7 @@ export default function RearrangeTool() {
               ))}
             </div>
           )}
-          <Field label="Output filename" htmlFor="rearrange-name">
+          <Field label="Nama berkas keluaran" htmlFor="rearrange-name">
             <Input id="rearrange-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
@@ -151,8 +151,8 @@ export default function RearrangeTool() {
         <Dropzone
           accept="application/pdf"
           icon={<LayoutGrid className="h-6 w-6" />}
-          title="Select PDF"
-          hint="Tap to start reordering"
+          title="Pilih PDF"
+          hint="Ketuk untuk mulai menyusun"
           onFiles={onFiles}
         />
       )}

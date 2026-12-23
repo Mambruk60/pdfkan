@@ -10,11 +10,11 @@ import { baseName } from "../lib/utils";
 export default function RepairTool() {
   const { file, onFiles } = useSingleFile();
   const [name, setName] = useState("repaired");
-  const { busy, result, run, reset } = useProcessor({ id: "repair", name: "Repair PDF" });
+  const { busy, result, run, reset } = useProcessor({ id: "repair", name: "Perbaiki PDF" });
 
   const process = () =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
+      if (!file) throw new Error("Pilih PDF dulu");
       let doc;
       try {
         doc = await PDFDocument.load(file.bytes, {
@@ -36,22 +36,22 @@ export default function RepairTool() {
 
   return (
     <ToolPage
-      title="Repair PDF"
-      description="Rebuild a file's internal structure from scratch. Many broken files come back readable."
+      title="Perbaiki PDF"
+      description="Bangun ulang struktur internal berkas dari nol. Banyak berkas rusak jadi bisa dibaca lagi."
       action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
-          Repair PDF
+          Perbaiki PDF
         </Button>
       )}
     >
       {file ? (
         <>
           <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm text-warning">
-            <strong className="mb-1 block text-[11px] uppercase tracking-wider">How this works</strong>
+            <strong className="mb-1 block text-[11px] naikpercase tracking-wider">How this works</strong>
             pdfkan re-reads the document, rebuilds its cross-reference table and writes a fresh file. It can
             rescue files that other apps refuse to open.
           </div>
-          <Field label="Output filename" htmlFor="repair-name">
+          <Field label="Nama berkas keluaran" htmlFor="repair-name">
             <Input id="repair-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
@@ -60,8 +60,8 @@ export default function RepairTool() {
         <Dropzone
           accept="application/pdf"
           icon={<Wrench className="h-6 w-6" />}
-          title="Select corrupted PDF"
-          hint="Tap to browse local files"
+          title="Pilih PDF yang rusak"
+          hint="Ketuk untuk memilih berkas lokal"
           onFiles={onFiles}
         />
       )}

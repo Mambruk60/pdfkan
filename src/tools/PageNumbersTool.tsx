@@ -17,18 +17,18 @@ export default function PageNumbersTool() {
   const [format, setFormat] = useState<Format>("slash");
   const [start, setStart] = useState("1");
   const [name, setName] = useState("numbered");
-  const { busy, result, run, reset } = useProcessor({ id: "page-numbers", name: "Page Numbers" });
+  const { busy, result, run, reset } = useProcessor({ id: "page-numbers", name: "Nomor Halaman" });
 
   const process = () =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
+      if (!file) throw new Error("Pilih PDF dulu");
       const doc = await loadPdf(file.bytes);
       const font = await doc.embedFont(StandardFonts.Helvetica);
       const base = Math.max(1, parseInt(start, 10) || 1);
       const pages = doc.getPages();
       pages.forEach((page, i) => {
         const n = base + i;
-        const text = format === "plain" ? `${n}` : format === "slash" ? `${n} / ${pages.length}` : `Page ${n} of ${pages.length}`;
+        const text = format === "plain" ? `${n}` : format === "slash" ? `${n} / ${pages.length}` : `Halaman ${n} dari ${pages.length}`;
         const size = 10;
         const { width, height } = page.getSize();
         const w = font.widthOfTextAtSize(text, size);
@@ -49,11 +49,11 @@ export default function PageNumbersTool() {
 
   return (
     <ToolPage
-      title="Page Numbers"
-      description="Stamp clean, centered numbers on every page."
+      title="Nomor Halaman"
+      description="Bubuhkan nomor rapi di tengah setiap halaman."
       action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
-          Add page numbers
+          Tambah nomor halaman
         </Button>
       )}
     >
@@ -73,14 +73,14 @@ export default function PageNumbersTool() {
               <Select id="pn-format" value={format} onChange={(e) => setFormat(e.target.value as Format)}>
                 <option value="plain">1</option>
                 <option value="slash">1 / N</option>
-                <option value="of">Page 1 of N</option>
+                <option value="of">Halaman 1 dari N</option>
               </Select>
             </Field>
             <Field label="Start at" htmlFor="pn-start">
               <Input id="pn-start" type="number" min={1} value={start} onChange={(e) => setStart(e.target.value)} />
             </Field>
           </div>
-          <Field label="Output filename" htmlFor="pn-name">
+          <Field label="Nama berkas keluaran" htmlFor="pn-name">
             <Input id="pn-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
@@ -89,8 +89,8 @@ export default function PageNumbersTool() {
         <Dropzone
           accept="application/pdf"
           icon={<Hash className="h-6 w-6" />}
-          title="Select PDF"
-          hint="Tap to start numbering"
+          title="Pilih PDF"
+          hint="Ketuk untuk mulai memberi nomor"
           onFiles={onFiles}
         />
       )}

@@ -77,7 +77,7 @@ export function Pill({
       onClick={onClick}
       aria-pressed={active}
       className={cx(
-        "h-8 rounded-pill border px-3 text-[11px] font-semibold uppercase tracking-wider transition-colors duration-fast",
+        "h-8 rounded-pill border px-3 text-[11px] font-semibold naikpercase tracking-wider transition-colors duration-fast",
         active
           ? "border-text bg-text text-bg"
           : "border-border bg-surface text-muted hover:text-text"
@@ -116,7 +116,7 @@ export function Segmented<T extends string>({
             aria-checked={selected}
             onClick={() => onChange(o.value)}
             className={cx(
-              "min-h-12 flex-1 basis-32 rounded-md border px-3 py-2 text-[11px] font-bold uppercase tracking-wide transition-colors duration-fast",
+              "min-h-12 flex-1 basis-32 rounded-md border px-3 py-2 text-[11px] font-bold naikpercase tracking-wide transition-colors duration-fast",
               selected
                 ? "border-accent-strong bg-accent-subtle text-accent-strong"
                 : "border-border bg-surface text-muted hover:text-text"
@@ -152,7 +152,7 @@ export function Field({
   return (
     <div className="mb-4">
       {label ? (
-        <label htmlFor={htmlFor} className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-muted">
+        <label htmlFor={htmlFor} className="mb-2 block text-[11px] font-semibold naikpercase tracking-wider text-muted">
           {label}
         </label>
       ) : null}

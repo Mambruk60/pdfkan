@@ -6,12 +6,12 @@ const PDF2 = "replica/testdata/sample-2p.pdf";
 async function makeLocked(page: Page, password: string): Promise<string> {
   await page.goto("/#/protect");
   await upload(page, [PDF2]);
-  await page.getByLabel("New password").fill(password);
-  await page.getByLabel("Confirm password").fill(password);
-  await page.getByRole("button", { name: "Encrypt & save" }).click();
-  await expect(page.getByText("Ready to save")).toBeVisible();
+  await page.getByLabel("Kata sandi baru").fill(password);
+  await page.getByLabel("Konfirmasi kata sandi").fill(password);
+  await page.getByRole("button", { name: "Enkripsi & simpan" }).click();
+  await expect(page.getByText("Siap disimpan")).toBeVisible();
   const dl = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download" }).click();
+  await page.getByRole("button", { name: "Unduh" }).click();
   const path = test.info().outputPath("locked.pdf");
   await (await dl).saveAs(path);
   return path;
@@ -24,9 +24,9 @@ test.describe("F03 Protect / F04 Unlock", () => {
 
     await page.goto("/#/unlock");
     await upload(page, [locked]);
-    await page.getByLabel("Document password").fill("secret123");
-    await page.getByRole("main").getByRole("button", { name: "Unlock PDF" }).click();
-    await expect(page.getByText("Ready to save")).toBeVisible();
+    await page.getByLabel("Kata sandi dokumen").fill("secret123");
+    await page.getByRole("main").getByRole("button", { name: "Buka kunci PDF" }).click();
+    await expect(page.getByText("Siap disimpan")).toBeVisible();
     expectNoErrors(errors);
   });
 
@@ -34,17 +34,17 @@ test.describe("F03 Protect / F04 Unlock", () => {
     const locked = await makeLocked(page, "secret123");
     await page.goto("/#/unlock");
     await upload(page, [locked]);
-    await page.getByLabel("Document password").fill("nope");
-    await page.getByRole("main").getByRole("button", { name: "Unlock PDF" }).click();
-    await expect(page.getByRole("alert").first()).toContainText(/wrong password/i);
-    await expect(page.getByText("Ready to save")).toHaveCount(0);
+    await page.getByLabel("Kata sandi dokumen").fill("nope");
+    await page.getByRole("main").getByRole("button", { name: "Buka kunci PDF" }).click();
+    await expect(page.getByRole("alert").first()).toContainText(/kata sandi salah/i);
+    await expect(page.getByText("Siap disimpan")).toHaveCount(0);
   });
 
   test("F03-E1 mismatched passwords keep the action disabled", async ({ page }) => {
     await page.goto("/#/protect");
     await upload(page, [PDF2]);
-    await page.getByLabel("New password").fill("one");
-    await page.getByLabel("Confirm password").fill("two");
-    await expect(page.getByRole("button", { name: "Encrypt & save" })).toBeDisabled();
+    await page.getByLabel("Kata sandi baru").fill("one");
+    await page.getByLabel("Konfirmasi kata sandi").fill("two");
+    await expect(page.getByRole("button", { name: "Enkripsi & simpan" })).toBeDisabled();
   });
 });

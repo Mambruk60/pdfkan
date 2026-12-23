@@ -11,17 +11,17 @@ export default function UnlockTool() {
   const { file, onFiles } = useSingleFile();
   const [password, setPassword] = useState("");
   const [name, setName] = useState("unlocked");
-  const { busy, result, run, reset } = useProcessor({ id: "unlock", name: "Unlock PDF" });
+  const { busy, result, run, reset } = useProcessor({ id: "unlock", name: "Buka kunci PDF" });
 
   const process = () =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
-      if (!password) throw new Error("Type the document's password");
+      if (!file) throw new Error("Pilih PDF dulu");
+      if (!password) throw new Error("Tulis kata sandi dokumennya");
       let doc;
       try {
         doc = await PDFDocument.load(file.bytes, { password });
       } catch {
-        throw new Error(`Could not open ${file.name}: wrong password?`);
+        throw new Error(`Gagal membuka ${file.name}: kata sandi salah?`);
       }
       return {
         name: `${name.trim() || `${baseName(file.name)}-unlocked`}.pdf`,
@@ -32,22 +32,22 @@ export default function UnlockTool() {
 
   return (
     <ToolPage
-      title="Unlock PDF"
-      description="Remove a password you know from your own file. Everything happens locally."
+      title="Buka kunci PDF"
+      description="Hapus kata sandi yang kamu tahu dari berkasmu sendiri. Semuanya berjalan lokal."
       action={
         result ? undefined : (
           <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
-            Unlock PDF
+            Buka kunci PDF
           </Button>
         )
       }
     >
       {file ? (
         <>
-          <Field label="Document password" htmlFor="unlock-pw">
+          <Field label="Kata sandi dokumen" htmlFor="unlock-pw">
             <Input id="unlock-pw" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" />
           </Field>
-          <Field label="Output filename" htmlFor="unlock-name">
+          <Field label="Nama berkas keluaran" htmlFor="unlock-name">
             <Input id="unlock-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
@@ -56,8 +56,8 @@ export default function UnlockTool() {
         <Dropzone
           accept="application/pdf"
           icon={<LockOpen className="h-6 w-6" />}
-          title="Select locked PDF"
-          hint="Tap to browse files"
+          title="Pilih PDF terkunci"
+          hint="Ketuk untuk memilih berkas"
           onFiles={onFiles}
         />
       )}

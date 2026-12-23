@@ -25,7 +25,7 @@ async function embed(doc: PDFDocument, item: Item): Promise<PDFImage> {
 export default function ImageToPdfTool() {
   const [items, setItems] = useState<Item[]>([]);
   const [name, setName] = useState("images-to-pdf");
-  const { busy, result, run, reset } = useProcessor({ id: "image-to-pdf", name: "Image to PDF" });
+  const { busy, result, run, reset } = useProcessor({ id: "image-to-pdf", name: "Gambar ke PDF" });
 
   const add = async (files: File[]) => {
     const next: Item[] = [];
@@ -37,7 +37,7 @@ export default function ImageToPdfTool() {
 
   const generate = () =>
     run(async () => {
-      if (items.length === 0) throw new Error("Add at least one image first");
+      if (items.length === 0) throw new Error("Tambahkan minimal satu gambar dulu");
       const doc = await PDFDocument.create();
       for (const item of items) {
         const img = await embed(doc, item);
@@ -53,11 +53,11 @@ export default function ImageToPdfTool() {
 
   return (
     <ToolPage
-      title="Image to PDF"
-      description="Turn photos and screenshots into one tidy document."
+      title="Gambar ke PDF"
+      description="Jadikan foto dan tangkapan layar satu dokumen rapi."
       action={result ? undefined : (
         <Button className="w-full" disabled={items.length === 0} loading={busy} onClick={generate}>
-          Generate PDF
+          Buat PDF
         </Button>
       )}
     >
@@ -72,7 +72,7 @@ export default function ImageToPdfTool() {
       ) : (
         <>
           {items.length > 0 ? (
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{items.length} images</p>
+            <p className="text-[11px] font-semibold naikpercase tracking-wider text-muted">{items.length} images</p>
           ) : null}
           {items.map((it) => (
             <FileCard
@@ -86,12 +86,12 @@ export default function ImageToPdfTool() {
             accept="image/jpeg,image/png,image/webp"
             multiple
             icon={<Images className="h-6 w-6" />}
-            title="Select images"
-            hint="JPG, PNG or WebP"
+            title="Pilih gambar"
+            hint="JPG, PNG atau WebP"
             onFiles={add}
           />
           {items.length > 0 ? (
-            <Field label="Filename" htmlFor="i2p-name">
+            <Field label="Nama berkas" htmlFor="i2p-name">
               <Input id="i2p-name" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
           ) : null}

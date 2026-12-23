@@ -11,7 +11,7 @@ type Strategy = "high" | "standard" | "smallest";
 
 const DETAILS: Record<Strategy, { text: string; reduction: string }> = {
   high: {
-    text: "Keeps every page as-is and only rebuilds the file structure. Text stays sharp and selectable. Use it when the file just needs tidying.",
+    text: "Keeps every page as-is and only rebuilds the file structure. Teks tetap tajam and selectable. Use it when the file just needs tidying.",
     reduction: "often small",
   },
   standard: {
@@ -29,11 +29,11 @@ export default function CompressTool() {
   const [name, setName] = useState("compressed");
   const [strategy, setStrategy] = useState<Strategy>("high");
   const [info, setInfo] = useState<{ before: number; after: number } | null>(null);
-  const { busy, result, run, reset } = useProcessor({ id: "compress", name: "Compress PDF" });
+  const { busy, result, run, reset } = useProcessor({ id: "compress", name: "Kompres PDF" });
 
   const process = () =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
+      if (!file) throw new Error("Pilih PDF dulu");
       let bytes: Uint8Array;
       if (strategy === "high") {
         const doc = await loadPdf(file.bytes);
@@ -52,11 +52,11 @@ export default function CompressTool() {
 
   return (
     <ToolPage
-      title="Compress PDF"
-      description="Rebuild the file to drop dead weight. If nothing shrinks, you keep the original."
+      title="Kompres PDF"
+      description="Bangun ulang berkas untuk membuang bagian yang tak perlu. Kalau tidak mengecil, berkas asli yang disimpan."
       action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
-          Compress PDF
+          Kompres PDF
         </Button>
       )}
     >
@@ -72,32 +72,32 @@ export default function CompressTool() {
             }}
           />
           <Segmented<Strategy>
-            label="Compression strategy"
+            label="Strategi kompresi"
             value={strategy}
             onChange={(s) => {
               setStrategy(s);
               setInfo(null);
             }}
             options={[
-              { value: "high", label: "High quality", sub: "Text stays sharp" },
-              { value: "standard", label: "Standard", sub: "Balanced" },
-              { value: "smallest", label: "Smallest", sub: "Max save" },
+              { value: "high", label: "Kualitas tinggi", sub: "Teks tetap tajam" },
+              { value: "standard", label: "Standar", sub: "Seimbang" },
+              { value: "smallest", label: "Paling kecil", sub: "Hemat maks" },
             ]}
           />
           <div className="rounded-lg border border-border bg-surface p-4 text-sm">
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">Strategy details</p>
+            <p className="mb-1 text-[11px] font-semibold naikpercase tracking-wider text-muted">Detail strategi</p>
             <p className="text-muted">{DETAILS[strategy].text}</p>
             <p className="mt-1 text-xs text-accent-strong">Expected reduction: {DETAILS[strategy].reduction}</p>
           </div>
-          <Field label="Output filename" htmlFor="compress-name">
+          <Field label="Nama berkas keluaran" htmlFor="compress-name">
             <Input id="compress-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           {info ? (
             <p className="text-sm text-muted">
               {formatBytes(info.before)} &rarr; {formatBytes(info.after)}{" "}
               {info.after < info.before
-                ? `(${Math.round((1 - info.after / info.before) * 100)}% smaller)`
-                : "(already tight - original kept)"}
+                ? `(${Math.round((1 - info.after / info.before) * 100)}% lebih kecil)`
+                : "(sudah rapat - berkas asli disimpan)"}
             </p>
           ) : null}
           {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
@@ -106,8 +106,8 @@ export default function CompressTool() {
         <Dropzone
           accept="application/pdf"
           icon={<Zap className="h-6 w-6" />}
-          title="Select PDF"
-          hint="Tap to start compression"
+          title="Pilih PDF"
+          hint="Ketuk untuk mulai kompresi"
           onFiles={onFiles}
         />
       )}

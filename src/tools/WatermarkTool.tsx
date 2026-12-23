@@ -13,12 +13,12 @@ export default function WatermarkTool() {
   const [text, setText] = useState("CONFIDENTIAL");
   const [opacity, setOpacity] = useState(30);
   const [name, setName] = useState("watermarked");
-  const { busy, result, run, reset } = useProcessor({ id: "watermark", name: "Watermark" });
+  const { busy, result, run, reset } = useProcessor({ id: "watermark", name: "Tanda Air" });
 
   const process = () =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
-      if (!text.trim()) throw new Error("Type the watermark text first");
+      if (!file) throw new Error("Pilih PDF dulu");
+      if (!text.trim()) throw new Error("Tulis dulu teks tanda airnya");
       const doc = await loadPdf(file.bytes);
       const font = await doc.embedFont(StandardFonts.HelveticaBold);
       for (const page of doc.getPages()) {
@@ -44,20 +44,20 @@ export default function WatermarkTool() {
 
   return (
     <ToolPage
-      title="Watermark"
-      description="Lay a diagonal text stamp over every page."
+      title="Tanda Air"
+      description="Tempel teks diagonal di seluruh halaman."
       action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
-          Add watermark
+          Tambah tanda air
         </Button>
       )}
     >
       {file ? (
         <>
-          <Field label="Watermark text" htmlFor="wm-text">
+          <Field label="Teks tanda air" htmlFor="wm-text">
             <Input id="wm-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="CONFIDENTIAL" />
           </Field>
-          <Field label={`Opacity - ${opacity}%`} htmlFor="wm-opacity">
+          <Field label={`Opasitas - ${opacity}%`} htmlFor="wm-opacity">
             <input
               id="wm-opacity"
               type="range"
@@ -69,7 +69,7 @@ export default function WatermarkTool() {
               className="h-2 w-full cursor-pointer appearance-none rounded-pill bg-surface-2 accent-accent-strong"
             />
           </Field>
-          <Field label="Output filename" htmlFor="wm-name">
+          <Field label="Nama berkas keluaran" htmlFor="wm-name">
             <Input id="wm-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
@@ -78,8 +78,8 @@ export default function WatermarkTool() {
         <Dropzone
           accept="application/pdf"
           icon={<Type className="h-6 w-6" />}
-          title="Select PDF"
-          hint="Tap to start watermarking"
+          title="Pilih PDF"
+          hint="Ketuk untuk mulai memberi tanda air"
           onFiles={onFiles}
         />
       )}

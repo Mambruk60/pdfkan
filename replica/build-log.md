@@ -58,3 +58,11 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - S18 Repair: improved (lenient parse + full rewrite), still partial.
 - No stub screens remain.
 - e2e: 84 passed (round-trip protect -> unlock, wrong password, mismatch disabled).
+
+## Round 4 - structure and language (2026-12-23)
+
+- New structure, deliberately different from the original: persistent left sidebar (grouped tools + search), a numbered tool directory instead of a card grid, tool screens as a framed workspace with breadcrumb and an inline sticky action (no fixed bottom bar), and Activity as a full page (#/activity) instead of a slide-over.
+- The whole UI is now Indonesian: shell, 17 tools, settings, about, thanks, welcome, errors, toasts, document title and manifest.
+- The owner's chosen headline line is kept verbatim.
+- e2e specs updated to the Indonesian labels: 84 passed.
+- Known leftovers: history entries saved earlier keep their old English tool names (stored data, not UI).

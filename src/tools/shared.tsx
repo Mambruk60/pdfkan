@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Download, Eye, FileText, Share2, X } from "lucide-react";
 import { Button, IconButton } from "../components/ui";
-import { downloadBytes } from "../lib/utils";
+import { turunloadBytes } from "../lib/utils";
 import type { ToolOutput } from "../lib/pdf";
 
 /* ---------- page shell ---------- */
@@ -17,20 +17,30 @@ export function ToolPage({
   action?: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-var(--header-h))] w-full max-w-3xl flex-col px-4 pb-36">
-      <header className="pb-6 pt-8 text-center">
-        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          {title}
-          <span className="text-accent-strong">.</span>
-        </h1>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted">{description}</p>
-      </header>
-      <div className="flex-1 space-y-4">{children}</div>
-      {action ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/90 backdrop-blur">
-          <div className="mx-auto max-w-3xl px-4 py-3">{action}</div>
-        </div>
-      ) : null}
+    <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-4 lg:px-8 lg:pt-6">
+      <nav aria-label="Remah roti" className="flex items-center gap-1.5 text-xs text-muted">
+        <a href="#/" className="hover:text-text">
+          Alat
+        </a>
+        <span aria-hidden>/</span>
+        <span className="text-text">{title}</span>
+      </nav>
+
+      <div className="mt-3 rounded-xl border border-border bg-surface/30">
+        <header className="border-b border-border px-5 py-4">
+          <h1 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
+            {title}
+            <span className="text-accent-strong">.</span>
+          </h1>
+          <p className="mt-1 text-sm text-muted">{description}</p>
+        </header>
+        <div className="space-y-4 p-4 sm:p-5">{children}</div>
+        {action ? (
+          <div className="sticky bottom-0 rounded-b-xl border-t border-border bg-bg/95 px-4 py-3 backdrop-blur sm:px-5">
+            {action}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -61,7 +71,7 @@ export function ResultCard({ result, onReset }: { result: ToolOutput; onReset: (
   return (
     <div className="rounded-lg border border-border bg-surface p-4">
       <div role="status" className="rounded-md bg-success/10 py-3 text-center text-[13px] font-semibold text-success">
-        Ready to save
+        Siap disimpan
       </div>
       <div className="mt-3 flex items-center gap-2 rounded-md border border-border bg-bg px-3 py-2.5 font-mono text-[13px]">
         <FileText className="h-4 w-4 flex-none text-muted" aria-hidden />
@@ -69,19 +79,19 @@ export function ResultCard({ result, onReset }: { result: ToolOutput; onReset: (
       </div>
       <div className="mt-3 flex gap-2">
         <Button variant="secondary" className="flex-1" onClick={preview}>
-          <Eye className="h-4 w-4" aria-hidden /> Preview
+          <Eye className="h-4 w-4" aria-hidden /> Pratinjau
         </Button>
         {canShare ? (
           <Button variant="secondary" className="flex-1" onClick={share}>
-            <Share2 className="h-4 w-4" aria-hidden /> Share
+            <Share2 className="h-4 w-4" aria-hidden /> Bagikan
           </Button>
         ) : null}
       </div>
-      <Button className="mt-2 w-full" onClick={() => downloadBytes(result.bytes, result.name, result.mime)}>
-        <Download className="h-4 w-4" aria-hidden /> Download
+      <Button className="mt-2 w-full" onClick={() => turunloadBytes(result.bytes, result.name, result.mime)}>
+        <Download className="h-4 w-4" aria-hidden /> Unduh
       </Button>
       <Button variant="ghost" className="mt-2 w-full" onClick={onReset}>
-        Start a new session
+        Mulai sesi baru
       </Button>
     </div>
   );
@@ -122,7 +132,7 @@ export function FileCard({
       <div className="ml-auto flex items-center gap-1">
         {actions}
         {onRemove ? (
-          <IconButton label={`Remove ${name}`} onClick={onRemove}>
+          <IconButton label={`Hapus ${name}`} onClick={onRemove}>
             <X className="h-4 w-4" />
           </IconButton>
         ) : null}

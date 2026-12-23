@@ -77,7 +77,7 @@ function DrawPad({ onChange }: { onChange: (dataUrl: string | null) => void }) {
             onChange(null);
           }}
         >
-          <Eraser className="h-4 w-4" aria-hidden /> Clear
+          <Eraser className="h-4 w-4" aria-hidden /> Bersihkan
         </Button>
       </div>
     </div>
@@ -97,7 +97,7 @@ export default function SignatureTool() {
   const [name, setName] = useState("signed");
   const [remember, setRemember] = useState(true);
   const uploadRef = useRef<HTMLInputElement>(null);
-  const { busy, result, run, reset } = useProcessor({ id: "signature", name: "Signature" });
+  const { busy, result, run, reset } = useProcessor({ id: "signature", name: "Tanda Tangan" });
 
   useEffect(() => {
     if (!file) {
@@ -149,9 +149,9 @@ export default function SignatureTool() {
 
   const apply = () =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
-      if (!signature) throw new Error("Draw, upload, or pick a signature first");
-      if (placements.length === 0) throw new Error("Tap the page preview to place your signature");
+      if (!file) throw new Error("Pilih PDF dulu");
+      if (!signature) throw new Error("Gambar, unggah, atau pilih tanda tangan dulu");
+      if (placements.length === 0) throw new Error("Ketuk pratinjau halaman untuk menempatkan tanda tangan");
       const doc = await loadPdf(file.bytes);
       const img = await doc.embedPng(base64ToBytes(signature.split(",")[1]));
       for (const pl of placements) {
@@ -172,28 +172,28 @@ export default function SignatureTool() {
 
   return (
     <ToolPage
-      title="Signature"
-      description="Draw or upload a signature, tap where it goes, and save the signed PDF."
+      title="Tanda Tangan"
+      description="Gambar atau unggah tanda tangan, ketuk tempatnya, lalu simpan PDF yang sudah ditandatangani."
       action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={apply}>
-          Sign &amp; save
+          Tandatangani &amp; simpan
         </Button>
       )}
     >
       {file ? (
         <>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+          <p className="text-[11px] font-semibold naikpercase tracking-wider text-muted">
             {pageCount} page{pageCount === 1 ? "" : "s"} · tap the preview to place
           </p>
 
           <div className="flex items-center justify-center gap-3">
-            <IconButton label="Previous page" onClick={() => setPageNumber((n) => Math.max(1, n - 1))} disabled={pageNumber <= 1}>
+            <IconButton label="Halaman sebelumnya" onClick={() => setPageNumber((n) => Math.max(1, n - 1))} disabled={pageNumber <= 1}>
               <ChevronLeft className="h-5 w-5" />
             </IconButton>
             <span className="font-mono text-xs text-muted">
-              PAGE {pageNumber} OF {pageCount}
+              HALAMAN {pageNumber} DARI {pageCount}
             </span>
-            <IconButton label="Next page" onClick={() => setPageNumber((n) => Math.min(pageCount, n + 1))} disabled={pageNumber >= pageCount}>
+            <IconButton label="Halaman berikutnya" onClick={() => setPageNumber((n) => Math.min(pageCount, n + 1))} disabled={pageNumber >= pageCount}>
               <ChevronRight className="h-5 w-5" />
             </IconButton>
           </div>
@@ -206,7 +206,7 @@ export default function SignatureTool() {
               onClick={place}
               role="button"
               tabIndex={0}
-              aria-label="Page preview, tap to place the signature"
+              aria-label="Pratinjau halaman, ketuk untuk menempatkan tanda tangan"
               onKeyDown={(e) => {
                 if ((e.key === "Enter" || e.key === " ") && signature) {
                   e.preventDefault();
@@ -214,7 +214,7 @@ export default function SignatureTool() {
                 }
               }}
             >
-              <img src={preview} alt={`Page ${pageNumber} preview`} className="w-full" />
+              <img src={preview} alt={`Pratinjau halaman ${pageNumber}`} className="w-full" />
               {placements
                 .filter((p) => p.page === pageNumber)
                 .map((p) => (
@@ -233,8 +233,8 @@ export default function SignatureTool() {
             <div className="flex flex-wrap gap-2">
               {placements.map((p) => (
                 <span key={p.id} className="flex items-center gap-1 rounded-pill border border-border bg-surface px-3 py-1 text-xs">
-                  Page {p.page}
-                  <button aria-label={`Remove placement on page ${p.page}`} onClick={() => setPlacements((all) => all.filter((x) => x.id !== p.id))}>
+                  Halaman {p.page}
+                  <button aria-label={`Hapus penempatan di halaman ${p.page}`} onClick={() => setPlacements((all) => all.filter((x) => x.id !== p.id))}>
                     <Trash2 className="h-3.5 w-3.5 text-muted hover:text-danger" />
                   </button>
                 </span>
@@ -243,13 +243,13 @@ export default function SignatureTool() {
           ) : null}
 
           <Segmented<Source>
-            label="Signature source"
+            label="Sumber tanda tangan"
             value={source}
             onChange={setSource}
             options={[
-              { value: "draw", label: "Draw" },
-              { value: "upload", label: "Upload" },
-              { value: "saved", label: `Saved (${saved.length})` },
+              { value: "draw", label: "Gambar" },
+              { value: "upload", label: "Unggah" },
+              { value: "saved", label: `Tersimpan (${saved.length})` },
             ]}
           />
 
@@ -265,23 +265,23 @@ export default function SignatureTool() {
                 onChange={(e) => uploadSignature(Array.from(e.target.files ?? []))}
               />
               <Button variant="secondary" className="w-full" onClick={() => uploadRef.current?.click()}>
-                <Upload className="h-4 w-4" aria-hidden /> Upload signature image
+                <Upload className="h-4 w-4" aria-hidden /> Unggah gambar tanda tangan
               </Button>
             </div>
           ) : null}
 
           {source === "saved" ? (
             saved.length === 0 ? (
-              <p className="text-sm text-muted">Nothing saved yet. Draw one and it is kept for next time.</p>
+              <p className="text-sm text-muted">Belum ada yang tersimpan. Gambar satu, nanti disimpan untuk lain kali.</p>
             ) : (
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {saved.map((s) => (
                   <li key={s.id} className="group relative rounded-md border border-border bg-white p-2">
-                    <button className="block w-full" onClick={() => setSignature(s.dataUrl)} aria-label="Use saved signature">
+                    <button className="block w-full" onClick={() => setSignature(s.dataUrl)} aria-label="Pakai tanda tangan tersimpan">
                       <img src={s.dataUrl} alt="" className="h-16 w-full object-contain" />
                     </button>
                     <IconButton
-                      label="Delete saved signature"
+                      label="Hapus tanda tangan tersimpan"
                       className="absolute right-0 top-0 h-7 w-7 bg-bg/80"
                       onClick={async () => {
                         await deleteSignature(s.id);
@@ -298,17 +298,17 @@ export default function SignatureTool() {
 
           {signature ? (
             <div className="flex items-center justify-between rounded-md border border-border bg-surface px-4 py-2.5">
-              <span className="text-xs text-muted">Current signature</span>
-              <img src={signature} alt="Current signature preview" className="h-10 object-contain" />
+              <span className="text-xs text-muted">Tanda tangan aktif</span>
+              <img src={signature} alt="Pratinjau tanda tangan aktif" className="h-10 object-contain" />
             </div>
           ) : null}
 
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="accent-accent-strong" />
-            Remember this signature for next time
+            Ingat tanda tangan ini untuk lain kali
           </label>
 
-          <Field label="Output filename" htmlFor="sig-name">
+          <Field label="Nama berkas keluaran" htmlFor="sig-name">
             <Input id="sig-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
 
@@ -318,8 +318,8 @@ export default function SignatureTool() {
         <Dropzone
           accept="application/pdf"
           icon={<PenTool className="h-6 w-6" />}
-          title="Select PDF"
-          hint="Tap to open the document you want to sign"
+          title="Pilih PDF"
+          hint="Ketuk untuk membuka dokumen yang mau ditandatangani"
           onFiles={onFiles}
         />
       )}

@@ -38,13 +38,13 @@ export default function MetadataTool() {
       });
       setName(`${baseName(f.name)}-metadata`);
     } catch {
-      /* unreadable file: dropzone shows the error through the processor later */
+      /* unreadable file: dropzone shows the error through the processor ke belakang */
     }
   };
 
   const apply = (wipe: boolean) =>
     run(async () => {
-      if (!file) throw new Error("Choose a PDF first");
+      if (!file) throw new Error("Pilih PDF dulu");
       const doc = await loadPdf(file.bytes);
       const v = wipe ? EMPTY : meta;
       doc.setTitle(v.title);
@@ -72,14 +72,14 @@ export default function MetadataTool() {
   return (
     <ToolPage
       title="Metadata"
-      description="See and change what the file says about you - or wipe it clean."
+      description="Lihat dan ubah data pribadi di berkas - atau bersihkan semuanya."
       action={result ? undefined : (
         <div className="flex gap-2">
           <Button variant="secondary" className="flex-1" disabled={!file} loading={busy} onClick={() => apply(true)}>
-            Wipe all
+            Bersihkan semua
           </Button>
           <Button className="flex-1" disabled={!file} loading={busy} onClick={() => apply(false)}>
-            Apply changes
+            Terapkan perubahan
           </Button>
         </div>
       )}
@@ -93,7 +93,7 @@ export default function MetadataTool() {
               </Field>
             ))}
           </div>
-          <Field label="Output filename" htmlFor="meta-name">
+          <Field label="Nama berkas keluaran" htmlFor="meta-name">
             <Input id="meta-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
@@ -102,8 +102,8 @@ export default function MetadataTool() {
         <Dropzone
           accept="application/pdf"
           icon={<PencilLine className="h-6 w-6" />}
-          title="Select PDF"
-          hint="Tap to start editing metadata"
+          title="Pilih PDF"
+          hint="Ketuk untuk mulai mengubah metadata"
           onFiles={pick}
         />
       )}

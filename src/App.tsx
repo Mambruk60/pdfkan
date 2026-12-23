@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { Header } from "./components/Header";
-import { ActivityPanel } from "./components/ActivityPanel";
+import { useEffect } from "react";
+import { Shell } from "./components/Shell";
 import { ToastProvider } from "./components/Toast";
 import { SettingsProvider, useSettings } from "./lib/settings";
 import { useHashRoute } from "./lib/router";
@@ -10,12 +9,12 @@ import { SettingsPage } from "./pages/SettingsPage";
 import { AboutPage } from "./pages/AboutPage";
 import { ThanksPage } from "./pages/ThanksPage";
 import { WelcomePage } from "./pages/WelcomePage";
+import { ActivityPage } from "./pages/ActivityPage";
 import { wipeOldHistory } from "./lib/history";
 import { EmptyState } from "./components/ui";
 
-function Shell() {
+function Router() {
   const route = useHashRoute();
-  const [activityOpen, setActivityOpen] = useState(false);
   const { settings } = useSettings();
   const tool = toolForRoute(route);
 
@@ -30,43 +29,35 @@ function Shell() {
   const Page = tool?.component;
 
   return (
-    <>
-      <div className="flex min-h-dvh flex-col">
-        <Header
-          route={route}
-          activityOpen={activityOpen}
-          onToggleActivity={() => setActivityOpen((o) => !o)}
-        />
-        <main className="flex-1">
-          {Page ? (
-            <Page />
-          ) : route === "/" ? (
-            <HomePage />
-          ) : route === "/settings" ? (
-            <SettingsPage />
-          ) : route === "/about" ? (
-            <AboutPage />
-          ) : route === "/thanks" ? (
-            <ThanksPage />
-          ) : route === "/welcome" ? (
-            <WelcomePage />
-          ) : (
-            <div className="mx-auto max-w-xl px-4 py-12">
-              <EmptyState
-                title="Page not found."
-                body={`Nothing lives at ${route}.`}
-                action={
-                  <a href="#/" className="text-sm text-accent-strong hover:underline">
-                    Go home
-                  </a>
-                }
-              />
-            </div>
-          )}
-        </main>
-      </div>
-      <ActivityPanel open={activityOpen} onClose={() => setActivityOpen(false)} />
-    </>
+    <Shell route={route}>
+      {Page ? (
+        <Page />
+      ) : route === "/" ? (
+        <HomePage />
+      ) : route === "/settings" ? (
+        <SettingsPage />
+      ) : route === "/about" ? (
+        <AboutPage />
+      ) : route === "/thanks" ? (
+        <ThanksPage />
+      ) : route === "/welcome" ? (
+        <WelcomePage />
+      ) : route === "/activity" ? (
+        <ActivityPage />
+      ) : (
+        <div className="mx-auto max-w-xl px-4 py-12">
+          <EmptyState
+            title="Halaman tidak ditemukan."
+            body={`Tidak ada apa pun di ${route}.`}
+            action={
+              <a href="#/" className="text-sm text-accent-strong hover:underline">
+                Kembali ke beranda
+              </a>
+            }
+          />
+        </div>
+      )}
+    </Shell>
   );
 }
 
@@ -74,7 +65,7 @@ export default function App() {
   return (
     <SettingsProvider>
       <ToastProvider>
-        <Shell />
+        <Router />
       </ToastProvider>
     </SettingsProvider>
   );

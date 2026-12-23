@@ -7,10 +7,10 @@ test.describe("F09 Image to PDF", () => {
     await page.goto("/#/image-to-pdf");
     await upload(page, ["replica/testdata/test-image.png"]);
     await expect(page.getByText("1 images")).toBeVisible();
-    await page.getByRole("button", { name: "Generate PDF" }).click();
-    await expect(page.getByText("Ready to save")).toBeVisible();
+    await page.getByRole("button", { name: "Buat PDF" }).click();
+    await expect(page.getByText("Siap disimpan")).toBeVisible();
     const dl = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Download" }).click();
+    await page.getByRole("button", { name: "Unduh" }).click();
     expect((await dl).suggestedFilename()).toBe("images-to-pdf.pdf");
     expectNoErrors(errors);
   });

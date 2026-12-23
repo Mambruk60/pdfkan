@@ -1,7 +1,7 @@
 {
   "name": "pdfkan",
   "short_name": "pdfkan",
-  "description": "Private PDF tools that run entirely on your device.",
+  "description": "Alat PDF privat yang berjalan sepenuhnya di perangkatmu.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

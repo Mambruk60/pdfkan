@@ -7,17 +7,17 @@ test.describe("F16 Extract Images", () => {
     // build a PDF that contains an image, with the app itself
     await page.goto("/#/image-to-pdf");
     await upload(page, ["replica/testdata/test-image.png"]);
-    await page.getByRole("button", { name: "Generate PDF" }).click();
+    await page.getByRole("button", { name: "Buat PDF" }).click();
     const dl = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Download" }).click();
+    await page.getByRole("button", { name: "Unduh" }).click();
     const file = test.info().outputPath("with-image.pdf");
     await (await dl).saveAs(file);
 
     await page.goto("/#/extract-images");
     await upload(page, [file]);
-    await page.getByRole("main").getByRole("button", { name: "Extract images" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Ekstrak gambar" }).click();
     await expect(page.getByText(/image.* found/)).toBeVisible();
-    await expect(page.getByText("Ready to save")).toBeVisible();
+    await expect(page.getByText("Siap disimpan")).toBeVisible();
     expectNoErrors(errors);
   });
 });
