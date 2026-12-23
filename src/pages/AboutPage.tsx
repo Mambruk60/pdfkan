@@ -79,6 +79,8 @@ export function AboutPage() {
           ))}
         </ul>
       </section>
+
+      <p className="mt-8 text-center font-mono text-[10px] uppercase tracking-wider text-muted">&copy; 2026 Naonao</p>
     </div>
   );
 }

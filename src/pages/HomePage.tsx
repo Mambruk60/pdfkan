@@ -101,7 +101,7 @@ export function HomePage() {
 
       <footer className="mt-6 border-t border-border py-8 text-xs text-muted">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span>pdfkan - setiap berkas tetap di perangkatmu.</span>
+          <span>pdfkan - setiap berkas tetap di perangkatmu. &copy; 2026 Naonao.</span>
           <nav className="flex gap-4" aria-label="Footer">
             <a href="#/about" className="hover:text-text">
               Tentang

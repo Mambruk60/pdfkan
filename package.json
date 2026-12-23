@@ -1,6 +1,7 @@
 {
     "name": "pdfkan",
     "private": true,
+  "author": "Naonao",
     "version": "0.1.0",
     "type": "module",
     "scripts": {

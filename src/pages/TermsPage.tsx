@@ -54,6 +54,7 @@ export function TermsPage() {
           Catatan pra-rilis: identitas operator, alamat kontak dan hukum yang berlaku harus dilengkapi
           sebelum rilis publik. Ini adalah draf yang harus ditinjau penasihat hukum.
         </section>
+        <p className="pt-2 font-mono text-[10px] uppercase tracking-wider text-muted">&copy; 2026 Naonao</p>
       </div>
     </div>
   );

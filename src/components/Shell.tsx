@@ -104,6 +104,7 @@ function SideNav({ route, onNavigate }: { route: string; onNavigate?: () => void
           {dark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
           {dark ? "Tema terang" : "Tema gelap"}
         </button>
+        <p className="mt-2 px-2.5 font-mono text-[9px] uppercase tracking-wider text-muted">&copy; 2026 Naonao</p>
       </div>
     </nav>
   );

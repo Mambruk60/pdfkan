@@ -137,7 +137,7 @@ Repo ini adalah produk komersial. Ide dan laporan bug bisa dikirim lewat [Issues
 
 ## Lisensi & kredit
 
-&copy; 2026 pdfkan. Semua hak dilindungi - kode ditampilkan untuk transparansi, bukan lisensi open source.
+&copy; 2026 Naonao. Semua hak dilindungi - kode ditampilkan untuk transparansi, bukan lisensi open source.
 
 Dibangun dengan pustaka open source: @cantoo/pdf-lib, pdf.js, fflate, idb, React, Vite, Tailwind CSS, lucide. Terima kasih untuk para maintainer-nya.
 

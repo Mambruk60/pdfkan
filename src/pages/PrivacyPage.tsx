@@ -74,6 +74,7 @@ export function PrivacyPage() {
             ini dengan tanggalnya.
           </p>
         </section>
+        <p className="pt-2 font-mono text-[10px] uppercase tracking-wider text-muted">&copy; 2026 Naonao</p>
       </div>
     </div>
   );

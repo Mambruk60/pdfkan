@@ -140,7 +140,7 @@ export function SettingsPage() {
         />
       </Section>
 
-      <p className="text-center font-mono text-[10px] naikpercase tracking-wider text-muted">pdfkan v0.1.0</p>
+      <p className="text-center font-mono text-[10px] naikpercase tracking-wider text-muted">pdfkan v0.1.0 &middot; &copy; 2026 Naonao</p>
     </div>
   );
 }
