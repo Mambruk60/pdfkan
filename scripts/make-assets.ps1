@@ -20,24 +20,18 @@ function New-RoundedPath([System.Drawing.RectangleF]$r, [float]$radius) {
 }
 
 function Draw-Mark($g, [float]$x, [float]$y, [float]$size, [float]$stroke) {
-    $fold = $size * 0.32
-    $pts = @(
-        (New-Object System.Drawing.PointF($x, $y)),
-        (New-Object System.Drawing.PointF(($x + $size - $fold), $y)),
-        (New-Object System.Drawing.PointF(($x + $size), ($y + $fold))),
-        (New-Object System.Drawing.PointF(($x + $size), ($y + $size * 1.3))),
-        (New-Object System.Drawing.PointF($x, ($y + $size * 1.3)))
-    )
+    $w = $size
+    $h = $size * 1.3
+    $rect = New-Object System.Drawing.RectangleF($x, $y, $w, $h)
+    $path = New-RoundedPath $rect ($size * 0.16)
     $pen = New-Object System.Drawing.Pen($greenDark, $stroke)
     $pen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
-    $g.DrawPolygon($pen, $pts)
-    $g.DrawLine($pen, ($x + $size - $fold), $y, ($x + $size - $fold), ($y + $fold))
-    $g.DrawLine($pen, ($x + $size - $fold), ($y + $fold), ($x + $size), ($y + $fold))
+    $g.DrawPath($pen, $path)
     $linePen = New-Object System.Drawing.Pen($muted, ($stroke * 0.8))
     $linePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
     $linePen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $g.DrawLine($linePen, ($x + $size * 0.2), ($y + $size * 0.75), ($x + $size * 0.8), ($y + $size * 0.75))
-    $g.DrawLine($linePen, ($x + $size * 0.2), ($y + $size * 1.0), ($x + $size * 0.6), ($y + $size * 1.0))
+    $g.DrawLine($linePen, ($x + $size * 0.2), ($y + $h * 0.55), ($x + $size * 0.8), ($y + $h * 0.55))
+    $g.DrawLine($linePen, ($x + $size * 0.2), ($y + $h * 0.75), ($x + $size * 0.6), ($y + $h * 0.75))
     $pen.Dispose(); $linePen.Dispose()
 }
 

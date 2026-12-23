@@ -20,8 +20,8 @@ function Wordmark() {
   return (
     <a href="#/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight" aria-label="pdfkan, ke beranda">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
-        <path d="M5 2.5h9.5L20 8v13.5H5V2.5z" stroke="var(--color-accent-strong)" strokeWidth="1.8" />
-        <path d="M9 12h6.5M9 16h4" stroke="var(--color-text-muted)" strokeWidth="1.6" strokeLinecap="round" />
+        <rect x="5.5" y="2.75" width="13" height="18.5" rx="2.6" stroke="var(--color-accent-strong)" strokeWidth="1.8" />
+        <path d="M9 12h6M9 16h4" stroke="var(--color-text-muted)" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
       pdfkan
       <span className="mb-0.5 inline-block h-2 w-2 self-end rounded-full bg-accent-strong" aria-hidden />
