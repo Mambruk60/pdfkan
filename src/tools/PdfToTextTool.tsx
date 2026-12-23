@@ -20,7 +20,9 @@ export default function PdfToTextTool() {
     run(async () => {
       if (!file) throw new Error("Choose a PDF first");
       const out = await extractText(file.bytes);
-      if (!out.trim()) throw new Error("No text layer found - this PDF is probably scanned images");
+      if (!out.replace(/--- page \d+ ---/g, "").trim()) {
+        throw new Error("No text layer found - this PDF is probably scanned images");
+      }
       setText(out);
       const bytes = new TextEncoder().encode(out);
       return { name: `${name.trim() || `${baseName(file.name)}-extracted`}.txt`, mime: "text/plain", bytes };

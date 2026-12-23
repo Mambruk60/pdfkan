@@ -41,6 +41,7 @@ export default function SplitTool() {
   const [mode, setMode] = useState<Mode>("one");
   const [name, setName] = useState("split");
   const [range, setRange] = useState("1-");
+  const [rangeError, setRangeError] = useState<string | null>(null);
   const [loadingThumbs, setLoadingThumbs] = useState(false);
   const { busy, result, run, reset } = useProcessor({ id: "split", name: "Split PDF" });
 
@@ -83,7 +84,12 @@ export default function SplitTool() {
 
   const applyRange = () => {
     const pages = parseRange(range, pageCount);
-    if (pages) setSelected(new Set(pages));
+    if (pages) {
+      setSelected(new Set(pages));
+      setRangeError(null);
+    } else {
+      setRangeError("That range is not valid. Use pages like 1, 3-5.");
+    }
   };
 
   const process = () =>
@@ -194,7 +200,12 @@ export default function SplitTool() {
             ]}
           />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Range selection" htmlFor="split-range" hint="Commas for pages, dashes for ranges.">
+            <Field
+              label="Range selection"
+              htmlFor="split-range"
+              hint="Commas for pages, dashes for ranges."
+              error={rangeError ?? undefined}
+            >
               <div className="flex gap-2">
                 <Input id="split-range" value={range} onChange={(e) => setRange(e.target.value)} placeholder="e.g. 1, 3-5" />
                 <Button variant="secondary" onClick={applyRange}>
