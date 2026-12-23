@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { RotateCw } from "lucide-react";
-import { degrees } from "pdf-lib";
+import { degrees } from "@cantoo/pdf-lib";
 import { Dropzone } from "../components/Dropzone";
 import { Button, Field, Input, Skeleton } from "../components/ui";
 import { ResultCard, ToolPage, useSingleFile, canvasToDataUrl } from "./shared";

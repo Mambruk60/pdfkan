@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Images } from "lucide-react";
-import { PDFDocument, type PDFImage } from "pdf-lib";
+import { PDFDocument, type PDFImage } from "@cantoo/pdf-lib";
 import { Dropzone } from "../components/Dropzone";
 import { Button, Field, Input } from "../components/ui";
 import { FileCard, ResultCard, ToolPage } from "./shared";

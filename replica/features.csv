@@ -5,8 +5,8 @@ Merge PDFs,merge,must,yes,yes,
 Split by visual page selection,split,must,yes,yes,
 Split into one document or separate files,split,must,yes,yes,
 Compress with 3 strategies,compress,must,yes,yes,rebuild + 2 flatten tiers; no photo re-encode
-Protect PDF with a password,protect,must,yes,no,stub: needs local encryption engine
-Unlock PDF with a password,unlock,must,yes,no,stub: needs local decryption engine
+Protect PDF with a password,protect,must,yes,yes,AES-256 via @cantoo/pdf-lib
+Unlock PDF with a password,unlock,must,yes,yes,password-verified load; wrong password is named
 Rotate individual pages,rotate,must,yes,yes,
 Rearrange pages by drag and drop,rearrange,must,yes,yes,drag and arrow reorder
 Page numbers,page numbers,must,yes,yes,basic options (position format start)

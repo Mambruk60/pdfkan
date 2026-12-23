@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Scissors } from "lucide-react";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument } from "@cantoo/pdf-lib";
 import { zipSync } from "fflate";
 import { Dropzone } from "../components/Dropzone";
 import { Button, Field, Input, Segmented, Skeleton } from "../components/ui";

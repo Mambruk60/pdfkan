@@ -34,7 +34,8 @@ import PdfToTextTool from "./PdfToTextTool";
 import RepairTool from "./RepairTool";
 import SignatureTool from "./SignatureTool";
 import ExtractImagesTool from "./ExtractImagesTool";
-import { ProtectTool, UnlockTool } from "./StubTools";
+import ProtectTool from "./ProtectTool";
+import UnlockTool from "./UnlockTool";
 
 export type Category = "EDIT" | "SECURE" | "CONVERT" | "OPTIMIZE";
 export const CATEGORIES = ["ALL", "EDIT", "SECURE", "CONVERT", "OPTIMIZE"] as const;

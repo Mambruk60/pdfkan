@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Contrast } from "lucide-react";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument } from "@cantoo/pdf-lib";
 import { Dropzone } from "../components/Dropzone";
 import { Button, Field, Input } from "../components/ui";
 import { ResultCard, ToolPage, useSingleFile } from "./shared";

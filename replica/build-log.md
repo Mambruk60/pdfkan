@@ -49,3 +49,12 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - BUG-003 and BUG-004 fixed.
 - e2e grew to 81 tests: signature, extract images, compress tier, 21-route mobile viewport spec, 21-route axe spec. All pass.
 - Still open: Protect/Unlock (no encryption engine), Deep OCR, per-file unlock, Android wrapper, PWA install verification.
+
+## Round 3 - must-have engine work (2026-12-23)
+
+- Engine swap: pdf-lib -> @cantoo/pdf-lib (MIT fork with real PDF crypto). qpdf-wasm was dropped: it needs SharedArrayBuffer (cross-origin isolation), which simple PWA hosting cannot provide.
+- S04 Protect: done. AES-256, password + confirm, refuses already-locked inputs, no-recovery warning.
+- S06 Unlock: done. Password-verified load, wrong password named, re-saves decrypted.
+- S18 Repair: improved (lenient parse + full rewrite), still partial.
+- No stub screens remain.
+- e2e: 84 passed (round-trip protect -> unlock, wrong password, mismatch disabled).

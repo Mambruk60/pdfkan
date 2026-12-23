@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, LayoutGrid } from "lucide-react";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument } from "@cantoo/pdf-lib";
 import { Dropzone } from "../components/Dropzone";
 import { Button, Field, Input, Skeleton } from "../components/ui";
 import { ResultCard, ToolPage, useSingleFile, canvasToDataUrl } from "./shared";

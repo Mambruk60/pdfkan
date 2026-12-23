@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Hash } from "lucide-react";
-import { StandardFonts, rgb } from "pdf-lib";
+import { StandardFonts, rgb } from "@cantoo/pdf-lib";
 import { Dropzone } from "../components/Dropzone";
 import { Button, Field, Input, Segmented, Select } from "../components/ui";
 import { ResultCard, ToolPage, useSingleFile } from "./shared";

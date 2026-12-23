@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Wrench } from "lucide-react";
+import { PDFDocument } from "@cantoo/pdf-lib";
 import { Dropzone } from "../components/Dropzone";
 import { Button, Field, Input } from "../components/ui";
 import { ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
-import { loadPdf } from "../lib/pdf";
 import { baseName } from "../lib/utils";
 
 export default function RepairTool() {
@@ -17,11 +17,15 @@ export default function RepairTool() {
       if (!file) throw new Error("Choose a PDF first");
       let doc;
       try {
-        doc = await loadPdf(file.bytes);
+        doc = await PDFDocument.load(file.bytes, {
+          ignoreEncryption: true,
+          throwOnInvalidObject: false,
+          warnOnInvalidObjects: false,
+        });
       } catch {
         throw new Error(`${file.name} could not be read at all - nothing to rebuild`);
       }
-      const bytes = await doc.save({ useObjectStreams: false });
+      const bytes = await doc.save({ useObjectStreams: false, rewrite: true });
       setName((n) => n || `${baseName(file.name)}-repaired`);
       return {
         name: `${name.trim() || `${baseName(file.name)}-repaired`}.pdf`,
