@@ -49,9 +49,20 @@ Plus: riwayat hasil dengan unduh ulang, pengaturan tema terang/gelap/sistem, bat
 
 ## Demo & unduhan
 
-- **Landing page:** https://mambruk60.github.io/pdfkan/ (GitHub Pages)
-- **Versi web:** https://mambruk60.github.io/pdfkan/app/
 - **APK Android:** [GitHub Releases](https://github.com/Mambruk60/pdfkan/releases) - APK muncul di sana setelah rilis pertama.
+
+### Landing page & versi web (GitHub Pages)
+
+Landing page dan versi web sudah ada di repo ini (folder `docs/`), tetapi **GitHub Pages belum diaktifkan**, jadi tautan di bawah baru hidup setelah itu:
+
+1. Buka **Settings ? Pages** di repo ini.
+2. Source: **Deploy from a branch**, branch **`main`**, folder **`/docs`**, lalu **Save**.
+3. Tunggu sekitar satu menit.
+
+- Landing page: https://mambruk60.github.io/pdfkan/
+- Versi web: https://mambruk60.github.io/pdfkan/app/
+
+Setelah aktif, tautan yang sama bisa dipasang di kolom **About ? Website** repo.
 
 ## Paket & rilis
 
