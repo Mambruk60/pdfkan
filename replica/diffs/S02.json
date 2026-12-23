@@ -1,0 +1,80 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 1296,
+    "height": 886
+  },
+  "clone": {
+    "width": 1296,
+    "height": 886
+  },
+  "compared_at": {
+    "width": 480,
+    "height": 328
+  },
+  "height_delta_pct": 0.0,
+  "score": 20.1,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 108,
+      "y": 540,
+      "w": 1188,
+      "h": 346,
+      "cells": 28,
+      "where": "bottom centre"
+    },
+    {
+      "x": 108,
+      "y": 0,
+      "w": 648,
+      "h": 540,
+      "cells": 13,
+      "where": "top left"
+    },
+    {
+      "x": 972,
+      "y": 216,
+      "w": 216,
+      "h": 324,
+      "cells": 5,
+      "where": "middle right"
+    },
+    {
+      "x": 540,
+      "y": 216,
+      "w": 216,
+      "h": 216,
+      "cells": 4,
+      "where": "top centre"
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 108,
+      "cells": 2,
+      "where": "top left"
+    },
+    {
+      "x": 1188,
+      "y": 0,
+      "w": 108,
+      "h": 108,
+      "cells": 1,
+      "where": "top right"
+    },
+    {
+      "x": 864,
+      "y": 108,
+      "w": 108,
+      "h": 108,
+      "cells": 1,
+      "where": "top right"
+    }
+  ],
+  "files": {
+    "original": "replica\\screens\\S02-merge-result.png",
+    "clone": "replica\\clone-screens\\S02.png"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 1296,
+    "height": 886
+  },
+  "clone": {
+    "width": 1296,
+    "height": 886
+  },
+  "compared_at": {
+    "width": 480,
+    "height": 328
+  },
+  "height_delta_pct": 0.0,
+  "score": 27.1,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 0,
+      "y": 108,
+      "w": 1080,
+      "h": 778,
+      "cells": 37,
+      "where": "middle centre"
+    },
+    {
+      "x": 864,
+      "y": 0,
+      "w": 432,
+      "h": 864,
+      "cells": 13,
+      "where": "middle right"
+    },
+    {
+      "x": 540,
+      "y": 648,
+      "w": 216,
+      "h": 216,
+      "cells": 3,
+      "where": "bottom centre"
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "w": 108,
+      "h": 108,
+      "cells": 1,
+      "where": "top left"
+    },
+    {
+      "x": 216,
+      "y": 0,
+      "w": 108,
+      "h": 108,
+      "cells": 1,
+      "where": "top left"
+    }
+  ],
+  "files": {
+    "original": "replica\\screens\\S01-home-dark.png",
+    "clone": "replica\\clone-screens\\S01.png"
+  }
+}
