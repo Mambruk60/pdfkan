@@ -48,7 +48,11 @@ test.describe("F01 Merge PDFs", () => {
   test("F01-E5 double click produces one result", async ({ page }) => {
     await upload(page, [PDF2]);
     const merge = page.getByRole("button", { name: "Merge PDFs" });
-    await Promise.all([merge.click(), merge.click({ force: true }).catch(() => {})]);
+    // fire two clicks back-to-back in the page, bypassing actionability waits
+    await merge.evaluate((el) => {
+      (el as HTMLButtonElement).click();
+      (el as HTMLButtonElement).click();
+    });
     await expect(page.getByText("Ready to save")).toHaveCount(1);
   });
 

@@ -32,11 +32,11 @@ export default function PdfToTextTool() {
     <ToolPage
       title="PDF to Text"
       description="Pull the text layer out of a document. Fast scan reads what is already there."
-      action={
+      action={result ? undefined : (
         <Button className="w-full" disabled={!file || mode === "ocr"} loading={busy} onClick={process}>
           Extract text
         </Button>
-      }
+      )}
     >
       {file ? (
         <>

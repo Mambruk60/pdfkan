@@ -46,11 +46,11 @@ export default function WatermarkTool() {
     <ToolPage
       title="Watermark"
       description="Lay a diagonal text stamp over every page."
-      action={
+      action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
           Add watermark
         </Button>
-      }
+      )}
     >
       {file ? (
         <>

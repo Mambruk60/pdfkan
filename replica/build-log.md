@@ -37,3 +37,15 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - OCR assets (~30 MB) and license review not started.
 - Bundle is ~1 MB; pdf.js should be code-split before shipping.
 - Drag-and-drop reorder, page thumbnails on file cards, and inline result preview are missing.
+
+## Round 2 - closing the parity gaps (2026-12-23)
+
+- S12 Signature: done. Draw pad, upload, saved-signature library (IndexedDB), page placement with overlay, sign and save.
+- S16 Extract Images: done. pdf.js operator-list scan, PNG export, ZIP; mask/grayscale image kinds skipped.
+- S08 Rearrange: done. Drag and drop plus the arrow buttons (keyboard path kept).
+- S02 Merge: drag reorder added; still no page thumbnails or per-file rotate.
+- S05 Compress: 3 strategy tiers (rebuild / 150 DPI flatten / 96 DPI flatten). Lower tiers rasterize, so text stops being selectable - it is disclosed in the UI.
+- Result card: Preview (new tab), Share, Download.
+- BUG-003 and BUG-004 fixed.
+- e2e grew to 81 tests: signature, extract images, compress tier, 21-route mobile viewport spec, 21-route axe spec. All pass.
+- Still open: Protect/Unlock (no encryption engine), Deep OCR, per-file unlock, Android wrapper, PWA install verification.

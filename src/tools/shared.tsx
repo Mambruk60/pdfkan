@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Download, FileText, Share2, X } from "lucide-react";
+import { Download, Eye, FileText, Share2, X } from "lucide-react";
 import { Button, IconButton } from "../components/ui";
 import { downloadBytes } from "../lib/utils";
 import type { ToolOutput } from "../lib/pdf";
@@ -52,6 +52,12 @@ export function ResultCard({ result, onReset }: { result: ToolOutput; onReset: (
     }
   };
 
+  const preview = () => {
+    const url = URL.createObjectURL(new Blob([result.bytes as BlobPart], { type: result.mime }));
+    window.open(url, "_blank", "noopener");
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
+
   return (
     <div className="rounded-lg border border-border bg-surface p-4">
       <div role="status" className="rounded-md bg-success/10 py-3 text-center text-[13px] font-semibold text-success">
@@ -62,12 +68,8 @@ export function ResultCard({ result, onReset }: { result: ToolOutput; onReset: (
         <span className="truncate">{result.name}</span>
       </div>
       <div className="mt-3 flex gap-2">
-        <Button
-          variant="secondary"
-          className="flex-1"
-          onClick={() => downloadBytes(result.bytes, result.name, result.mime)}
-        >
-          <Download className="h-4 w-4" aria-hidden /> Download
+        <Button variant="secondary" className="flex-1" onClick={preview}>
+          <Eye className="h-4 w-4" aria-hidden /> Preview
         </Button>
         {canShare ? (
           <Button variant="secondary" className="flex-1" onClick={share}>
@@ -75,6 +77,9 @@ export function ResultCard({ result, onReset }: { result: ToolOutput; onReset: (
           </Button>
         ) : null}
       </div>
+      <Button className="mt-2 w-full" onClick={() => downloadBytes(result.bytes, result.name, result.mime)}>
+        <Download className="h-4 w-4" aria-hidden /> Download
+      </Button>
       <Button variant="ghost" className="mt-2 w-full" onClick={onReset}>
         Start a new session
       </Button>

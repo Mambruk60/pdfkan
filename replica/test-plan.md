@@ -57,3 +57,9 @@ Automation: Playwright (installed Chrome channel) + axe-core. Specs in `e2e/`, r
 - Automated: 38 run, 38 passed, 0 failed (after fixes).
 - Manual: 4 did not run (features not built), 1 reproduced a bug (F01-N1), 2 pending (F01-E6, F01-E8).
 - Accessibility scans: home, merge, settings - zero violations.
+
+## Round 2 (after closing parity gaps)
+
+- New automated cases: F02-E1 (smallest tier), F06-H1 (signature), F16-H1 (extract images), plus 21 mobile-width checks and 21 axe scans.
+- Full suite: 81 run, 81 passed.
+- Bugs: BUG-003 and BUG-004 fixed; no open S1/S2.

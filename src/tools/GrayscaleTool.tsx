@@ -49,11 +49,11 @@ export default function GrayscaleTool() {
     <ToolPage
       title="Grayscale"
       description="Turn every page black and white to save ink. Pages become images, so text stops being selectable."
-      action={
+      action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
           Convert to grayscale
         </Button>
-      }
+      )}
     >
       {file ? (
         <>

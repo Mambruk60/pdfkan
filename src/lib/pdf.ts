@@ -82,3 +82,121 @@ export async function extractText(bytes: ArrayBuffer): Promise<string> {
     await doc.destroy();
   }
 }
+
+/** Renders every page and rebuilds the PDF as JPEG pages (the size fallback). */
+export async function rasterizePdf(
+  bytes: ArrayBuffer,
+  scale: number,
+  quality: number,
+  filter?: string
+): Promise<Uint8Array> {
+  const src = await loadPdf(bytes);
+  const count = src.getPageCount();
+  const canvases = await renderPages(
+    bytes,
+    Array.from({ length: count }, (_, i) => i + 1),
+    scale
+  );
+  const out = await PDFDocument.create();
+  for (let i = 0; i < canvases.length; i++) {
+    let target = canvases[i];
+    if (filter) {
+      const filtered = document.createElement("canvas");
+      filtered.width = target.width;
+      filtered.height = target.height;
+      const ctx = filtered.getContext("2d")!;
+      ctx.filter = filter;
+      ctx.drawImage(target, 0, 0);
+      target = filtered;
+    }
+    const blob = await new Promise<Blob>((res) => target.toBlob((b) => res(b!), "image/jpeg", quality));
+    const img = await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+    const { width, height } = src.getPage(i).getSize();
+    const page = out.addPage([width, height]);
+    page.drawImage(img, { x: 0, y: 0, width, height });
+  }
+  return out.save();
+}
+
+export type ExtractedImage = { id: string; width: number; height: number; blob: Blob };
+
+/** Pulls the original embedded images out of a PDF via pdf.js operator lists. */
+export async function extractImages(bytes: ArrayBuffer): Promise<ExtractedImage[]> {
+  const doc = await pdfjs.getDocument({ data: copy(bytes) }).promise;
+  const out: ExtractedImage[] = [];
+  const seen = new Set<string>();
+  try {
+    for (let p = 1; p <= doc.numPages; p++) {
+      const page = await doc.getPage(p);
+      const ops = await page.getOperatorList();
+      for (let i = 0; i < ops.fnArray.length; i++) {
+        const fn = ops.fnArray[i];
+        if (fn !== pdfjs.OPS.paintImageXObject) continue;
+        const name = String(ops.argsArray[i][0]);
+        const key = `${name}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const img = await new Promise<PdfJsImage | null>((resolve) => {
+          try {
+            const sync = page.objs.get(name, resolve) as PdfJsImage | undefined;
+            if (sync) resolve(sync);
+          } catch {
+            resolve(null);
+          }
+        });
+        if (!img) continue;
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        if (!ctx) continue;
+        if (img.bitmap) {
+          canvas.width = img.bitmap.width;
+          canvas.height = img.bitmap.height;
+          ctx.drawImage(img.bitmap, 0, 0);
+        } else if (img.data && img.width && img.height) {
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const rgba = toRgba(img);
+          if (!rgba) continue;
+          const data = new Uint8ClampedArray(rgba.length);
+          data.set(rgba);
+          ctx.putImageData(new ImageData(data, img.width, img.height), 0, 0);
+        } else {
+          continue;
+        }
+        const blob = await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), "image/png"));
+        out.push({ id: name, width: canvas.width, height: canvas.height, blob });
+      }
+    }
+    return out;
+  } finally {
+    await doc.destroy();
+  }
+}
+
+type PdfJsImage = {
+  width?: number;
+  height?: number;
+  kind?: number;
+  data?: Uint8ClampedArray | Uint8Array;
+  bitmap?: ImageBitmap;
+};
+
+/** pdf.js image kinds: 2 = RGB, 3 = RGBA. Grayscale/mask kinds are skipped. */
+function toRgba(img: PdfJsImage): Uint8ClampedArray | null {
+  if (!img.data || !img.width || !img.height) return null;
+  if (img.kind === 3) {
+    return img.data instanceof Uint8ClampedArray ? img.data : new Uint8ClampedArray(img.data);
+  }
+  if (img.kind === 2) {
+    const n = img.width * img.height;
+    const out = new Uint8ClampedArray(n * 4);
+    for (let i = 0; i < n; i++) {
+      out[i * 4] = img.data[i * 3];
+      out[i * 4 + 1] = img.data[i * 3 + 1];
+      out[i * 4 + 2] = img.data[i * 3 + 2];
+      out[i * 4 + 3] = 255;
+    }
+    return out;
+  }
+  return null;
+}

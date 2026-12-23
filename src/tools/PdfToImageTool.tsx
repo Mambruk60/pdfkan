@@ -53,11 +53,11 @@ export default function PdfToImageTool() {
     <ToolPage
       title="PDF to Image"
       description="Export every page as a picture. Pick the quality and where it goes."
-      action={
+      action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
           Convert to images
         </Button>
-      }
+      )}
     >
       {file ? (
         <>

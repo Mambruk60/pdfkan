@@ -12,6 +12,7 @@ export default function RearrangeTool() {
   const { file, onFiles } = useSingleFile();
   const [thumbs, setThumbs] = useState<string[]>([]);
   const [order, setOrder] = useState<number[]>([]);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [name, setName] = useState("rearranged");
   const [loading, setLoading] = useState(false);
   const { busy, result, run, reset } = useProcessor({ id: "rearrange", name: "Rearrange PDF" });
@@ -51,6 +52,15 @@ export default function RearrangeTool() {
     });
   };
 
+  const moveTo = (from: number, to: number) => {
+    setOrder((prev) => {
+      const next = [...prev];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
+  };
+
   const apply = () =>
     run(async () => {
       if (!file) throw new Error("Choose a PDF first");
@@ -74,11 +84,11 @@ export default function RearrangeTool() {
     <ToolPage
       title="Rearrange PDF"
       description="Put the pages in a new order. Tap the arrows to move a page."
-      action={
+      action={result ? undefined : (
         <Button className="w-full" disabled={!file || !changed} loading={busy} onClick={apply}>
           Save new order
         </Button>
-      }
+      )}
     >
       {file ? (
         <>
@@ -91,7 +101,17 @@ export default function RearrangeTool() {
           ) : (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {order.map((n, i) => (
-                <div key={n} className="overflow-hidden rounded-sm border border-border bg-white">
+                <div
+                  key={n}
+                  draggable
+                  onDragStart={() => setDragIndex(i)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => {
+                    if (dragIndex !== null && dragIndex !== i) moveTo(dragIndex, i);
+                    setDragIndex(null);
+                  }}
+                  className={`overflow-hidden rounded-sm border border-border bg-white ${dragIndex === i ? "opacity-50" : ""}`}
+                >
                   <div className="relative">
                     <img src={thumbs[n - 1]} alt={`Page ${n}, position ${i + 1}`} className="w-full" />
                     <span className="absolute left-1 top-1 rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-muted">

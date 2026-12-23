@@ -73,7 +73,7 @@ export default function MetadataTool() {
     <ToolPage
       title="Metadata"
       description="See and change what the file says about you - or wipe it clean."
-      action={
+      action={result ? undefined : (
         <div className="flex gap-2">
           <Button variant="secondary" className="flex-1" disabled={!file} loading={busy} onClick={() => apply(true)}>
             Wipe all
@@ -82,7 +82,7 @@ export default function MetadataTool() {
             Apply changes
           </Button>
         </div>
-      }
+      )}
     >
       {file ? (
         <>

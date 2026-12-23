@@ -122,11 +122,11 @@ export default function SplitTool() {
     <ToolPage
       title="Split PDF"
       description="Pick pages visually or by range, then extract them. Everything stays on your device."
-      action={
+      action={result ? undefined : (
         <Button className="w-full" disabled={!file || selected.size === 0} loading={busy} onClick={process}>
           {selected.size > 0 ? `Extract ${selected.size} page${selected.size > 1 ? "s" : ""}` : "Extract pages"}
         </Button>
-      }
+      )}
     >
       {file ? (
         <>

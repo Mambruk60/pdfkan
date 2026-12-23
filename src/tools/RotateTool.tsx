@@ -65,11 +65,11 @@ export default function RotateTool() {
     <ToolPage
       title="Rotate PDF"
       description="Tap a page to turn it 90 degrees. The file is fixed when you save."
-      action={
+      action={result ? undefined : (
         <Button className="w-full" disabled={!file || !anyRotation} loading={busy} onClick={apply}>
           Save rotated PDF
         </Button>
-      }
+      )}
     >
       {file ? (
         <>

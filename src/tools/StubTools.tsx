@@ -38,23 +38,3 @@ export function UnlockTool() {
     />
   );
 }
-
-export function SignatureTool() {
-  return (
-    <StubTool
-      title="Signature"
-      description="Draw or upload a signature and place it on the page."
-      needs="the signature pad and placement layer"
-    />
-  );
-}
-
-export function ExtractImagesTool() {
-  return (
-    <StubTool
-      title="Extract Images"
-      description="Pull the original images embedded inside a PDF."
-      needs="the image-object scanner"
-    />
-  );
-}

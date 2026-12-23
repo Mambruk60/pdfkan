@@ -34,11 +34,11 @@ export default function RepairTool() {
     <ToolPage
       title="Repair PDF"
       description="Rebuild a file's internal structure from scratch. Many broken files come back readable."
-      action={
+      action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
           Repair PDF
         </Button>
-      }
+      )}
     >
       {file ? (
         <>

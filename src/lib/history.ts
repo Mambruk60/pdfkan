@@ -57,3 +57,6 @@ export async function wipeOldHistory(maxAgeMs = 24 * 60 * 60 * 1000): Promise<vo
   const all = await d.getAllFromIndex("history", "createdAt");
   await Promise.all(all.filter((x) => x.createdAt < cutoff).map((x) => d.delete("history", x.id)));
 }
+
+export { db as getDb };
+

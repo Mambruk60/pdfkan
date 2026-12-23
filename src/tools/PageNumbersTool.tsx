@@ -51,11 +51,11 @@ export default function PageNumbersTool() {
     <ToolPage
       title="Page Numbers"
       description="Stamp clean, centered numbers on every page."
-      action={
+      action={result ? undefined : (
         <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
           Add page numbers
         </Button>
-      }
+      )}
     >
       {file ? (
         <>

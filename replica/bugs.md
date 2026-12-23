@@ -52,7 +52,7 @@ Expected: the bad file is named in an error message.
 Actual: only the valid file appears; nothing explains the drop.
 Evidence: manual pass (the E2E F01-E7 case shows the same silent drop for a PNG).
 Suspected cause: the `catch` in `add()` skips the file without a toast.
-Status: open
+Status: fixed - skipped files are now named in an error toast.
 
 ### BUG-004: the bottom action stays after a result
 
@@ -67,7 +67,7 @@ Steps
 Expected: the action bar gives way to the result actions.
 Actual: the fixed "Merge PDFs" button stays under the result card.
 Evidence: screenshot `replica/clone-screens/S02.png`.
-Status: open
+Status: fixed - the bottom action is hidden while a result is shown.
 
 ## To check (not reproduced)
 

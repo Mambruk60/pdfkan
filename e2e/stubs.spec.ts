@@ -4,8 +4,6 @@ import { expectNoErrors, monitor } from "./helpers";
 const STUBS: Array<[string, string]> = [
   ["/#/protect", "Protect PDF"],
   ["/#/unlock", "Unlock PDF"],
-  ["/#/signature", "Signature"],
-  ["/#/extract-images", "Extract Images"],
 ];
 
 for (const [route, title] of STUBS) {

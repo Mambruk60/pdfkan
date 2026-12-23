@@ -55,11 +55,11 @@ export default function ImageToPdfTool() {
     <ToolPage
       title="Image to PDF"
       description="Turn photos and screenshots into one tidy document."
-      action={
+      action={result ? undefined : (
         <Button className="w-full" disabled={items.length === 0} loading={busy} onClick={generate}>
           Generate PDF
         </Button>
-      }
+      )}
     >
       {result ? (
         <ResultCard

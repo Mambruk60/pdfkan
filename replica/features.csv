@@ -4,28 +4,28 @@ Search tools by name and description,home,must,yes,yes,
 Merge PDFs,merge,must,yes,yes,
 Split by visual page selection,split,must,yes,yes,
 Split into one document or separate files,split,must,yes,yes,
-Compress with 3 strategies,compress,must,yes,partial,one rebuild strategy; no tier UI yet
+Compress with 3 strategies,compress,must,yes,yes,rebuild + 2 flatten tiers; no photo re-encode
 Protect PDF with a password,protect,must,yes,no,stub: needs local encryption engine
 Unlock PDF with a password,unlock,must,yes,no,stub: needs local decryption engine
 Rotate individual pages,rotate,must,yes,yes,
-Rearrange pages by drag and drop,rearrange,must,yes,partial,arrow reorder; no drag yet
+Rearrange pages by drag and drop,rearrange,must,yes,yes,drag and arrow reorder
 Page numbers,page numbers,must,yes,yes,basic options (position format start)
 Watermark,watermark,must,yes,yes,
 Metadata editor and wipe,metadata,must,yes,yes,
-Signature draw upload and place,signature,must,yes,no,stub: needs signature pad and placement
+Signature draw upload and place,signature,must,yes,yes,draw or upload; place on page preview
 Grayscale conversion,grayscale,must,yes,yes,rasterizes pages (text stops being selectable)
 PDF to image with DPI and format,convert,must,yes,yes,72/150/300; JPG/PNG; zip or separate
 Image to PDF,convert,must,yes,yes,JPG PNG WebP
-Extract embedded images,convert,must,yes,no,stub: needs image-object scanner
+Extract embedded images,convert,must,yes,yes,PNG export; mask/grayscale kinds skipped
 PDF to text fast scan,extract,must,yes,yes,text layer only
 Repair PDF,repair,must,yes,partial,rebuild-and-save; no xref surgery
-Result preview share and download,result,must,yes,partial,download and share; no inline preview
+Result preview share and download,result,must,yes,yes,preview opens the result in a new tab
 Rename output before saving,result,must,yes,yes,
 Activity history with redownload,history,must,yes,yes,IndexedDB; delete and clear
 Success and named error toasts,feedback,must,yes,yes,
 Theme light dark system,settings,must,yes,yes,
 100% local processing with no server,architecture,must,yes,yes,
-Mobile-first responsive layout,platform,must,yes,partial,verified at desktop width; 390px pass pending
+Mobile-first responsive layout,platform,must,yes,yes,all 21 routes checked at 390px
 Category filters,home,should,yes,yes,
 Range selection with apply,split,should,yes,yes,
 Reorder rotate and remove files before merge,merge,should,yes,partial,reorder and remove; no per-file rotate
@@ -36,7 +36,7 @@ Tool switcher menu,home,should,yes,yes,grouped by category
 PWA install and offline cache,platform,should,yes,partial,manifest and service worker written; install not verified
 Tap-to-open PDFs from file manager,platform,should,yes,no,needs the Capacitor Android wrapper
 Back button order handling,platform,should,yes,partial,in-app back arrow; no Android back integration
-Signature reuse library,signature,should,yes,no,
+Signature reuse library,signature,should,yes,yes,kept in IndexedDB
 Deep OCR extraction,extract,should,yes,no,needs the OCR engine
 Haptic feedback,settings,could,yes,partial,setting exists; no vibration on web
 Default author metadata,settings,could,yes,yes,
