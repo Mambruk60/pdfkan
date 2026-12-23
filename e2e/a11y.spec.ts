@@ -23,6 +23,7 @@ const routes = [
   "/settings",
   "/about",
   "/thanks",
+  "/welcome",
 ];
 
 test.describe("Accessibility (axe)", () => {

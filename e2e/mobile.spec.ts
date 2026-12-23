@@ -23,6 +23,7 @@ const ROUTES = [
   "/settings",
   "/about",
   "/thanks",
+  "/welcome",
 ];
 
 test.describe("mobile layout at 390x844", () => {

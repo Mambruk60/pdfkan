@@ -9,6 +9,7 @@ import { HomePage } from "./pages/HomePage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { AboutPage } from "./pages/AboutPage";
 import { ThanksPage } from "./pages/ThanksPage";
+import { WelcomePage } from "./pages/WelcomePage";
 import { wipeOldHistory } from "./lib/history";
 import { EmptyState } from "./components/ui";
 
@@ -47,6 +48,8 @@ function Shell() {
             <AboutPage />
           ) : route === "/thanks" ? (
             <ThanksPage />
+          ) : route === "/welcome" ? (
+            <WelcomePage />
           ) : (
             <div className="mx-auto max-w-xl px-4 py-12">
               <EmptyState

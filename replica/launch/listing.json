@@ -1,0 +1,16 @@
+{
+  "avoid": ["PaperKnife", "potatameister"],
+  "app_store": {
+    "name": "pdfkan: PDF tools offline",
+    "subtitle": "Merge, split, compress, sign",
+    "promotional_text": "Everything runs on your device: merge, split, compress, sign and convert PDFs with no account and no uploads.",
+    "description": "pdfkan is a PDF toolbox that runs entirely on your device.\n\nPick a tool, choose your files, and get the result back - no account, no upload, no waiting room. Your documents never leave your phone.\n\nWhat you can do:\n- Merge and split documents, with a visual page picker and ranges\n- Compress with three strategies, from keeping text sharp to smallest file - and never get back a bigger file\n- Rotate, reorder, number and watermark pages\n- Edit or wipe document metadata\n- Sign with a drawn signature you can reuse\n- Convert PDF pages to JPG or PNG (72-300 DPI), and images to PDF\n- Pull the embedded images out of a PDF\n- Extract the text layer\n- Repair a broken file\n\nPrivate by design:\n- Everything is processed locally\n- No account, no ads, no trackers\n- History stays on your device, and you can wipe it any time\n\nFree to use. Every tool, no limits.",
+    "keywords": "watermark,rotate,images,text,repair,no upload,editor,metadata,history",
+    "whats_new": "First release: 13 PDF tools, offline processing, local history and saved signatures."
+  },
+  "google_play": {
+    "title": "pdfkan: PDF tools offline",
+    "short_description": "Merge, split, compress and sign PDFs on your device. Nothing uploads.",
+    "full_description": "pdfkan is a PDF toolbox that runs entirely on your device.\n\nPick a tool, choose your files, and get the result back - no account, no upload, no waiting room. Your documents never leave your phone.\n\nWhat you can do:\n- Merge and split documents, with a visual page picker and ranges\n- Compress with three strategies, from keeping text sharp to smallest file - and never get back a bigger file\n- Rotate, reorder, number and watermark pages\n- Edit or wipe document metadata\n- Sign with a drawn signature you can reuse\n- Convert PDF pages to JPG or PNG (72-300 DPI), and images to PDF\n- Pull the embedded images out of a PDF\n- Extract the text layer\n- Repair a broken file\n\nPrivate by design:\n- Everything is processed locally\n- No account, no ads, no trackers\n- History stays on your device, and you can wipe it any time\n\nFree to use. Every tool, no limits."
+  }
+}
