@@ -64,7 +64,7 @@ function SideNav({ route, onNavigate }: { route: string; onNavigate?: () => void
         />
       </div>
 
-      <div className="-mx-1 flex-1 overflow-y-auto px-1 pb-2">
+      <div className="-mx-1 flex-1 overflow-y-auto px-1 pb-2 no-scrollbar">
         {CATEGORIES.filter((c) => c !== "ALL").map((cat) => {
           const items = filtered.filter((t) => t.category === cat);
           if (items.length === 0) return null;
