@@ -1,0 +1,5 @@
+{
+  "avoid": ["PaperKnife", "potatameister"],
+  "domains": ["paperknife.app", "potatameister.github.io"],
+  "colors": ["#f43f5e", "#09090b"]
+}

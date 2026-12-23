@@ -36,7 +36,7 @@ export function HomePage() {
           Private PDF engine
         </span>
         <h1 className="mx-auto mt-4 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
-          Keep your documents <span className="text-accent-strong">yours.</span>
+          Stop Upload kam pu <span className="text-accent-strong">privacy</span>
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm text-muted">
           Every tool runs on your device. No uploads, no account, no tracking.
