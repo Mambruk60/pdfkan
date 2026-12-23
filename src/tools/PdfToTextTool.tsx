@@ -10,7 +10,7 @@ import { baseName } from "../lib/utils";
 type Mode = "fast" | "ocr";
 
 export default function PdfToTextTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [mode, setMode] = useState<Mode>("fast");
   const [name, setName] = useState("extracted");
   const [text, setText] = useState<string | null>(null);
@@ -73,7 +73,7 @@ export default function PdfToTextTool() {
               </pre>
             </div>
           ) : null}
-          {result ? <ResultCard result={result} onReset={() => { reset(); setText(null); }} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); setText(null); }} /> : null}
         </>
       ) : (
         <Dropzone

@@ -85,7 +85,7 @@ function DrawPad({ onChange }: { onChange: (dataUrl: string | null) => void }) {
 }
 
 export default function SignatureTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [pageNumber, setPageNumber] = useState(1);
   const [pageCount, setPageCount] = useState(0);
   const [preview, setPreview] = useState<string | null>(null);
@@ -312,7 +312,7 @@ export default function SignatureTool() {
             <Input id="sig-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
 
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); setPlacements([]); setPageNumber(1); setPreview(null); }} /> : null}
         </>
       ) : (
         <Dropzone

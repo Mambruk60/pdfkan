@@ -9,7 +9,7 @@ import { loadPdf, renderPages } from "../lib/pdf";
 import { baseName } from "../lib/utils";
 
 export default function RotateTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [thumbs, setThumbs] = useState<string[]>([]);
   const [rotations, setRotations] = useState<number[]>([]);
   const [name, setName] = useState("rotated");
@@ -105,7 +105,7 @@ export default function RotateTool() {
           <Field label="Nama berkas keluaran" htmlFor="rotate-name">
             <Input id="rotate-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); setThumbs([]); setRotations([]); }} /> : null}
         </>
       ) : (
         <Dropzone

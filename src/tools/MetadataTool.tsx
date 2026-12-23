@@ -13,7 +13,7 @@ type Meta = { title: string; author: string; subject: string; keywords: string; 
 const EMPTY: Meta = { title: "", author: "", subject: "", keywords: "", creator: "", producer: "" };
 
 export default function MetadataTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const { settings } = useSettings();
   const [meta, setMeta] = useState<Meta>(EMPTY);
   const [name, setName] = useState("metadata");
@@ -96,7 +96,7 @@ export default function MetadataTool() {
           <Field label="Nama berkas keluaran" htmlFor="meta-name">
             <Input id="meta-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); }} /> : null}
         </>
       ) : (
         <Dropzone

@@ -9,7 +9,7 @@ import { loadPdf, renderPages } from "../lib/pdf";
 import { baseName } from "../lib/utils";
 
 export default function GrayscaleTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [name, setName] = useState("grayscale");
   const { busy, result, run, reset } = useProcessor({ id: "grayscale", name: "Hitam Putih" });
 
@@ -60,7 +60,7 @@ export default function GrayscaleTool() {
           <Field label="Nama berkas keluaran" htmlFor="gray-name">
             <Input id="gray-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); }} /> : null}
         </>
       ) : (
         <Dropzone

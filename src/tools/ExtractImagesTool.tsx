@@ -9,7 +9,7 @@ import { extractImages, type ExtractedImage } from "../lib/pdf";
 import { turunloadBlob } from "../lib/utils";
 
 export default function ExtractImagesTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [images, setImages] = useState<ExtractedImage[]>([]);
   const [urls, setUrls] = useState<string[]>([]);
   const { busy, result, run, reset } = useProcessor({ id: "extract-images", name: "Ekstrak Gambar" });
@@ -78,7 +78,7 @@ export default function ExtractImagesTool() {
               </ul>
             </>
           ) : null}
-          {result ? <ResultCard result={result} onReset={() => { reset(); setImages([]); }} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); setImages([]); }} /> : null}
         </>
       ) : (
         <Dropzone

@@ -220,10 +220,7 @@ export default function SplitTool() {
           {result ? (
             <ResultCard
               result={result}
-              onReset={() => {
-                reset();
-                setSelected(new Set(thumbs.map((_, i) => i + 1)));
-              }}
+              onReset={() => { reset(); resetFile(); setThumbs([]); setSelected(new Set()); }}
             />
           ) : null}
         </>

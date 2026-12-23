@@ -8,7 +8,7 @@ import { loadPdf } from "../lib/pdf";
 import { baseName } from "../lib/utils";
 
 export default function ProtectTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [name, setName] = useState("protected");
@@ -60,7 +60,7 @@ export default function ProtectTool() {
           <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
             There is no password recovery. Keep it somewhere safe.
           </p>
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); }} /> : null}
         </>
       ) : (
         <Dropzone

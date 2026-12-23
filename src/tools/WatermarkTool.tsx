@@ -9,7 +9,7 @@ import { loadPdf } from "../lib/pdf";
 import { baseName } from "../lib/utils";
 
 export default function WatermarkTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [text, setText] = useState("CONFIDENTIAL");
   const [opacity, setOpacity] = useState(30);
   const [name, setName] = useState("watermarked");
@@ -72,7 +72,7 @@ export default function WatermarkTool() {
           <Field label="Nama berkas keluaran" htmlFor="wm-name">
             <Input id="wm-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); }} /> : null}
         </>
       ) : (
         <Dropzone

@@ -8,7 +8,7 @@ import { useProcessor } from "./useProcessor";
 import { baseName } from "../lib/utils";
 
 export default function UnlockTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [password, setPassword] = useState("");
   const [name, setName] = useState("unlocked");
   const { busy, result, run, reset } = useProcessor({ id: "unlock", name: "Buka kunci PDF" });
@@ -50,7 +50,7 @@ export default function UnlockTool() {
           <Field label="Nama berkas keluaran" htmlFor="unlock-name">
             <Input id="unlock-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); }} /> : null}
         </>
       ) : (
         <Dropzone

@@ -9,7 +9,7 @@ import { pdfJsPageCount, renderPages } from "../lib/pdf";
 import { baseName } from "../lib/utils";
 
 export default function RepairTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [name, setName] = useState("repaired");
   const [salvaged, setSalvaged] = useState(false);
   const { busy, result, run, reset } = useProcessor({ id: "repair", name: "Perbaiki PDF" });
@@ -77,7 +77,7 @@ export default function RepairTool() {
               Berkas terlalu rusak untuk dibangun ulang tanpa kehilangan teks - halaman disimpan sebagai gambar.
             </p>
           ) : null}
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); setSalvaged(false); }} /> : null}
         </>
       ) : (
         <Dropzone

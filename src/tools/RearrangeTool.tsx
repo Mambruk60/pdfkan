@@ -9,7 +9,7 @@ import { loadPdf, renderPages } from "../lib/pdf";
 import { baseName } from "../lib/utils";
 
 export default function RearrangeTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [thumbs, setThumbs] = useState<string[]>([]);
   const [order, setOrder] = useState<number[]>([]);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -145,7 +145,7 @@ export default function RearrangeTool() {
           <Field label="Nama berkas keluaran" htmlFor="rearrange-name">
             <Input id="rearrange-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); setThumbs([]); setOrder([]); }} /> : null}
         </>
       ) : (
         <Dropzone

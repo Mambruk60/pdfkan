@@ -76,6 +76,15 @@ test.describe("F01 Merge PDFs", () => {
     await expect(page).toHaveURL(/#\/merge/);
   });
 
+  test("F01-E6 start a new session returns to the upload state", async ({ page }) => {
+    await upload(page, [PDF2]);
+    await page.getByRole("button", { name: "Gabung PDF" }).click();
+    await expect(page.getByText("Siap disimpan")).toBeVisible();
+    await page.getByRole("button", { name: "Mulai sesi baru" }).click();
+    await expect(page.getByRole("button", { name: /Pilih berkas PDF/ })).toBeVisible();
+    await expect(page.getByText("Siap disimpan")).toHaveCount(0);
+  });
+
   test("F01-A1 merge screen has no accessibility violations", async ({ page }) => {
     await upload(page, [PDF2]);
     await expectA11y(page);

@@ -13,7 +13,7 @@ type Fmt = "jpg" | "png";
 type SaveAs = "zip" | "separate";
 
 export default function PdfToImageTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [dpi, setDpi] = useState<Dpi>("150");
   const [fmt, setFmt] = useState<Fmt>("jpg");
   const [saveAs, setSaveAs] = useState<SaveAs>("zip");
@@ -92,7 +92,7 @@ export default function PdfToImageTool() {
           <Field label="Nama keluaran" htmlFor="p2i-name">
             <Input id="p2i-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); }} /> : null}
         </>
       ) : (
         <Dropzone

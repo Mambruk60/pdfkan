@@ -100,7 +100,7 @@ export default function CompressTool() {
                 : "(sudah rapat - berkas asli disimpan)"}
             </p>
           ) : null}
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); setInfo(null); }} /> : null}
         </>
       ) : (
         <Dropzone

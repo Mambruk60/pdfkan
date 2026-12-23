@@ -12,7 +12,7 @@ type Position = "bottom" | "top";
 type Format = "plain" | "slash" | "of";
 
 export default function PageNumbersTool() {
-  const { file, onFiles } = useSingleFile();
+  const { file, onFiles, reset: resetFile } = useSingleFile();
   const [position, setPosition] = useState<Position>("bottom");
   const [format, setFormat] = useState<Format>("slash");
   const [start, setStart] = useState("1");
@@ -83,7 +83,7 @@ export default function PageNumbersTool() {
           <Field label="Nama berkas keluaran" htmlFor="pn-name">
             <Input id="pn-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          {result ? <ResultCard result={result} onReset={() => reset()} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); }} /> : null}
         </>
       ) : (
         <Dropzone
