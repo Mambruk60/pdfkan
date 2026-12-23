@@ -49,3 +49,10 @@ Sponsor and support payment links,support,skip,yes,skip,the original's funding n
 GitHub repo and issue tracker,support,skip,yes,skip,the original's infrastructure
 F-Droid and IzzyOnDroid distribution,distribution,skip,yes,skip,the original's channels
 Hall of Fame supporter names,about,skip,yes,skip,the original's community content
+Compress to a target file size,compress,should,no,no,#73 - fix plan item 1
+Official install and trust page,platform,should,no,no,#41, #33 - fix plan item 2
+Crop PDF pages,edit,should,no,no,#29 - fix plan item 4
+Full-text search over history,history,could,no,no,#75 - fix plan item 5
+Print PDF,result,could,no,no,#72 - fix plan item 6
+Fill PDF form fields,edit,could,no,no,#77 - fix plan item 7
+Scanner capture with camera,convert,could,no,no,#80, #74 - angle C roadmap

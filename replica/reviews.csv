@@ -1,0 +1,562 @@
+﻿"source","url","date","rating","text","state"
+"github","https://github.com/potatameister/PaperKnife/issues/84","2026-12-08","","Security contact
+
+Hi! I'd like to report a security risk in the Android app. Is there an e-mail address that I can send the details to, or another way to contact you which does not expose the bug publicly.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/80","2026-11-14","","[Feature Request] Add document scanner (camera scan to PDF with auto-crop and enhancement)
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add a built-in document scanner — scan paper documents with the phone camera and save them as PDF, like Adobe Scan and Scanly do:
+- Automatic edge detection and perspective correction
+- Auto-crop
+- Image enhancement and filters (colour, black & white, sharpen)
+- Multi-page scan in one go, so a whole file becomes one PDF
+- Save as PDF or JPEG
+
+Right now I have to scan in another app and then bring the file into PaperKnife to merge or compress it. A scanner inside PaperKnife would make it one app for the whole job — scan, merge, compress, sign, protect. Everything can stay fully offline on the device with no server, which matches the app's zero-server architecture.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/79","2026-11-14","","[Feature Request] Add offline AI assistant (ask questions about a PDF, summarise it)
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add an AI assistant for documents, like Adobe Scan Premium's AI Assistant — ask questions about a PDF (""what is the last date in this order?"") and get a short summary of a long document.
+
+If possible, please keep it on-device so files never leave the phone, matching the app's zero-server architecture. Even a small offline model would be very useful for lawyers reading long judgments and case files.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/78","2026-11-14","","[Feature Request] Add cleanup tool (erase stains, marks and handwriting from scans)
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add a cleanup tool for scans — erase stains, marks, creases, and stray handwriting from a scanned page, filling the area with the surrounding background, like Adobe Scan's cleanup feature.
+
+Old court papers and files are often stained or marked, and a cleanup tool would make the scans look clean without any other app. Everything can stay fully offline, which matches the app's zero-server architecture.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/77","2026-11-14","","[Feature Request] Fill PDF forms (type into form fields and tick checkboxes)
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add filling of PDF forms — type text into form fields, tick checkboxes, and select options — then save the filled form.
+
+Signing already exists, but court and office forms need to be filled in first. Adobe Scan offers this with Acrobat, and it would make PaperKnife complete for form work. Everything can stay fully offline, which matches the app's zero-server architecture.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/76","2026-11-14","","[Feature Request] Export PDF to Word, Excel, PowerPoint (editable)
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add export of a PDF to editable Word (.docx), Excel (.xlsx), and PowerPoint (.pptx) files — the way Adobe Scan Premium does.
+
+Lawyers often receive a PDF and need to edit it as a Word document or pull a table into Excel. An offline export would keep everything on the device, which matches the app's zero-server architecture.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/75","2026-11-14","","[Feature Request] Add full-text search across all documents
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add full-text search across all saved documents — type a word and find every PDF that contains it, so I can locate a case paper in seconds.
+
+This would go well with a Library. The search index can be built fully offline on the device with no server, which matches the app's zero-server architecture.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/74","2026-11-14","","[Feature Request] Add ID card scan mode (front + back in one PDF)
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add an ID card scan mode that scans the front and back of an ID card (Aadhaar, PAN, driving licence, voter ID) and combines both sides into a single PDF.
+
+Lawyers scan client ID cards every day, and combining both sides by hand takes extra steps. Everything can stay fully offline, which matches the app's zero-server architecture.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/73","2026-11-14","","[Feature Request] Compress PDF to a target file size (for e-filing)
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** PaperKnife already compresses PDFs with quality presets. Please add a ""compress to a target size"" option — for example, shrink a PDF to under 100 KB or under 1 MB.
+
+Court e-filing portals have strict file-size limits, so lawyers often need a PDF under an exact size. A target-size option would save a lot of trial and error. Everything can stay fully offline, which matches the app's zero-server architecture.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/72","2026-11-14","","[Feature Request] Add print option (print a PDF directly)
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add a print option to send a PDF directly to a printer from the app.
+
+Right now I have to open another app just to print a document. Printing works locally with no server, so it fits the app's zero-server architecture.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/71","2026-11-14","","[Feature Request] Add stamps (Approved, Paid, Confidential, Certified True Copy)
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add a stamp tool to place a stamp on a PDF page — preset stamps like Approved, Paid, Confidential, Received, Certified True Copy, plus a custom-text stamp — with control over position, size, and opacity.
+
+Lawyers and offices stamp documents every day, and right now I have to use another app just for stamping. Everything can stay fully offline, which matches the app's zero-server architecture.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/70","2026-11-14","","[Feature Request] Add a document Library to organise PDFs (folders like Scanly)
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add a document Library to organise PDFs and scans — a Library tab where I can keep my documents in folders (with names and colours), sort them, and search inside them, like the Library in Scanly.
+
+PaperKnife already has a vault, but there is no way to organise many documents into folders and find them again quickly. For someone handling lots of case papers and documents every day, a Library would make the app complete.
+
+**Why it fits PaperKnife:** everything can stay fully offline on the device with no server, which matches the app's zero-server architecture.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/69","2026-11-14","","[Feature Request] Add PDF text editing (edit text inside a PDF)
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add the ability to edit text directly inside a PDF — fix a typo, change a word, add or remove a line of text — like editing in Word, while the rest of the PDF stays unchanged.
+
+Right now PaperKnife can extract text with OCR, but it cannot edit the text in place. For small corrections I have to go to another app. An in-place text editor would make PaperKnife complete for everyday document work.
+
+**Why it fits PaperKnife:** everything can stay fully offline on the device with no server, which matches the app's zero-server architecture.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/68","2026-11-14","","[Feature Request] Add QR code scan & generate option
+
+Hi, thank you for PaperKnife — a privacy-first PDF toolkit that works 100% offline is exactly what I need for my daily document work.
+
+**Request:** Please add a QR code scan & generate option to the app:
+1. **Scan QR / barcode** — from the camera or from an image/PDF.
+2. **Generate QR code** — from text, a URL, or contact details, and save/share it as an image (PNG/JPG) or embed it in a PDF.
+
+**Why it fits PaperKnife:** both features can work fully offline with no server, which matches the app's zero-server architecture. Right now I have to keep a separate app installed just for QR codes, even though everything else (scan, merge, compress, sign, password, OCR) is already covered by PaperKnife + my document scanner.
+
+Thank you for considering it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/66","2026-10-05","","Official Docker Image
+
+Is there any official docker Image available?
+
+Awesome app!","open"
+"github","https://github.com/potatameister/PaperKnife/issues/65","2026-10-03","","Add option for language selection
+
+Add option in settings to change language","open"
+"github","https://github.com/potatameister/PaperKnife/issues/63","2026-09-11","","Downstream fork at paperknife.app: offering features + hosting upstream, and a heads-up about paperknife.cc
+
+Hi — I maintain a downstream fork of PaperKnife at [paperknife.app](https://paperknife.app).
+
+First, thanks for building this. I forked it in January and it's become the thing I work on most. I've just gone back through my source headers and added your copyright alongside mine on the five files derived from yours, and moved the attribution to the top of my README. That should have been there from the start.
+
+## Features I'd like to offer upstream
+
+Things I've built that aren't here:
+
+- **Word→PDF with a selectable-text (vector) mode** — real text output rather than rasterized pages, including underline, strikethrough and table headers (mammoth + pdf-lib)
+- **Visual compare** — pixelmatch-based page diffing
+- **Crop**
+- **PWA share-target** — so Android can share a PDF straight into the app
+
+Happy to open these as separate PRs, in whatever shape suits you. Equally happy to be told no — unsolicited features are a maintenance burden and I understand.
+
+## Hosting and domain
+
+I run paperknife.app — domain, Cloudflare hosting, the lot — and I'm offering to keep carrying that for the project if it's ever useful. It costs the domain registration and nothing else; it sits on Cloudflare's free tier with no origin server, so there's no bill to inherit and no server to babysit.
+
+The deployment runs no ads, no analytics and no third-party scripts of any kind — the CSP is `default-src 'self'` with no off-origin exceptions, so there is no host the policy could send a user's document to even in principle.
+
+To be clear about what I'm *not* asking for: this isn't a bid to become the official site or to take anything over. You have your own web deployment and it should stay yours. The offer is simply that the infrastructure exists, I maintain it anyway, and it's available to the project.
+
+## Heads-up: paperknife.cc
+
+Unrelated to the above, and this one affects you more than me.
+
+Someone registered `paperknife.cc` in June and put up a PDF tool under the name ""Paper Knife"". It is neither your code nor mine — it's a PHP template on shared hosting.
+
+The part worth knowing is that the page advertises ""Works in your browser"", while the tool form is:
+
+```html
+<form method=""POST"" enctype=""multipart/form-data"" id=""toolForm"">
+```
+
+— uploading files to their server, behind a progress bar their own source comments label a `Fake Progress Bar Simulation`, held at 90% while ""waiting for server to finish"".
+
+So it claims local processing under your project's name while uploading users' documents. People searching the name are landing on it, and any privacy complaint it produces will attach to the name you built. No ask attached — just thought you'd want to know.
+
+— kalki-kgp","open"
+"github","https://github.com/potatameister/PaperKnife/issues/62","2026-08-29","","Pdf Edit
+
+Pdf Edit in whatever font and size The option to edit is missing Is","open"
+"github","https://github.com/potatameister/PaperKnife/issues/61","2026-07-29","","Support opening and saving PDFs via Android Storage Access Framework (SAF)
+
+## Problem
+
+PaperKnife currently works well with local files, but it cannot seamlessly work with files exposed through Android's Storage Access Framework providers (e.g. SMB, WebDAV, NAS devices, cloud storage, and other document providers).
+
+This forces users to manually copy files to local storage before editing them and copy them back afterward.
+
+## Proposal
+
+Support opening, editing, and saving PDFs directly through Android's Storage Access Framework.
+
+This would automatically enable compatibility with providers such as:
+
+* SMB/network shares (via SAF providers)
+* WebDAV
+* NAS storage
+* Cloud document providers
+* Other Android document providers
+
+The app would use the standard Android document picker instead of implementing its own network protocols.
+
+## Benefits
+
+* Works with network and remote storage without adding built-in SMB/WebDAV implementations.
+* Follows Android best practices.
+* Keeps the app offline-first and privacy-friendly.
+* Reduces unnecessary file duplication.
+* Makes PaperKnife integrate better with existing Android workflows.
+
+## Expected behavior
+
+* Open a PDF from any SAF provider.
+* Edit it normally.
+* Save changes back to the original location when permissions allow.
+* Fall back to ""Save As"" if direct overwrite isn't supported by the provider.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/60","2026-07-13","","Unlock PDF is not working
+
+The ""Unlock PDF"" feature is not working properly
+When ever  try to a unlock a PDF, it says successfully unlocked but when I open the unlocked PDF, it still ask for password, even if I entered the correct password, it shows ""Incorrect Password""
+Please, help","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/59","2026-07-11","","Image to PDF covertion problem","open"
+"github","https://github.com/potatameister/PaperKnife/issues/56","2026-06-03","","[Bug] Buttons and inputs overflow the tool panel on narrow widths
+
+On narrow widths, a few controls break out of their card:
+
+- Split, ""Range Selection"" row: the Apply button is pushed outside the card.
+- Split, desktop sidebar: the Preview and Share buttons overflow, and Share sticks out past the card's right edge.
+- Split, selected-count row: the ""Selected"" label and the page count are vertically misaligned.
+
+### Steps to reproduce
+
+1. Open Split (`/#/split`) and load a PDF.
+2. In a narrow window, or in the desktop right-hand panel, the Apply button leaves the card and the Preview and Share buttons overflow.
+
+### Root cause
+
+The flex children (`flex-1` inputs and buttons) keep the default `min-width: auto`, so they do not shrink and push the adjacent button out instead. The Preview and Share buttons also use `md:text-xl`, which is too wide for the roughly 233px sidebar.
+
+### Screenshots
+
+<img width=""800"" height=""389"" alt=""Image"" src=""https://github.com/user-attachments/assets/80a7b27d-6a9e-4ded-8448-d88591196b3f"" />","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/55","2026-06-03","","[Bug] Drag and drop onto a tool opens a preview instead of loading it into that tool
+
+Dropping a file while a tool (Split, Compress, Protect, etc.) is open opens a full-screen PDF preview instead of loading the file into that tool. A single window-level drop handler catches every drop on the page and routes it to the preview, no matter which tool is open.
+
+### Steps to reproduce
+
+1. Open the web app and go to a tool, for example Split (`/#/split`).
+2. Drag a PDF from the file manager and drop it on the tool.
+3. Expected: the PDF loads into the tool.
+4. Actual: a full-screen preview opens and the tool stays empty.
+
+On Merge (`/#/merge`) a drop both adds the file and opens the preview at the same time (a double trigger).
+
+### Root cause
+
+`handleGlobalDrop` in `App.tsx` (wired to a `window` `drop` listener in `Layout.tsx`) sets `droppedFile`, which renders `<PdfPreview>`. Tool pages have no local dropzone, so every drop bubbles up to it. MergeTool's dropzone calls `preventDefault()` but not `stopPropagation()`, so the drop reaches the global handler as well.
+
+### Screenshots
+
+<img width=""800"" height=""389"" alt=""Image"" src=""https://github.com/user-attachments/assets/dc4bfb86-ea5e-4f27-8797-0e490340f4cf"" />","open"
+"github","https://github.com/potatameister/PaperKnife/issues/54","2026-05-31","","PDF Signature: Page Selection Locked to First Page on Multi-Page Documents
+
+
+
+When signing a multi-page PDF, the page selector defaults to page 1 and does not allow the user to navigate to or select any other page as the signature placement target. The signature can only be placed on the first page regardless of user intent.
+
+---
+
+## Steps to Reproduce
+
+1. Open a PDF document that contains **2 or more pages**
+2. Initiate the signing flow (e.g., click **""Sign Document""** or drag a signature field)
+3. Observe that the document view or page selector is fixed on **page 1**
+4. Attempt to navigate to any other page (e.g., page 2, 3, etc.) to place the signature
+5. Notice that navigation is either disabled, unresponsive, or snaps back to page 1
+
+---
+
+## Expected Behavior
+
+- The user should be able to **freely navigate between all pages** of a multi-page PDF during the signing flow
+- The signature field should be **placeable on any page** the user selects
+- The selected page number should be **correctly recorded** in the signed output
+
+---
+
+## Actual Behavior
+
+- The signing interface is **locked to page 1**
+- Page navigation controls are either hidden, disabled, or non-functional within the signing flow
+- There is no way to place a signature on any page other than the first one
+
+---
+
+## Environment
+
+| Field | Value |
+|---|---|
+| OS | _(e.g., macOS 14.5 / Windows 11 / Ubuntu 22.04)_ |
+| Browser / App version | _(e.g., Chrome 125, Safari 17, Desktop App v3.2.1)_ |
+| PDF source | _(e.g., exported from Word, scanned, generated via library)_ |
+| PDF page count | _(e.g., 5 pages)_ |
+
+---
+
+## Additional Context
+
+- This issue is **reproducible with any multi-page PDF** — page count does not appear to matter
+- Single-page PDFs are unaffected
+- The final signed PDF only contains the signature on page 1, even if a workaround forces a different page to render
+
+---
+
+## Suggested Fix
+
+Ensure the page navigation state is **not reset or disabled** when the signing overlay/modal is initialized. The page selector component should remain interactive and its value should be passed correctly to the signature placement handler.
+
+---
+
+**Labels:** `bug` `pdf` `signing` `regression-candidate`  
+**Priority:** High — blocks core signing functionality for multi-page documents","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/52","2026-05-19","","Merged PDF files nowhere to be found.
+
+After supposedly merging seven PDF files, I click on history, I press the download button, nothing happens, files not anywhere on device that can be accessed.","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/51","2026-05-19","","Pdf Merge and split feature not working
+
+I tried merging 5 separate pdf into one but it gave me error like expected instance of t but undefined or something like that. I tried splitting one of those pdfs but it still gave me same error.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/49","2026-05-09","","FR: Ability to remove watermark from PDF's
+
+Could you please add the functionality to remove watermark from PDF documents.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/48","2026-05-09","","ability to complete forms
+
+is it possible to fill forms? i don't find this feature","open"
+"github","https://github.com/potatameister/PaperKnife/issues/47","2026-05-08","","Feat: In app document scanning
+
+Instead of clicking images and then using image to pdf tool, The + button at the bottom of the page can be used to open camera clicking pics and crop them automatically. I don;t know how other apps implement croping though probably use some local ai. 
+Similarly if user want to select document directly they can use the Select PDF option on top.
+Below is the list of requirements for in app scanning: 
+1. Open camera
+2. Click images 
+3. Auto cropping
+4. Various color filter options
+5. Finally same as normal allow for option manipulation options like rename, compress etc as usual.
+
+<img width=""402"" height=""845"" alt=""Image"" src=""https://github.com/user-attachments/assets/966b9de6-a638-4c6f-9c8f-69874adbff32"" />","open"
+"github","https://github.com/potatameister/PaperKnife/issues/44","2026-05-07","","Error when use PDF to Text . Deep OCR
+
+I use ""PDF to Text . Deep OCR"" option. When i try click Extract text- show error.
+
+Attach example pdf and scrin error
+
+[combined.pdf](https://github.com/user-attachments/files/27469577/combined.pdf)
+
+<img width=""644"" height=""323"" alt=""Image"" src=""https://github.com/user-attachments/assets/730d0f2c-ff4f-4d29-a9ca-fa0b1f235e3f"" />","open"
+"github","https://github.com/potatameister/PaperKnife/issues/43","2026-05-05","","Downloading problem
+
+When i want to download my edited file it won't download. I tried several time it won't work and I also turn on the immidiate download option but it still not work.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/42","2026-05-04","","Improved signature feature [suggestion]
+
+Hi there. Awesome app bro! This is a suggestion that I think you can do to improve the signature option a lot:  on the signature option, we could ""upload"" a image of our signature to the app and it crops it like the acrobat reader app (like if it was a PNG of the signature), and save it to future uses without the need to upload the image of the signature again. That would be AWESOME!","open"
+"github","https://github.com/potatameister/PaperKnife/issues/41","2026-04-29","","Play Store scam app?
+
+Hey, just found this repo today and noticed that there is an app in the Google Play Store pretending to be your work. 
+The developer looks somewhat shady, just by looking at their other apps, but it looks like they blatantly took PaperKnife and just named it Knife PDF instead. 
+The supposed app is a few versions ahead of the GitHub repo (currently 1.1.4) and the Play Store actually recognizes three fake app as an update to the GitHub build. 
+
+I only noticed, that it's not the official app, done the dev is not the same as here on GitHub.
+
+Link to the app in question:
+https://play.google.com/store/apps/details?id=com.paperknife.app
+
+Hope we get this fake version removed, if enough people report the app as inappropriate and get that, potentially harmful, app off of the Play Store.
+
+<img width=""1080"" height=""2136"" alt=""Image"" src=""https://github.com/user-attachments/assets/422ba72c-6c3a-421e-81bc-a5ea0b51bd4a"" />
+<img width=""1080"" height=""994"" alt=""Image"" src=""https://github.com/user-attachments/assets/46433f76-8df1-4af5-993e-aa23781094f5"" />","open"
+"github","https://github.com/potatameister/PaperKnife/issues/40","2026-04-24","","Issue with closing the App
+
+Back gesture is supposed to close the App, however it doesn't do anything.","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/39","2026-04-23","","Home screen 'Core Tools' button description misspelled
+
+Home screen... Core Tools... Unlock (button)... (description label) ""Reove lock""
+
+""Reove"" should be corrected to ""Remove""","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/38","2026-04-19","","it's with Navigation
+
+whenever i try to close the app it won't close by back button I have to minimize it to close 
+
+https://github.com/user-attachments/assets/63efa95e-7cc2-4385-bf8b-8294342b5c19","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/37","2026-04-07","","BUG
+
+The download option in the app in history is not working even though I am trying to download the file to my device it is not downloading 
+Please solve this issue as soon as possible and overall a good app","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/35","2026-04-02","","CPU OCR fails – Tesseract worker.min.js not loading on GitHub Pages deployment
+
+It appears that the Tesseract worker path is incorrect in the GitHub Pages deployment.
+The app is hosted at:
+https://potatameister.github.io/PaperKnife/
+However, the worker is attempting to load from:
+https://potatameister.github.io/tesseract/worker.min.js
+Since the project is deployed under /PaperKnife/, the worker path may need to include the repository base path.
+
+<img width=""1920"" height=""1080"" alt=""Image"" src=""https://github.com/user-attachments/assets/b619d207-efc5-45d1-aabc-2e79366b076c"" />
+
+This results in CPU OCR failing completely.","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/34","2026-03-31","","Not able to zoom in into a pdf while viewing it.
+
+I think this is the basic and most important problem that when i view any pdf and i want to understand or read any stuff which is probably written in small text size or just zoom in to see anything specific i am not able to enlarge/zoom the pdf while viewing it normally i think that is a must.","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/33","2026-03-31","","App failed to install
+
+When I'm trying to install the app my phone shows ""Advanced Protection only allows apps from Google Play and other app stores pre-installed on your phone."" Even if I have turned off advanced protection 
+
+![Image](https://github.com/user-attachments/assets/c7e4085b-0fcf-48d2-ac07-975270a0d217)","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/32","2026-03-29","","Diference between the two
+
+What are the difference between the two  versions on f-droid?","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/31","2026-03-28","","Allow Renaming Features After Merge
+
+
+
+Currently, once a feature is merged in the Paperknife application, its name becomes fixed and cannot be modified. This creates friction when naming conventions evolve, mistakes are discovered, or better naming clarity is needed after integration.","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/30","2026-03-17","","Unlock of pdf not working
+
+I want to unlock bank statement","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/29","2026-03-17","","[Feature Request] Add Crop tool, possibly integrated into existing rotate tool
+
+Hello there,
+I would like ask if there is any way to integrate this into the app, maybe into to the already existing rotate tool?
+
+_Explained as follows:_
+- Import pdf
+- Select the supposed ""Edit"" option
+- Interface pops up with a simple way to Crop & Rotate the pages
+
+_Options in the new menu/tool may include:_
+- Simple sidebars/crop handles for four corners, or even better, ones that can be angled freely.
+- A rotate button
+- An 'Undo all edits to this page 🔄' button
+
+I don't know how feasible my idea is, but I thought this might be a great addition to the app.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/27","2026-03-08","","Unable to save compressed pdf
+
+Pdf has been compressed but I'm unable to save it on my device or share it.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/25","2026-02-24","","OPENING PDF DOCUMENT
+
+Very beautiful app, I love the UI, however, the first thing this app should at least be able to do is to OPEN a PDF DOCUMENT. When you click on a pdf file to open it, get prompt to open with PAPERKNIFE, it does nothing...","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/24","2026-02-24","","[Feature Request] Integrated Local OCR and PDF/Text Editing
+
+Currently, PaperKnife excels at file manipulation (merging/splitting), but it lacks the ability to modify document content directly. Users must often resort to external, non-private online tools for quick text edits or to make scanned ""image-only"" PDFs searchable. This creates a significant ""privacy gap"" in an otherwise secure workflow.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/23","2026-02-23","","feature request (add option to save individual images instead of zip in pdf to image)
+
+As the title says","open"
+"github","https://github.com/potatameister/PaperKnife/issues/22","2026-02-23","","feature request (select dpi for pdf to image)
+
+Add option to select dpi when exporting images for exactly selecting quality","open"
+"github","https://github.com/potatameister/PaperKnife/issues/21","2026-02-23","","PDF OPENING ERROR
+
+When I click to open a file PDF it is not opening","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/20","2026-02-23","","App crashes when i downloaded or share rotated pdf","open"
+"github","https://github.com/potatameister/PaperKnife/issues/19","2026-02-23","","[Feature Request] Support for Linux version using Electron
+
+Hi @potatameister,
+I’ve been looking into the PaperKnife project and I think it would be a fantastic addition to the Linux ecosystem. Currently, the app seems to lack a dedicated Linux build.
+My Suggestion:
+I propose creating a Linux version of the application using Electron.
+Why Electron?
+Cross-Platform Compatibility: It allows for a single codebase to target Windows, macOS, and Linux seamlessly.
+Ease of Distribution: We can easily package the app as an .AppImage, .deb, or .rpm for various Linux distributions.
+Community Growth: Opening the app to Linux users will significantly increase the user base and potential contributors.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/16","2026-02-22","","PDF Compress issue
+
+When I tried to compress a pdf it increased the size of the pdf from 9 MB to 35 MB instead of decreasing.","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/15","2026-02-22","","REQUESTING FEATURE
+
+PLEASE ADD THE TEXT EDITING AND ZOOMING ON THE PDF IN THIS APPLICATION","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/12","2026-02-22","","Merge
+
+Merge file i can't download or open","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/11","2026-02-22","","Add Native PDF Text Editing
+
+Currently, PaperKnife does not provide the ability to edit existing text inside a PDF. It would be extremely useful to add a native text editing feature that allows users to modify text directly within the PDF document.
+The key requirement is that edited text should retain the original font, size, color, and formatting automatically.","open"
+"github","https://github.com/potatameister/PaperKnife/issues/10","2026-02-21","","PDF merger
+
+When tried to merge 2 pdf files, this error is showing
+ ""Expected instance of t, but got instance of undefined""
+
+![Image](https://github.com/user-attachments/assets/d412cc01-aa1a-4fb5-9f39-9c62b017cd76)","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/9","2026-02-18","","can't zoom in PDF files nor open hyperlink
+
+hi thank you for the awesome app, everything works great so far using latest full version not lite version.
+the only thing missing is the ability to zoom in PDF files and open hyperlink. I tried 3 different PDF files and can't zoom nor open any embedded hyperlink.
+
+is this a missing feature or I'm doing something wrong?
+other PDF apps including Google drive one have no trouble with the same exact files.
+
+thank you for your time and hardwork","open"
+"github","https://github.com/potatameister/PaperKnife/issues/8","2026-02-18","","I can't install it on my Samsung S24 Plus phone.
+
+I can't install it on my Samsung S24 Plus phone.","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/7","2026-02-18","","Feature request
+
+Please add this feature 
+http://www.pdfdu.com/pdf-delete-text.aspx
+http://www.pdfdu.com/pdf-replace-text.aspx
+
+![Image](https://github.com/user-attachments/assets/9860a6ed-99e1-4995-8488-6e4a4c010042)","open"
+"github","https://github.com/potatameister/PaperKnife/issues/6","2026-02-16","","Feature Request
+
+Such a wonderful build app hard to believe is free , i have few request please see if they are possible
+
+1. When doing image to pdf , when we select images from gallery please add option to edit images like markup tools to add boxes, circles, highlight texts and so on please also when open in previewing that pdf 🙏🙏
+
+2. Dnt know if this is an issue or something but when i go to history and click on any pdf nothing happens neither download or any option pops up yo open/edit/delete/move 
+
+
+![Screenshot_20260216_114535_PaperKnife.png](https://github.com/user-attachments/assets/c0b0c8de-7fa9-4f88-bf60-3dbaf64e3634)","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/5","2026-02-15","","Add option to add table of Content to PDF","open"
+"github","https://github.com/potatameister/PaperKnife/issues/4","2026-02-14","","Reproducible Build for v1.0.6 & v1.0.9 fails
+
+because of missing files:
+
+<img width=""1783"" height=""161"" alt=""Image"" src=""https://github.com/user-attachments/assets/b9b24cf4-ae0f-411b-98ae-656d52f13a13"" />
+
+Comparing our build recipe with your Github action, I see you [download those binaries](https://github.com/potatameister/PaperKnife/blob/main/.github/workflows/android-release.yml#L24) from unpkg. So the first question would be: Tesseract is FOSS – are those 3 files as well?
+
+Next, even if I include that download step with our recipe, the APK is not RB:
+
+```diff
+  -rw-r--r--  0.0 unx 15400601 b- 12823943 defN 1981-01-01 01:01:02 2f978b9e assets/public/tesseract/eng.traineddata
+- -rw-r--r--  0.0 unx  2855361 b-  1058655 defN 1981-01-01 01:01:02 6a9367e3 assets/public/tesseract/tesseract-core-lstm.wasm
+- -rw-r--r--  0.0 unx  3451410 b-  1299904 defN 1981-01-01 01:01:02 85936f31 assets/public/tesseract/tesseract-core-simd.wasm
+- -rw-r--r--  0.0 unx  3449168 b-  1298899 defN 1981-01-01 01:01:02 7f279ed3 assets/public/tesseract/tesseract-core.wasm
++ -rw-r--r--  0.0 unx  2859424 b-  1058398 defN 1981-01-01 01:01:02 650a9375 assets/public/tesseract/tesseract-core-lstm.wasm
++ -rw-r--r--  0.0 unx  3457317 b-  1300232 defN 1981-01-01 01:01:02 1cc8aae5 assets/public/tesseract/tesseract-core-simd.wasm
++ -rw-r--r--  0.0 unx  3457035 b-  1299762 defN 1981-01-01 01:01:02 f08e24fb assets/public/tesseract/tesseract-core.wasm
+  -rw-r--r--  0.0 unx  4687944 b-  1770406 defN 1981-01-01 01:01:02 ffbc4e6d assets/public/tesseract/tesseract-core.wasm.js
+```
+
+As you can see, the files do even differ in size – so it seems depending on when you download them, you can get different versions. Which sounds strange. Could it rather be you've built the APK differently, with those files already locally present from a previous release? The APK was created 4h ago, the corresponding GHA was just published 2h ago. So the APK was unlikely built from the tagged commit. Such things break RB.","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/3","2026-02-13","","PDF to Image - error
+
+PDF to Image (png/jpg) -> Save to Device gets a failed error. See below.
+
+<img width=""1080"" height=""2280"" alt=""Image"" src=""https://github.com/user-attachments/assets/70e2e654-0bc6-4a12-bbcb-e141418e1176"" />","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/2","2026-02-13","","PDF to Text - error
+
+DEEP OCR function does not work. See below. (It tries to load the webpage, I disabled network function completly, for privacy of course)
+
+<img width=""1080"" height=""2280"" alt=""Image"" src=""https://github.com/user-attachments/assets/9652c7f4-201f-444e-b0c5-0e09df6ec65d"" />","closed"
+"github","https://github.com/potatameister/PaperKnife/issues/1","2026-02-13","","Add themed icon for Android.
+
+Suggesting to add monochrome layer to the app icon in order for it to be themable on modern Android versions.
+
+For reference: https://developer.android.com/develop/ui/views/launch/icon_design_adaptive","closed"
+"makeuseof","https://www.makeuseof.com/ditch-sketchy-online-pdf-converters-for-this-free-offline-android-app/","2026-12-01","","Text extraction from scans only works in the full build. This means the lite APK drops OCR to keep the download smaller, so pick based on how often you deal with scanned pages. Also, if you come across any bugs, then you should understand that since it is a one-person project, the update may take its sweet time coming.",""
