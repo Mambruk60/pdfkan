@@ -7,6 +7,6 @@ export default defineConfig({
   optimizeDeps: {
     // qpdf-wasm resolves its worker + wasm with new URL(..., import.meta.url);
     // pre-bundling would move the module away from those assets.
-    exclude: ["@mssio/qpdf-wasm"],
+    exclude: ["@mssio/qpdf-wasm", "@jsquash/oxipng"],
   },
 });

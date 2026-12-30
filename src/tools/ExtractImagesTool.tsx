@@ -6,6 +6,7 @@ import { Button, Skeleton } from "../components/ui";
 import { ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { extractImages, type ExtractedImage } from "../lib/pdf";
+import { optimizePng } from "../lib/engines/oxipng";
 import { turunloadBlob } from "../lib/utils";
 
 export default function ExtractImagesTool() {
@@ -28,7 +29,8 @@ export default function ExtractImagesTool() {
       setImages(found);
       const zip: Record<string, Uint8Array> = {};
       for (let i = 0; i < found.length; i++) {
-        zip[`image-${String(i + 1).padStart(3, "0")}.png`] = new Uint8Array(await found[i].blob.arrayBuffer());
+        const png = new Uint8Array(await found[i].blob.arrayBuffer());
+        zip[`image-${String(i + 1).padStart(3, "0")}.png`] = await optimizePng(png);
       }
       return { name: "extracted-images.zip", mime: "application/zip", bytes: zipSync(zip) };
     });

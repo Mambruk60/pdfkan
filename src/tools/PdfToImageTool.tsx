@@ -6,6 +6,7 @@ import { Button, Field, Input, Segmented } from "../components/ui";
 import { PageRangeField, ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { loadPdf, renderPages } from "../lib/pdf";
+import { optimizePng } from "../lib/engines/oxipng";
 import { baseName, resolvePageSelection, turunloadBytes } from "../lib/utils";
 
 type Dpi = "72" | "150" | "300";
@@ -61,7 +62,9 @@ export default function PdfToImageTool() {
         const blob = await new Promise<Blob>((res) =>
           canvases[i].toBlob((b) => res(b!), mime, fmt === "jpg" ? 0.9 : undefined)
         );
-        images[`${outBase}-${String(pages[i]).padStart(3, "0")}.${fmt}`] = new Uint8Array(await blob.arrayBuffer());
+        let bytes: Uint8Array = new Uint8Array(await blob.arrayBuffer());
+        if (fmt === "png") bytes = await optimizePng(bytes);
+        images[`${outBase}-${String(pages[i]).padStart(3, "0")}.${fmt}`] = bytes;
       }
       setProgress(null);
       if (saveAs === "zip") {
