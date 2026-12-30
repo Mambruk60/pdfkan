@@ -56,15 +56,27 @@ export async function compressToTarget(
     /* unreadable by pdf-lib: continue with rasterization through pdf.js */
   }
 
-  // 1b. Keep the text layer: recompress embedded JPEG images (MozJPEG) before rasterizing whole pages.
-  onProgress?.("Mengoptimalkan gambar di dalam PDF...");
-  for (const quality of [82, 72, 62, 52]) {
+  // 1b. Keep the text layer: recompress embedded JPEG images (MozJPEG + Lanczos downscale)
+  // before rasterizing whole pages.
+  const imageSteps: Array<{ quality: number; maxDim: number }> = [
+    { quality: 82, maxDim: 2200 },
+    { quality: 74, maxDim: 2000 },
+    { quality: 66, maxDim: 1700 },
+    { quality: 58, maxDim: 1400 },
+    { quality: 52, maxDim: 1150 },
+  ];
+  for (const step of imageSteps) {
+    onProgress?.(`Mengoptimalkan gambar (kualitas ${step.quality}%, maks ${step.maxDim} px)...`);
     try {
-      const res = await optimizePdfImages(bytes, quality);
+      const res = await optimizePdfImages(bytes, step.quality, step.maxDim);
       if (!res.changed || res.stats.replaced === 0) break;
       if (res.bytes.byteLength < best.byteLength) best = res.bytes;
       if (res.bytes.byteLength <= targetBytes) {
-        return { bytes: res.bytes, reached: true, attempt: `gambar dioptimalkan (kualitas ${quality}%)` };
+        return {
+          bytes: res.bytes,
+          reached: true,
+          attempt: `gambar dioptimalkan (kualitas ${step.quality}%, maks ${step.maxDim} px)`,
+        };
       }
     } catch {
       break;

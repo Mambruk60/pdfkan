@@ -125,7 +125,7 @@ android/        wrapper Capacitor: intent PDF (buka dari file manager / share sh
 
 ## Pengujian
 
-- 199 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
+- 200 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
 - Typecheck strict TypeScript dan build produksi bersih.
 
 ## Privasi

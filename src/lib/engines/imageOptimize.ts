@@ -1,6 +1,7 @@
 import { PDFName, PDFNumber, PDFRawStream } from "@cantoo/pdf-lib";
 import encodeJpeg, { init as initJpegEncoder } from "@jsquash/jpeg/encode";
 import jpegWasmUrl from "@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm?url";
+import resize from "@jsquash/resize";
 import { loadPdf } from "../pdf";
 
 let encoderReady: Promise<void> | null = null;
@@ -43,21 +44,36 @@ async function reencodeJpeg(
 ): Promise<{ bytes: Uint8Array; width: number; height: number }> {
   const bitmap = await createImageBitmap(new Blob([raw as BlobPart], { type: "image/jpeg" }));
   try {
-    let w = bitmap.width;
-    let h = bitmap.height;
+    const srcW = bitmap.width;
+    const srcH = bitmap.height;
+    let w = srcW;
+    let h = srcH;
     if (maxDim > 0 && Math.max(w, h) > maxDim) {
       const scale = maxDim / Math.max(w, h);
       w = Math.max(1, Math.round(w * scale));
       h = Math.max(1, Math.round(h * scale));
     }
     const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
+    canvas.width = srcW;
+    canvas.height = srcH;
     const ctx = canvas.getContext("2d")!;
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(bitmap, 0, 0, w, h);
-    const data = ctx.getImageData(0, 0, w, h);
+    ctx.drawImage(bitmap, 0, 0, srcW, srcH);
+    let data = ctx.getImageData(0, 0, srcW, srcH);
+    if (w !== srcW || h !== srcH) {
+      // Lanczos downscale (WASM) keeps more detail than canvas scaling.
+      try {
+        data = await resize(data, { width: w, height: h, method: "lanczos3" });
+      } catch {
+        const scaled = document.createElement("canvas");
+        scaled.width = w;
+        scaled.height = h;
+        const sctx = scaled.getContext("2d")!;
+        sctx.imageSmoothingEnabled = true;
+        sctx.imageSmoothingQuality = "high";
+        sctx.drawImage(canvas, 0, 0, w, h);
+        data = sctx.getImageData(0, 0, w, h);
+      }
+    }
     const buf = await encodeJpeg(data, { quality });
     return { bytes: new Uint8Array(buf), width: w, height: h };
   } finally {

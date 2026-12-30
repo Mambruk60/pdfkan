@@ -178,3 +178,10 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - e2e: `f41-ruled-tables.spec.ts` builds a line-ruled table with pdf-lib (including an empty middle cell and a paragraph above the table) and asserts the exact CSV rows. Suite now 199 tests, all pass.
 - pdfcpu WASM spike: official `pdfcpu_0.16.4_Js_wasm` archive downloaded (6.8 MB xz) -> `pdfcpu.wasm` is 32.5 MB and exports only `run/resume/getsp/mem` (plain Go main); no `wasm_exec.js`/fs shim ships with it. Integration would need a custom Go wasm runtime + in-memory FS wrapper for marginal gains over qpdf + pdf-lib, so it is documented as deferred in `engine-registry.md`.
 - README, features.csv, engine-registry, sw cache v13, docs/app rebuilt.
+
+## Round 17 - Lanczos downscale in image compression (2026-12-30)
+
+- `@jsquash/resize` 2.1 (Lanczos3 WASM, 34 KB, added to optimizeDeps.exclude) now downscales large embedded JPEGs in `imageOptimize.ts` before MozJPEG encoding, with a canvas high-quality fallback; full-resolution pixels are decoded once and resized from the original.
+- Target-size image ladder now pairs quality and max edge: (82%, 2200 px) → (74%, 2000) → (66%, 1700) → (58%, 1400) → (52%, 1150), still ahead of any page rasterization so the text layer survives.
+- e2e: `f39-mozjpeg-compress.spec.ts` gains F39-E2: a 2600x1800 noise photo is compressed and its embedded image dict is verified at <= 2200 px; F39-H1/E1 still pass. Suite now 200 tests, all pass.
+- README, features.csv, engine-registry (Lanczos in integrated engines; candidate list trimmed to OpenCV.js), sw cache v14, docs/app rebuilt.
