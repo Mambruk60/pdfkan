@@ -95,3 +95,11 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - Fixtures: `scripts/make-test-images.py` creates `test-tall.png` and `signature-white.png`.
 - e2e grew to 157 tests (new `f26-tool-upgrades.spec.ts`, plus merge/signature/image-to-pdf additions); all pass. Typecheck + build clean.
 - docs/app rebuilt from `vite build --base=./` (assets + index + sw cache v4); `public/tesseract` copied next to the web demo so OCR works on Pages.
+
+## Round 8 - print and full-text history search (2026-12-30)
+
+- Result card: "Cetak" button for PDF results prints through a hidden frame holding the same result bytes (nothing leaves the device); shown next to Preview/Share, wraps on narrow widths.
+- Aktivitas: search box filters saved history by file name, tool name, text-result content, and PDF text. PDF text is extracted lazily only while a search is active (pdf.js) and cached in a new `historyText` IndexedDB store (db v2, migrated from v1 in place). Deleting, clearing, pruning and auto-wipe all drop the cached text with the entry.
+- Search shows live "N dari M berkas cocok" plus indexing progress, and a named no-match state.
+- e2e: new `f27-print-search.spec.ts` (print frame + name/tool/text/PDF-content search, cached text removed with the entry, axe scan on the busy state). Suite now 159 tests, all pass.
+- features.csv fix-plan rows 5 (#75) and 6 (#72) marked done; README and docs/app refreshed (sw cache v5).

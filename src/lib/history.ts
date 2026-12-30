@@ -10,13 +10,21 @@ export type HistoryEntry = {
   createdAt: number;
 };
 
+export type HistoryText = { id: string; text: string };
+
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
 function db(): Promise<IDBPDatabase> {
-  return (dbPromise ??= openDB("pdfkan", 1, {
-    upgrade(d) {
-      d.createObjectStore("history", { keyPath: "id" }).createIndex("createdAt", "createdAt");
-      d.createObjectStore("signatures", { keyPath: "id" });
+  return (dbPromise ??= openDB("pdfkan", 2, {
+    upgrade(d, oldVersion) {
+      if (oldVersion < 1) {
+        d.createObjectStore("history", { keyPath: "id" }).createIndex("createdAt", "createdAt");
+        d.createObjectStore("signatures", { keyPath: "id" });
+      }
+      if (oldVersion < 2) {
+        // extracted text per history entry, for full-text search over saved results
+        d.createObjectStore("historyText", { keyPath: "id" });
+      }
     },
   }));
 }
@@ -31,7 +39,7 @@ export async function addHistory(
   if (limit > 0) {
     const all = await d.getAllFromIndex("history", "createdAt");
     const extra = all.slice(0, Math.max(0, all.length - limit));
-    await Promise.all(extra.map((x) => d.delete("history", x.id)));
+    await Promise.all(extra.flatMap((x) => [d.delete("history", x.id), d.delete("historyText", x.id)]));
   }
   return full;
 }
@@ -43,11 +51,15 @@ export async function listHistory(): Promise<HistoryEntry[]> {
 }
 
 export async function deleteHistory(id: string): Promise<void> {
-  await (await db()).delete("history", id);
+  const d = await db();
+  await d.delete("history", id);
+  await d.delete("historyText", id);
 }
 
 export async function clearHistory(): Promise<void> {
-  await (await db()).clear("history");
+  const d = await db();
+  await d.clear("history");
+  await d.clear("historyText");
 }
 
 /** Removes entries older than 24h when auto-wipe is on. */
@@ -55,7 +67,19 @@ export async function wipeOldHistory(maxAgeMs = 24 * 60 * 60 * 1000): Promise<vo
   const d = await db();
   const cutoff = Date.now() - maxAgeMs;
   const all = await d.getAllFromIndex("history", "createdAt");
-  await Promise.all(all.filter((x) => x.createdAt < cutoff).map((x) => d.delete("history", x.id)));
+  await Promise.all(
+    all.filter((x) => x.createdAt < cutoff).flatMap((x) => [d.delete("history", x.id), d.delete("historyText", x.id)])
+  );
+}
+
+/** Extracted search text for every cached history entry, keyed by entry id. */
+export async function getHistoryTexts(): Promise<Record<string, string>> {
+  const all = (await (await db()).getAll("historyText")) as HistoryText[];
+  return Object.fromEntries(all.map((x) => [x.id, x.text]));
+}
+
+export async function setHistoryText(id: string, text: string): Promise<void> {
+  await (await db()).put("historyText", { id, text });
 }
 
 export { db as getDb };

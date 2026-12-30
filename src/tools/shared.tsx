@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { Download, Eye, FileText, Share2, X } from "lucide-react";
+import { Download, Eye, FileText, Printer, Share2, X } from "lucide-react";
 import { Button, Field, IconButton, Input } from "../components/ui";
 import { turunloadBytes } from "../lib/utils";
 import type { ToolOutput } from "../lib/pdf";
@@ -68,6 +68,32 @@ export function ResultCard({ result, onReset }: { result: ToolOutput; onReset: (
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
+  const canPrint = result.mime === "application/pdf";
+
+  // Print through a hidden frame holding the same PDF bytes. Nothing leaves the device.
+  const print = () => {
+    const url = URL.createObjectURL(new Blob([result.bytes as BlobPart], { type: result.mime }));
+    const frame = document.createElement("iframe");
+    frame.setAttribute("data-print-frame", "true");
+    frame.setAttribute("aria-hidden", "true");
+    frame.tabIndex = -1;
+    frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+    frame.onload = () => {
+      try {
+        frame.contentWindow?.focus();
+        frame.contentWindow?.print();
+      } catch {
+        /* the browser refused the dialog; the preview button still opens the PDF */
+      }
+    };
+    frame.src = url;
+    document.body.appendChild(frame);
+    setTimeout(() => {
+      frame.remove();
+      URL.revokeObjectURL(url);
+    }, 60_000);
+  };
+
   return (
     <div className="rounded-lg border border-border bg-surface p-4">
       <div role="status" className="rounded-md bg-success/10 py-3 text-center text-[13px] font-semibold text-success">
@@ -77,13 +103,18 @@ export function ResultCard({ result, onReset }: { result: ToolOutput; onReset: (
         <FileText className="h-4 w-4 flex-none text-muted" aria-hidden />
         <span className="truncate">{result.name}</span>
       </div>
-      <div className="mt-3 flex gap-2">
-        <Button variant="secondary" className="flex-1" onClick={preview}>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button variant="secondary" className="flex-1 basis-28" onClick={preview}>
           <Eye className="h-4 w-4" aria-hidden /> Pratinjau
         </Button>
         {canShare ? (
-          <Button variant="secondary" className="flex-1" onClick={share}>
+          <Button variant="secondary" className="flex-1 basis-28" onClick={share}>
             <Share2 className="h-4 w-4" aria-hidden /> Bagikan
+          </Button>
+        ) : null}
+        {canPrint ? (
+          <Button variant="secondary" className="flex-1 basis-28" onClick={print}>
+            <Printer className="h-4 w-4" aria-hidden /> Cetak
           </Button>
         ) : null}
       </div>

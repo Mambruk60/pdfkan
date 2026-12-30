@@ -52,7 +52,7 @@ Hall of Fame supporter names,about,skip,yes,skip,the original's community conten
 Compress to a target file size,compress,should,no,yes,#73 - fix plan item 1; steps down resolution and quality until under target; keeps original when already smaller
 Official install and trust page,platform,should,no,no,"#41, #33 - fix plan item 2"
 Crop PDF pages,edit,should,no,yes,#29 - fix plan item 4; manual crop plus auto-remove white margins
-Full-text search over history,history,could,no,no,#75 - fix plan item 5
-Print PDF,result,could,no,no,#72 - fix plan item 6
+Full-text search over history,history,could,no,yes,#75 - fix plan item 5; searches file name, tool, text results and lazy-extracted PDF text cached in IndexedDB
+Print PDF,result,could,no,yes,#72 - fix plan item 6; hidden print frame from the result card, PDF results only
 Fill PDF form fields,edit,could,no,no,#77 - fix plan item 7
 Scanner capture with camera,convert,could,no,no,"#80, #74 - angle C roadmap"
