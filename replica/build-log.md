@@ -134,3 +134,13 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - New Batch page (`#/batch`): sequential queue over multiple PDFs with three operations (Ekstrak teks .txt, Kompres PDF standar, Mode gelap PDF), per-file status (menunggu / memproses / selesai / gagal: alasan), remove individual files, re-run on operation change, ZIP with unique output names through the shared ResultCard.
 - e2e: `f31-extract-tables.spec.ts`, `f32-repair-report.spec.ts` (with axe on the report), `f33-batch.spec.ts` (ZIP contents verified with fflate, dark PDFs parsed with pdf-lib), `f34-ocr-indonesian.spec.ts` (real Indonesian OCR on a generated image-only PDF + searchable OCR language picker). `/extract-tables` and `/batch` added to a11y and mobile route specs. Suite now 186 tests, all pass.
 - README, features.csv, landing page tool count (17 → 34), sw cache v8 and docs/app refreshed.
+
+## Round 12 - infrastructure: job pipeline, output verification, merge worker (2026-12-30)
+
+- New `src/lib/jobs.ts`: Processing Registry contract (`Operation`), `runJob(op, input)` = validate (non-empty, `%PDF-` header) -> run -> verify, and `verifyOutput`: PDFs are re-parsed with pdf-lib (header + pages >= 1), text outputs must decode non-empty, zip/docx must carry PK magic, PNG/JPEG magic bytes. Failures throw `Hasil tidak lolos verifikasi: ...` with a named detail.
+- `useProcessor` now runs `verifyOutput` on every tool result before "Siap disimpan" / history / auto-download - all 34 tools inherit the same integrity gate.
+- Gabung PDF runs in a module Web Worker (`src/workers/merge.worker.ts`, wrapped by `src/lib/mergeJob.ts`) for copy pages + per-file rotation bake; falls back to the main thread when Workers fail and announces `pdfkan:merge-engine` (`worker` / `main`).
+- Batch operations are registered `Operation` objects (`batch-teks`, `batch-kompres`, `batch-gelap`) executed through `runJob`.
+- About page: new "Satu jalur untuk setiap operasi" section + tesseract.js credit; `replica/engine-registry.md` documents the pipeline, workers, engines and licenses (PRD ENGINE_REGISTRY deliverable).
+- e2e: `f35-jobs.spec.ts` (merge asserts the worker engine and a valid 5-page PDF; batch failure on an image-only PDF yields the named error and no result). Suite now 188 tests, all pass.
+- README, features.csv, sw cache v9 and docs/app refreshed.

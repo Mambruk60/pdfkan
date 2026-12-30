@@ -2,9 +2,10 @@ import { Button } from "../components/ui";
 
 const KREDIT = [
   ["pdf-lib (@cantoo)", "Membaca, mengedit, dan menulis berkas PDF secara lokal, termasuk enkripsi."],
-  ["pdf.js", "Merender halaman dan membaca teks."],
+  ["pdf.js", "Merender halaman, membaca teks, dan mencari di dalam PDF."],
+  ["tesseract.js", "OCR lokal dengan model bahasa Inggris dan Indonesia."],
   ["fflate", "Mengemas berkas hasil ekspor di browser."],
-  ["idb", "Menyimpan riwayat di IndexedDB."],
+  ["idb", "Menyimpan riwayat dan Pustaka di IndexedDB."],
   ["React + Vite", "Antarmuka dan proses build-nya."],
   ["Tailwind CSS", "Sistem gaya di balik token desain."],
   ["lucide", "Ikon open source."],
@@ -65,6 +66,23 @@ export function AboutPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="mb-8">
+        <h2 className="mb-3 font-display text-xl font-semibold">Satu jalur untuk setiap operasi</h2>
+        <ol className="grid gap-3 sm:grid-cols-3">
+          {[
+            ["01", "Validasi", "Berkas masukan diperiksa dulu sebelum diproses - header, isi, dan ukurannya."],
+            ["02", "Proses lokal", "Mesin pdf-lib, pdf.js, dan Tesseract bekerja di perangkat; penggabungan besar berjalan di Web Worker."],
+            ["03", "Verifikasi hasil", "Setiap keluaran dibaca ulang untuk memastikan struktur dan isinya utuh sebelum disimpan."],
+          ].map(([n, title, body]) => (
+            <li key={n} className="rounded-lg border border-border bg-surface p-4">
+              <span className="font-mono text-[10px] text-accent-strong">{n}</span>
+              <h3 className="mt-1 text-sm font-semibold">{title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{body}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section>

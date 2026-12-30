@@ -1,7 +1,9 @@
 import { extractText, rasterizePdf } from "./pdf";
+import { runJob, type JobOutput, type Operation } from "./jobs";
 import { baseName } from "./utils";
 
 export type BatchOp = "teks" | "kompres" | "gelap";
+export type BatchOutput = JobOutput;
 
 export const BATCH_OPS: Array<{ value: BatchOp; label: string; sub: string }> = [
   { value: "teks", label: "Ekstrak teks", sub: ".txt" },
@@ -9,26 +11,52 @@ export const BATCH_OPS: Array<{ value: BatchOp; label: string; sub: string }> = 
   { value: "gelap", label: "Mode gelap", sub: "PDF gelap" },
 ];
 
-export type BatchFile = { name: string; bytes: ArrayBuffer };
-export type BatchOutput = { name: string; mime: string; bytes: Uint8Array };
+/** Batch operations registered in the processing registry. */
+export const BATCH_OPERATIONS: Record<BatchOp, Operation> = {
+  teks: {
+    id: "batch-teks",
+    title: "Ekstrak teks",
+    category: "CONVERT",
+    input: "pdf",
+    run: async (input) => {
+      const text = await extractText(input.bytes);
+      if (!text.replace(/--- page \d+ ---/g, "").trim()) {
+        throw new Error("Tidak ada lapisan teks - PDF mungkin hasil pindaian");
+      }
+      return {
+        name: `${baseName(input.name) || "berkas"}-teks.txt`,
+        mime: "text/plain",
+        bytes: new TextEncoder().encode(text),
+      };
+    },
+  },
+  kompres: {
+    id: "batch-kompres",
+    title: "Kompres PDF",
+    category: "OPTIMIZE",
+    input: "pdf",
+    run: async (input) => {
+      const out = await rasterizePdf(input.bytes, 1.5, 0.8);
+      const best = out.byteLength < input.bytes.byteLength ? out : new Uint8Array(input.bytes);
+      return { name: `${baseName(input.name) || "berkas"}-kompres.pdf`, mime: "application/pdf", bytes: best };
+    },
+  },
+  gelap: {
+    id: "batch-gelap",
+    title: "Mode gelap",
+    category: "OPTIMIZE",
+    input: "pdf",
+    run: async (input) => {
+      const bytes = await rasterizePdf(input.bytes, 1.5, 0.85, "invert(1) hue-rotate(180deg)");
+      return { name: `${baseName(input.name) || "berkas"}-gelap.pdf`, mime: "application/pdf", bytes };
+    },
+  },
+};
 
-/** Runs one batch operation on a single PDF, locally. */
-export async function runBatchOp(file: BatchFile, op: BatchOp): Promise<BatchOutput> {
-  const base = baseName(file.name) || "berkas";
-  if (op === "teks") {
-    const text = await extractText(file.bytes);
-    if (!text.replace(/--- page \d+ ---/g, "").trim()) {
-      throw new Error("Tidak ada lapisan teks - PDF mungkin hasil pindaian");
-    }
-    return { name: `${base}-teks.txt`, mime: "text/plain", bytes: new TextEncoder().encode(text) };
-  }
-  if (op === "kompres") {
-    const out = await rasterizePdf(file.bytes, 1.5, 0.8);
-    const best = out.byteLength < file.bytes.byteLength ? out : new Uint8Array(file.bytes);
-    return { name: `${base}-kompres.pdf`, mime: "application/pdf", bytes: best };
-  }
-  const bytes = await rasterizePdf(file.bytes, 1.5, 0.85, "invert(1) hue-rotate(180deg)");
-  return { name: `${base}-gelap.pdf`, mime: "application/pdf", bytes };
+/** Entry point for one batch file: the shared job pipeline (validate -> run -> verify). */
+export async function runBatchOp(file: { name: string; bytes: ArrayBuffer }, op: BatchOp): Promise<JobOutput> {
+  const { output } = await runJob(BATCH_OPERATIONS[op], file);
+  return output;
 }
 
 /** Adds a numeric suffix when two outputs would get the same file name. */

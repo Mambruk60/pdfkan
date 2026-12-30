@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Layers, RotateCw } from "lucide-react";
-import { PDFDocument, degrees } from "@cantoo/pdf-lib";
 import { Dropzone } from "../components/Dropzone";
 import { Button, Field, IconButton, Input } from "../components/ui";
 import { FileCard, ResultCard, ToolPage } from "./shared";
 import { useToast } from "../components/Toast";
 import { useProcessor } from "./useProcessor";
 import { loadPdf, renderPage } from "../lib/pdf";
+import { mergePdfsInWorker } from "../lib/mergeJob";
 import { formatBytes, readFileAsArrayBuffer } from "../lib/utils";
 
 type Item = { id: string; name: string; bytes: ArrayBuffer; pages: number; size: number; rotate: number; thumb?: string };
@@ -72,16 +72,7 @@ export default function MergeTool() {
   const merge = () =>
     run(async () => {
       if (files.length === 0) throw new Error("Tambahkan minimal satu PDF dulu");
-      const out = await PDFDocument.create();
-      for (const f of files) {
-        const doc = await loadPdf(f.bytes);
-        const pages = await out.copyPages(doc, doc.getPageIndices());
-        pages.forEach((p) => {
-          if (f.rotate) p.setRotation(degrees((p.getRotation().angle + f.rotate) % 360));
-          out.addPage(p);
-        });
-      }
-      const bytes = await out.save();
+      const bytes = await mergePdfsInWorker(files.map((f) => ({ bytes: f.bytes, rotate: f.rotate })));
       return { name: `${name.trim() || "merged"}.pdf`, mime: "application/pdf", bytes };
     });
 

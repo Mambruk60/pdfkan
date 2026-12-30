@@ -66,3 +66,6 @@ Extract tables to CSV,convert,should,no,yes,#/extract-tables; row/column heurist
 Repair inspection report,repair,should,no,yes,#/repair; header/version, EOF marker, xref validation, structure, encryption, metadata
 OCR Indonesian language,extract,should,yes,yes,#/pdf-to-text + #/ocr-pdf language picker (Inggris / Indonesia / Inggris + Indonesia); ind model vendored under public/tesseract/lang
 Batch processing queue,batch,should,yes,yes,#/batch; sequential queue for extract text / compress / dark mode; per-file status; ZIP download with unique names
+Output verification before result,pipeline,must,no,yes,useProcessor verifies every output (PDF structure via pdf-lib re-parse + page count, text non-empty, zip/docx PK magic, png/jpeg magic); named failure throws
+Registered job operations,pipeline,should,no,yes,runJob validate -> run -> verify; BATCH_OPERATIONS registry for batch; engine map in replica/engine-registry.md
+Web Worker for heavy merge,pipeline,should,no,yes,Gabung PDF runs in a module worker (copy pages + per-file rotation) with main-thread fallback; announces pdfkan:merge-engine

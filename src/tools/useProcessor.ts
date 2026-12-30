@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useToast } from "../components/Toast";
 import { useSettings } from "../lib/settings";
 import { addHistory } from "../lib/history";
+import { verifyOutput } from "../lib/jobs";
 import { turunloadBytes } from "../lib/utils";
 import type { ToolOutput } from "../lib/pdf";
 
@@ -23,6 +24,10 @@ export function useProcessor(tool: { id: string; name: string }) {
       setError(null);
       try {
         const out = await fn();
+        // Every output is verified before it is announced as ready.
+        const checks = await verifyOutput(out);
+        const failed = checks.find((c) => !c.ok);
+        if (failed) throw new Error(`Hasil tidak lolos verifikasi: ${failed.detail}`);
         setResult(out);
         toast("success", `${out.name} siap`);
         try {

@@ -83,6 +83,7 @@ Setelah aktif, tautan yang sama bisa dipasang di kolom **About ? Website** repo.
 | Gaya | Tailwind CSS dengan token desain berbasis CSS variable |
 | Mesin PDF | [@cantoo/pdf-lib](https://github.com/cantoo-scribe/pdf-lib) (MIT) - tulis, edit, enkripsi |
 | Render & teks | [pdf.js](https://mozilla.github.io/pdf.js/) |
+| OCR lokal | [tesseract.js](https://github.com/naptha/tesseract.js) (model Inggris + Indonesia di `public/tesseract`) |
 | ZIP | [fflate](https://github.com/101arrowz/fflate) |
 | Penyimpanan lokal | IndexedDB via [idb](https://github.com/jakearchibald/idb) |
 | Ikon | [lucide](https://lucide.dev) |
@@ -116,7 +117,7 @@ public/         manifest PWA, service worker, ikon
 
 ## Pengujian
 
-- 186 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
+- 188 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
 - Typecheck strict TypeScript dan build produksi bersih.
 
 ## Privasi
@@ -135,6 +136,7 @@ Aplikasi tidak mengirim dokumen ke mana pun. Kebijakan lengkapnya ada di aplikas
 - [x] Pustaka: library dokumen lokal dengan folder, tag, favorit, versi, sampah, dan pencarian teks penuh
 - [x] Ruang Kerja: viewer PDF (zoom, thumbnail, cari teks) dan overlay teks/gambar/sorotan/kotak; Buat PDF dari template surat, sertifikat, kwitansi
 - [x] Processing lanjutan: Ekstrak Tabel ke CSV, laporan pemeriksaan berkas, OCR Bahasa Indonesia, antrean Batch dengan hasil ZIP
+- [x] Infrastruktur: pipeline Validasi → Proses → Verifikasi untuk semua keluaran, Web Worker untuk Gabung PDF, registry operasi + peta mesin di `replica/engine-registry.md`
 - [ ] Wrapper Android (Capacitor): buka dari file manager, share sheet
 - [ ] Rilis APK pertama
 
