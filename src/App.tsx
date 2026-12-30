@@ -18,6 +18,7 @@ import { CreatePage } from "./pages/CreatePage";
 import { BatchPage } from "./pages/BatchPage";
 import { wipeOldHistory } from "./lib/history";
 import { EmptyState } from "./components/ui";
+import { useViewport } from "./hooks/useViewport";
 
 function Router() {
   const route = useHashRoute();
@@ -79,7 +80,10 @@ function Router() {
   );
 }
 
-export default function App() {
+function AppInner() {
+  // Initialize viewport handling for responsive layouts
+  useViewport();
+  
   return (
     <SettingsProvider>
       <ToastProvider>
@@ -87,4 +91,8 @@ export default function App() {
       </ToastProvider>
     </SettingsProvider>
   );
+}
+
+export default function App() {
+  return <AppInner />;
 }

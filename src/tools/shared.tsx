@@ -19,8 +19,8 @@ export function ToolPage({
   action?: ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-4 lg:px-8 lg:pt-6 pt-[env(safe-area-inset-top)]">
-      <nav aria-label="Remah roti" className="flex items-center gap-1.5 text-xs text-muted">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-4 lg:px-8 lg:pt-6 pt-[env(safe-area-inset-top)] min-vh-100">
+      <nav aria-label="Remah roti" className="flex items-center gap-1.5 text-xs text-muted safe-horizontal">
         <a href="#/" className="hover:text-text">
           Alat
         </a>
@@ -29,16 +29,16 @@ export function ToolPage({
       </nav>
 
       <div className="mt-3 rounded-xl border border-border bg-surface/30">
-        <header className="border-b border-border px-5 py-4">
+        <header className="border-b border-border px-5 py-4 safe-horizontal">
           <h1 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
             {title}
             <span className="text-accent-strong">.</span>
           </h1>
           <p className="mt-1 text-sm text-muted">{description}</p>
         </header>
-        <div className="space-y-4 p-4 sm:p-5 pb-24">{children}</div>
+        <div className="space-y-4 p-4 sm:p-5 pb-24 safe-bottom">{children}</div>
         {action ? (
-          <div className="fixed bottom-0 left-0 right-0 z-40 rounded-t-2xl border-t border-border bg-bg/95 px-4 py-3 pb-4 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:px-5 mx-auto max-w-3xl">
+          <div className="fixed bottom-0 left-0 right-0 z-40 rounded-t-2xl border-t border-border bg-bg/95 px-4 py-3 pb-4 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:px-5 mx-auto max-w-3xl keyboard-aware">
             {action}
           </div>
         ) : null}

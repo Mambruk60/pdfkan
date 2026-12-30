@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary colors - matching web app tokens -->
+    <color name="colorPrimary">#117A42</color>
+    <color name="colorPrimaryDark">#0E5D33</color>
+    <color name="colorPrimaryLight">#B9F1CF</color>
+    <color name="colorAccent">#B9F1CF</color>
+    <color name="colorAccentDark">#A5E8C1</color>
+
+    <!-- Material3 color roles -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- Surface colors -->
+    <color name="surface">#F5F8F6</color>
+    <color name="surface_variant">#EEF3EF</color>
+    <color name="surface_container">#E3E9E5</color>
+    <color name="surface_container_high">#D8E3DA</color>
+    <color name="surface_container_highest">#CCD7CE</color>
+
+    <!-- Text colors -->
+    <color name="onSurface">#101613</color>
+    <color name="onSurfaceVariant">#556159</color>
+    <color name="onBackground">#101613</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="onSecondary">#FFFFFF</color>
+    <color name="onError">#FFFFFF</color>
+
+    <!-- Background -->
+    <color name="background">#FFFFFF</color>
+    <color name="onBackground">#101613</color>
+
+    <!-- Error -->
+    <color name="error">#C42B2B</color>
+    <color name="onError">#FFFFFF</color>
+    <color name="errorContainer">#FCEEEE</color>
+    <color name="onErrorContainer">#410002</color>
+
+    <!-- Success -->
+    <color name="success">#157A3C</color>
+    <color name="onSuccess">#FFFFFF</color>
+
+    <!-- Warning -->
+    <color name="warning">#A9610A</color>
+    <color name="onWarning">#FFFFFF</color>
+
+    <!-- Border -->
+    <color name="outline">#E3E9E5</color>
+    <color name="outlineVariant">#D8E3DA</color>
+
+    <!-- Scrim -->
+    <color name="scrim">#000000</color>
+
+    <!-- Shadow -->
+    <color name="shadow">#000000</color>
+</resources>

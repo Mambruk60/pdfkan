@@ -4,6 +4,17 @@ import { useSettings } from "../lib/settings";
 import { CATEGORIES, CATEGORY_LABEL, TOOLS } from "../tools/registry";
 import { cx } from "../lib/utils";
 
+// Native Android bridge for system bar theme
+function setNativeSystemBarTheme(isDark: boolean) {
+  if (typeof window !== "undefined" && (window as any).AndroidBridge) {
+    try {
+      (window as any).AndroidBridge.setSystemBarTheme(isDark);
+    } catch {
+      // Ignore if bridge not available
+    }
+  }
+}
+
 export function useIsDark(): boolean {
   const { settings } = useSettings();
   const [systemDark, setSystemDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -109,7 +120,11 @@ function SideNav({ route, onNavigate }: { route: string; onNavigate?: () => void
           <Settings className="h-4 w-4" aria-hidden /> Pengaturan
         </a>
         <button
-          onClick={() => update({ theme: dark ? "light" : "dark" })}
+          onClick={() => {
+            const newTheme = dark ? "light" : "dark";
+            update({ theme: newTheme });
+            setNativeSystemBarTheme(newTheme === "dark");
+          }}
           className={cx(linkClass(false), "text-left")}
           aria-label={dark ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
         >
@@ -125,6 +140,12 @@ function SideNav({ route, onNavigate }: { route: string; onNavigate?: () => void
 export function Shell({ route, children }: { route: string; children: ReactNode }) {
   const [navOpen, setNavOpen] = useState(false);
   const [online, setOnline] = useState(() => navigator.onLine);
+  const dark = useIsDark();
+
+  // Notify native Android of theme changes
+  useEffect(() => {
+    setNativeSystemBarTheme(dark);
+  }, [dark]);
 
   useEffect(() => {
     setNavOpen(false);
@@ -153,23 +174,23 @@ export function Shell({ route, children }: { route: string; children: ReactNode 
   return (
     <div className="min-h-dvh lg:flex bg-bg">
       {/* desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 flex-none border-r border-border bg-bg lg:block">
+      <aside className="sticky top-0 hidden h-dvh w-64 flex-none border-r border-border bg-bg lg:block safe-top">
         <SideNav route={route} />
       </aside>
 
       {/* mobile drawer */}
       {navOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden safe-top safe-bottom">
           <div className="absolute inset-0 bg-black/40" onClick={() => setNavOpen(false)} aria-hidden />
-          <div className="absolute left-0 top-0 h-full w-[min(300px,85vw)] border-r border-border bg-bg shadow-pop">
+          <div className="absolute left-0 top-0 h-full w-[min(300px,85vw)] border-r border-border bg-bg shadow-pop safe-top safe-bottom">
             <SideNav route={route} onNavigate={() => setNavOpen(false)} />
           </div>
         </div>
       ) : null}
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 min-vh-100">
         {/* mobile top bar */}
-        <header className="sticky top-0 z-40 flex h-header items-center justify-between border-b border-border bg-bg/85 px-4 backdrop-blur lg:hidden pt-4 pt-[env(safe-area-inset-top)]">
+        <header className="sticky top-0 z-40 flex h-header items-center justify-between border-b border-border bg-bg/85 px-4 backdrop-blur lg:hidden pt-4 pt-[env(safe-area-inset-top)] safe-top">
           <button onClick={() => setNavOpen(true)} aria-label="Buka menu" className="grid h-9 w-9 place-items-center rounded-pill text-muted hover:bg-surface-2">
             <Menu className="h-5 w-5" />
           </button>
@@ -179,12 +200,12 @@ export function Shell({ route, children }: { route: string; children: ReactNode 
           </a>
         </header>
         {!online ? (
-          <p role="status" className="flex items-center gap-2 border-b border-warning/40 bg-warning/10 px-4 py-2 text-xs font-medium text-warning lg:px-8">
+          <p role="status" className="flex items-center gap-2 border-b border-warning/40 bg-warning/10 px-4 py-2 text-xs font-medium text-warning lg:px-8 safe-horizontal">
             <WifiOff className="h-3.5 w-3.5 flex-none" aria-hidden />
             Mode offline — semua alat tetap berfungsi di perangkat ini.
           </p>
         ) : null}
-        <main className="min-w-0 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">{children}</main>
+        <main className="min-w-0 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] keyboard-aware">{children}</main>
       </div>
     </div>
   );

@@ -6,16 +6,37 @@
   html {
     color-scheme: light;
     -webkit-tap-highlight-color: transparent;
+    /* Prevent horizontal overflow */
+    overflow-x: hidden;
   }
   html.dark {
     color-scheme: dark;
   }
   body {
     @apply bg-bg text-text font-sans antialiased;
+    /* Prevent horizontal overflow */
+    overflow-x: hidden;
+    /* Use viewport height minus keyboard */
+    min-height: var(--viewport-height);
+    min-height: calc(var(--viewport-height) - var(--keyboard-height));
   }
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+  }
+  
+  /* Prevent text selection on UI elements */
+  .select-none {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  
+  /* Ensure proper touch targets */
+  @media (pointer: coarse) {
+    button, a, input, select, textarea {
+      min-height: 44px;
+      min-width: 44px;
+    }
   }
 }
 
@@ -25,5 +46,139 @@
   }
   .no-scrollbar {
     scrollbar-width: none;
+  }
+
+  /* Safe area utilities */
+  .safe-top {
+    padding-top: var(--safe-area-inset-top);
+  }
+  .safe-bottom {
+    padding-bottom: var(--safe-area-inset-bottom);
+  }
+  .safe-left {
+    padding-left: var(--safe-area-inset-left);
+  }
+  .safe-right {
+    padding-right: var(--safe-area-inset-right);
+  }
+  .safe-horizontal {
+    padding-left: var(--safe-area-inset-left);
+    padding-right: var(--safe-area-inset-right);
+  }
+  .safe-vertical {
+    padding-top: var(--safe-area-inset-top);
+    padding-bottom: var(--safe-area-inset-bottom);
+  }
+  .safe-all {
+    padding: var(--safe-area-inset-top) var(--safe-area-inset-right) var(--safe-area-inset-bottom) var(--safe-area-inset-left);
+  }
+
+  /* Keyboard-aware utilities */
+  .keyboard-aware {
+    padding-bottom: calc(var(--safe-area-inset-bottom) + var(--keyboard-height));
+  }
+  .keyboard-aware-bottom {
+    margin-bottom: calc(var(--safe-area-inset-bottom) + var(--keyboard-height));
+  }
+
+  /* Viewport height utilities */
+  .vh-100 {
+    height: var(--viewport-height);
+    height: calc(var(--viewport-height) - var(--keyboard-height));
+  }
+  .min-vh-100 {
+    min-height: var(--viewport-height);
+    min-height: calc(var(--viewport-height) - var(--keyboard-height));
+  }
+
+  /* Landscape utilities */
+  @media (orientation: landscape) {
+    .landscape\:hidden {
+      display: none;
+    }
+    .landscape\:block {
+      display: block;
+    }
+    .landscape\:flex {
+      display: flex;
+    }
+    .landscape\:w-auto {
+      width: auto;
+    }
+    .landscape\:h-auto {
+      height: auto;
+    }
+  }
+
+  /* Portrait utilities */
+  @media (orientation: portrait) {
+    .portrait\:hidden {
+      display: none;
+    }
+    .portrait\:block {
+      display: block;
+    }
+    .portrait\:flex {
+      display: flex;
+    }
+  }
+
+  /* Touch-friendly focus styles */
+  @media (pointer: coarse) {
+    :focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 3px;
+    }
+  }
+
+  /* Prevent zoom on input focus (iOS) */
+  @media screen and (max-width: 768px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="search"],
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+
+  /* High contrast mode support */
+  @media (prefers-contrast: high) {
+    :root {
+      --color-border: #000;
+      --color-text: #000;
+    }
+    .dark {
+      --color-border: #fff;
+      --color-text: #fff;
+    }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
   }
 }
