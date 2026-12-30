@@ -171,3 +171,10 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - PDF ke Word now uses the `docx` library (9.22, MIT, lazy dynamic chunk): paragraph spacing, real page breaks, document metadata, and detected tables are inserted as native Word tables (`<w:tbl>`) on the page they came from (fast mode). Info line shows the table count.
 - e2e: `f39-mozjpeg-compress.spec.ts` (noise-photo PDF merged with a text PDF: high tier shrinks > 15% and text still extracts; 500 KB target reached via image ladder with text still extractable) and `f40-docx-tables.spec.ts` (table PDF -> docx contains `<w:tbl>` with Apel/15000/Nama). Suite now 198 tests, all pass.
 - README, features.csv, `replica/engine-registry.md`, sw cache v12, docs/app rebuilt.
+
+## Round 16 - ruled-grid table detection + pdfcpu spike (2026-12-30)
+
+- `lib/tables.ts`: pages are rendered at 1.5x and scanned for long thin dark horizontal/vertical runs (ruled lines); crossing lines form table grids (x/y boundaries), text items are mapped to cells by their center, so empty cells and column order survive (`Total,,23000`). Thick dark bands/images are rejected (line thickness <= 6 px). Pages without ruled grids keep the baseline/gap text heuristic; pages with a detected grid use only the grid (no duplicated text rows). Output feeds CSV, XLSX and Word tables.
+- e2e: `f41-ruled-tables.spec.ts` builds a line-ruled table with pdf-lib (including an empty middle cell and a paragraph above the table) and asserts the exact CSV rows. Suite now 199 tests, all pass.
+- pdfcpu WASM spike: official `pdfcpu_0.16.4_Js_wasm` archive downloaded (6.8 MB xz) -> `pdfcpu.wasm` is 32.5 MB and exports only `run/resume/getsp/mem` (plain Go main); no `wasm_exec.js`/fs shim ships with it. Integration would need a custom Go wasm runtime + in-memory FS wrapper for marginal gains over qpdf + pdf-lib, so it is documented as deferred in `engine-registry.md`.
+- README, features.csv, engine-registry, sw cache v13, docs/app rebuilt.

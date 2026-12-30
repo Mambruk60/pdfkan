@@ -35,6 +35,7 @@ Tools in the 34-tool registry (`src/tools/registry.tsx`) call `useProcessor` and
 | **OxiPNG** (`@jsquash/oxipng` 2.3, `engines/oxipng.ts`) | Apache-2.0 (OxiPNG MIT) | wasm ~160 KB, lazy | lossless PNG optimisation; keeps the smaller of optimised/original | PDF ke Gambar (PNG), Ekstrak Gambar zip |
 | **MozJPEG** (`@jsquash/jpeg` 1.6, `engines/imageOptimize.ts`) | Apache-2.0 / IJG+BSD-3+zlib (MozJPEG) | enc wasm ~246 KB, lazy, explicit WebAssembly.compile from `?url` | re-encodes embedded DCTDecode DeviceRGB/Gray JPEG image XObjects (quality ladder, optional max dimension) and rewrites the stream dict in place; never touches text/vector streams. Kompres "Kualitas tinggi" compares rebuild/qpdf/MozJPEG(+qpdf); target-size ladder runs 82→72→62→52% before any rasterization, so text stays selectable | Kompres PDF (high + target) |
 | **docx** (`docx` 9.x, `lib/docx.ts`) | MIT | lazy dynamic import (separate chunk) | real WordprocessingML package: paragraphs with spacing, page breaks, native Word tables from detected tables, creator/title metadata | PDF ke Word |
+| Ruled-table grid (own, `lib/tables.ts` + pdf.js render) | project code | 0 KB | renders each page at 1.5x, finds long thin horizontal/vertical dark runs (ruled lines), builds the row/column grid and assigns text items to cells (empty cells preserved). Pages without ruled lines fall back to the baseline/gap heuristic | Ekstrak Tabel (CSV/XLSX), PDF ke Word (tables) |
 | tesseract.js 7.x | Apache-2.0 | models eng 2.95 MB + ind 1.19 MB under `public/tesseract/lang` | local OCR (Inggris / Indonesia / Inggris + Indonesia), word boxes for the invisible text layer | PDF ke Teks (OCR), OCR Searchable PDF |
 | Scan cleanup (own, `src/lib/scanClean.ts`) | project code | 0 KB | grayscale + auto-contrast stretch (2%/98% percentiles), deskew by horizontal projection profile (-6..6°, 0.5° steps) before OCR | PDF ke Teks (OCR), OCR Searchable PDF ("Rapikan pindaian") |
 | fflate | MIT | in bundle | ZIP read/write: split/image/batch zips, minimal DOCX (`docx.ts`) and XLSX (`xlsx.ts`) writers | zip outputs, PDF ke Word, Ekstrak Tabel (XLSX) |
@@ -55,8 +56,7 @@ All WASM binaries are shipped from the app's own origin (no CDN) and load lazily
 
 ## Next engine candidates (spiked, not yet integrated)
 
-- **pdfcpu WASM** (official `pdfcpu_0.16.x_Js_wasm`, Apache-2.0, ~6.7 MB) — optimize/validate; evaluate size vs qpdf gains.
-- **PDFium vector lines / table grid** — line-ruled table detection feeding XLSX/Word.
+- **pdfcpu WASM** — spiked the official `pdfcpu_0.16.4_Js_wasm` release: `pdfcpu.wasm` is 32.5 MB and exports only `run/resume/getsp/mem` (a plain Go main build), the archive ships no `wasm_exec.js` and no filesystem shim. It would need a custom Go wasm runtime + in-memory FS wrapper for marginal gains over qpdf + pdf-lib. Deferred.
 - **OpenCV.js** (Apache-2.0, ~8 MB) — only if canvas scan cleanup proves insufficient (deskew/binarize already work in `scanClean.ts`).
 - **@jsquash/resize** (Lanczos downscale for image XObjects) — currently canvas high-quality scaling is used before MozJPEG.
 
