@@ -7,9 +7,11 @@ import { useToast } from "../components/Toast";
 import { FileCard, ResultCard, ToolPage } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { MM_TO_PT } from "../lib/pdf";
+import { fileToCanvas, canvasToJpeg } from "../lib/image";
 import { cleanScanCanvas } from "../lib/scanClean";
 import { cropDocumentCanvas, cropToCardCanvas, correctPerspective } from "../lib/scanCrop";
-import type { OcrLang } from "../lib/ocr";
+import type { OcrLang, OcrWord } from "../lib/ocr";
+import { ocrCanvasWords } from "../lib/ocr";
 import { addSearchableOcr } from "../lib/ocrPdf";
 import { addLibraryDoc, setLibraryText } from "../lib/library";
 import { formatBytes } from "../lib/utils";
@@ -24,10 +26,31 @@ const PAGE_SIZES: Record<Exclude<PageSize, "auto">, [number, number]> = {
   letter: [612, 792],
 };
 
-/* ---------- image helpers ---------- */
+/** Halaman yang diproses worker: JPEG siap disisipkan ke PDF. */
+type ProcessedPage = {
+  id: string;
+  name: string;
+  jpeg: Uint8Array;
+  width: number;
+  height: number;
+  skipped: boolean;
+  reason?: string;
+};
 
-async function fileToCanvas(it: Item): Promise<HTMLCanvasElement> {
-  const bitmap = await createImageBitmap(new Blob([it.bytes], { type: it.type }));
+type OcrPageResult = {
+  id: string;
+  text: string;
+  confidence: number; // 0-100 rata-rata kata pada halaman ini
+  wordCount: number;
+  lowConfidence: boolean;
+};
+
+const LOW_CONFIDENCE_THRESHOLD = 40;
+
+/* ---------- image helpers (main thread: OCR needs a canvas from JPEG) ---------- */
+
+async function jpegToCanvas(jpeg: Uint8Array): Promise<HTMLCanvasElement> {
+  const bitmap = await createImageBitmap(new Blob([new Uint8Array(jpeg)], { type: "image/jpeg" }));
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
@@ -36,9 +59,10 @@ async function fileToCanvas(it: Item): Promise<HTMLCanvasElement> {
   return canvas;
 }
 
-async function canvasToJpeg(canvas: HTMLCanvasElement, quality = 0.92): Promise<Uint8Array> {
-  const blob = await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), "image/jpeg", quality));
-  return new Uint8Array(await blob.arrayBuffer());
+function averageConfidence(words: OcrWord[]): number {
+  if (words.length === 0) return 0;
+  const sum = words.reduce((acc, w) => acc + w.confidence, 0);
+  return sum / words.length;
 }
 
 function addPage(doc: PDFDocument, img: PDFImage, size: PageSize, marginPt: number) {
@@ -61,6 +85,18 @@ function addPage(doc: PDFDocument, img: PDFImage, size: PageSize, marginPt: numb
   page.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
 }
 
+/** Cek kuota IndexedDB sebelum menyimpan batch besar. */
+async function ensureStorageQuota(bytesNeeded: number): Promise<void> {
+  const estimate = await navigator.storage.estimate();
+  const available = (estimate.quota ?? 0) - (estimate.usage ?? 0);
+  if (bytesNeeded > available) {
+    throw new Error(
+      `Penyimpanan lokal hampir penuh (${formatBytes(available)} tersisa). ` +
+        "Hapus berkas di Pustaka atau Riwayat sebelum menyimpan."
+    );
+  }
+}
+
 /* ---------- tool ---------- */
 
 export default function ScanTool() {
@@ -76,6 +112,7 @@ export default function ScanTool() {
   const [ocrLang, setOcrLang] = useState<OcrLang>("eng+ind");
   const [saveToLibrary, setSaveToLibrary] = useState(true);
   const [progress, setProgress] = useState<string | null>(null);
+  const [pageOcr, setPageOcr] = useState<Map<string, OcrPageResult>>(new Map());
   const urlsRef = useRef<Set<string>>(new Set());
   const toast = useToast();
   const { busy, result, run, reset } = useProcessor({ id: "scan", name: "Pemindai" });
@@ -96,6 +133,7 @@ export default function ScanTool() {
       next.push({ id: crypto.randomUUID(), name: f.name, bytes: await f.arrayBuffer(), type: f.type, size: f.size, url });
     }
     setItems((prev) => [...prev, ...next]);
+    setPageOcr(new Map());
   };
 
   const removeItem = (id: string) => {
@@ -107,40 +145,93 @@ export default function ScanTool() {
       }
       return prev.filter((x) => x.id !== id);
     });
+    setPageOcr((prev) => {
+      const next = new Map(prev);
+      next.delete(id);
+      return next;
+    });
   };
 
   const clearAll = () => {
     items.forEach((it) => URL.revokeObjectURL(it.url));
     urlsRef.current.clear();
     setItems([]);
+    setPageOcr(new Map());
   };
 
   const generate = () =>
     run(async () => {
       if (items.length === 0) throw new Error("Tambahkan minimal satu gambar dulu");
       const marginPt = Number(margin) * MM_TO_PT;
-      const doc = await PDFDocument.create();
 
-      // 1. Assemble the scanned PDF: crop -> deskew/contrast -> embed each image.
+      // ---- Fase 1: pemrosesan gambar (main thread, andalan) ----
+      // Web Worker tersedia di src/workers/scanImage.worker.ts untuk offload
+      // pemrosesan besar ke background thread; dipanggil langsung di sini
+      // agar kompatibel di semua lingkungan (termasuk uji E2E).
+      const processed: ProcessedPage[] = [];
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
-        setProgress(`Memproses halaman ${i + 1} dari ${items.length}...`);
-        let canvas = await fileToCanvas(it);
+        setProgress(`Memproses gambar ${i + 1} dari ${items.length}...`);
+        let canvas: HTMLCanvasElement;
+        try {
+          canvas = await fileToCanvas(it.bytes, it.type);
+        } catch {
+          processed.push({ id: it.id, name: it.name, jpeg: new Uint8Array(0), width: 0, height: 0, skipped: true, reason: "Gagal memuat gambar" });
+          continue;
+        }
         if (crop) canvas = mode === "card" ? cropToCardCanvas(canvas) : cropDocumentCanvas(canvas);
         if (perspective) canvas = correctPerspective(canvas);
         if (clean) canvas = cleanScanCanvas(canvas);
         const jpeg = await canvasToJpeg(canvas);
-        const img = await doc.embedJpg(jpeg);
-        addPage(doc, img, size, marginPt);
+        processed.push({ id: it.id, name: it.name, jpeg, width: canvas.width, height: canvas.height, skipped: false });
       }
       setProgress(null);
 
+      const failed = processed.filter((p) => p.skipped);
+      if (failed.length === processed.length) {
+        throw new Error("Semua gambar gagal diproses: " + failed.map((p) => p.reason).join(", "));
+      }
+
+      // ---- Fase 2: susun PDF + OCR di main thread ----
+      const doc = await PDFDocument.create();
+      const ocrPages: OcrPageResult[] = [];
+      let totalJpegBytes = 0;
+
+      for (let i = 0; i < processed.length; i++) {
+        const p = processed[i];
+        if (p.skipped) continue;
+
+        setProgress(`Menyusun halaman ${i + 1} dari ${processed.length}...`);
+        const img = await doc.embedJpg(p.jpeg);
+        addPage(doc, img, size, marginPt);
+        totalJpegBytes += p.jpeg.byteLength;
+
+        if (ocr) {
+          setProgress(`OCR halaman ${i + 1} dari ${processed.length}...`);
+          try {
+            const canvas = await jpegToCanvas(p.jpeg);
+            const { text, words } = await ocrCanvasWords(canvas, ocrLang);
+            const conf = averageConfidence(words);
+            ocrPages.push({
+              id: p.id,
+              text: text.trim(),
+              confidence: conf,
+              wordCount: words.length,
+              lowConfidence: conf > 0 && conf < LOW_CONFIDENCE_THRESHOLD,
+            });
+          } catch {
+            ocrPages.push({ id: p.id, text: "", confidence: 0, wordCount: 0, lowConfidence: false });
+          }
+        } else {
+          ocrPages.push({ id: p.id, text: "", confidence: 0, wordCount: 0, lowConfidence: false });
+        }
+      }
+      setProgress(null);
+
+      // OCR pass: lapisan teks tersembunyi + teks untuk Pustaka (satu pass).
       let bytes: Uint8Array = await doc.save();
       let ocrText = "";
 
-      // 2. One OCR pass adds an invisible text layer (searchable in any PDF reader)
-      //    and returns the text for the library's full-text search. The pages are
-      //    already deskewed/cleaned above, so re-cleaning is skipped.
       if (ocr) {
         try {
           const res = await addSearchableOcr(bytes.slice().buffer as ArrayBuffer, {
@@ -151,15 +242,28 @@ export default function ScanTool() {
           });
           bytes = res.bytes;
           ocrText = res.text;
+          setProgress(null);
         } catch {
-          /* OCR found no text or failed: keep the image-only PDF. */
+          /* OCR tidak menemukan teks: biarkan PDF hanya gambar. */
+          setProgress(null);
         }
-        setProgress(null);
+      }
+
+      // Rekap confidence per halaman dari OCR worker (lebih akurat dari addSearchableOcr).
+      for (const op of ocrPages) {
+        setPageOcr((prev) => {
+          const next = new Map(prev);
+          next.set(op.id, op);
+          return next;
+        });
       }
 
       const fileName = `${name.trim() || "pindaian"}.pdf`;
 
       if (saveToLibrary) {
+        // Guard kuota sebelum menyimpan batch besar.
+        await ensureStorageQuota(bytes.byteLength + totalJpegBytes);
+
         const { doc: libDoc } = await addLibraryDoc({
           name: fileName,
           mime: "application/pdf",
@@ -169,7 +273,13 @@ export default function ScanTool() {
         if (ocrText.trim()) {
           await setLibraryText(libDoc.id, ocrText);
         }
-        toast("success", `${fileName} disimpan ke Pustaka`);
+        const lowCount = ocrPages.filter((o) => o.lowConfidence).length;
+        toast(
+          "success",
+          lowCount > 0
+            ? `${fileName} disimpan. ${lowCount} halaman memiliki teks yang kurang jelas - periksa kembali.`
+            : `${fileName} disimpan ke Pustaka`
+        );
       }
 
       return { name: fileName, mime: "application/pdf", bytes };
@@ -192,15 +302,24 @@ export default function ScanTool() {
           {items.length > 0 ? (
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{items.length} gambar</p>
           ) : null}
-          {items.map((it) => (
-            <FileCard
-              key={it.id}
-              name={it.name}
-              thumb={it.url}
-              meta={formatBytes(it.size)}
-              onRemove={() => removeItem(it.id)}
-            />
-          ))}
+          {items.map((it) => {
+            const ocrInfo = pageOcr.get(it.id);
+            const confidence = ocrInfo ? (
+              <span className={`text-xs font-mono ${ocrInfo.lowConfidence ? "text-warning" : "text-muted"}`}>
+                {ocrInfo.wordCount > 0 ? `${Math.round(ocrInfo.confidence)}% keyakinan` : "tanpa teks"}
+              </span>
+            ) : null;
+            return (
+              <FileCard
+                key={it.id}
+                name={it.name}
+                thumb={it.url}
+                meta={formatBytes(it.size)}
+                badge={confidence}
+                onRemove={() => removeItem(it.id)}
+              />
+            );
+          })}
           <Dropzone
             accept="image/jpeg,image/png,image/webp"
             multiple
@@ -287,6 +406,12 @@ export default function ScanTool() {
                   {progress}
                 </p>
               ) : null}
+
+              {Array.from(pageOcr.values()).filter((o) => o.lowConfidence).length > 0 && (
+                <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning" role="status">
+                  {Array.from(pageOcr.values()).filter((o) => o.lowConfidence).length} halaman memiliki teks yang kurang jelas (confidence di bawah 40%). Periksa kembali hasil OCR.
+                </p>
+              )}
             </>
           ) : null}
         </>
