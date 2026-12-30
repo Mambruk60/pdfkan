@@ -1,6 +1,8 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { Download, Eye, FileText, Printer, Share2, X } from "lucide-react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Download, Eye, FileText, FolderPlus, Printer, Share2, X } from "lucide-react";
 import { Button, Field, IconButton, Input } from "../components/ui";
+import { useToast } from "../components/Toast";
+import { addLibraryDoc } from "../lib/library";
 import { turunloadBytes } from "../lib/utils";
 import type { ToolOutput } from "../lib/pdf";
 
@@ -48,6 +50,28 @@ export function ToolPage({
 /* ---------- result ---------- */
 export function ResultCard({ result, onReset }: { result: ToolOutput; onReset: () => void }) {
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const toast = useToast();
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => setSaved(false), [result]);
+
+  const saveToLibrary = async () => {
+    try {
+      const { versioned } = await addLibraryDoc({
+        name: result.name,
+        mime: result.mime,
+        bytes: result.bytes,
+        source: "Hasil alat",
+      });
+      setSaved(true);
+      toast(
+        "success",
+        versioned ? `${result.name} disimpan sebagai versi baru di Pustaka` : `${result.name} disimpan ke Pustaka`
+      );
+    } catch {
+      toast("error", "Gagal menyimpan ke Pustaka");
+    }
+  };
 
   const share = async () => {
     try {
@@ -120,6 +144,9 @@ export function ResultCard({ result, onReset }: { result: ToolOutput; onReset: (
       </div>
       <Button className="mt-2 w-full" onClick={() => turunloadBytes(result.bytes, result.name, result.mime)}>
         <Download className="h-4 w-4" aria-hidden /> Unduh
+      </Button>
+      <Button variant="secondary" className="mt-2 w-full" onClick={saveToLibrary} disabled={saved}>
+        <FolderPlus className="h-4 w-4" aria-hidden /> {saved ? "Tersimpan di Pustaka" : "Simpan ke Pustaka"}
       </Button>
       <Button variant="ghost" className="mt-2 w-full" onClick={onReset}>
         Mulai sesi baru

@@ -56,3 +56,5 @@ Full-text search over history,history,could,no,yes,#75 - fix plan item 5; search
 Print PDF,result,could,no,yes,#72 - fix plan item 6; hidden print frame from the result card, PDF results only
 Fill PDF form fields,edit,could,no,no,#77 - fix plan item 7
 Scanner capture with camera,convert,could,no,no,"#80, #74 - angle C roadmap"
+Document library with folders and tags,library,should,no,yes,#70 - local IndexedDB Pustaka page; folders, tags, favorites, trash, versions; save from tool results
+Full-text search over library,library,should,no,yes,#75 - lazy PDF text index cached in IndexedDB; names, tags, folders, source and text

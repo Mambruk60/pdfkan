@@ -39,7 +39,7 @@ Kebanyakan alat PDF di internet adalah situs yang meminta kamu mengunggah dokume
 | **Konversi** | PDF ke Gambar (JPG/PNG, 72-300 DPI, pilih halaman) · Gambar ke PDF (A4/Letter/ikuti gambar, margin, urutkan) · Ekstrak Gambar · PDF ke Teks (termasuk OCR lokal, pilih halaman) · OCR Searchable PDF · PDF ke Word (.docx) |
 | **Optimasi** | Kompres PDF (kualitas tinggi, standar, paling kecil, atau target 200/500/900 KB & kustom) · Hitam Putih · Mode Gelap PDF · Perbaiki PDF |
 
-Plus: riwayat hasil dengan unduh ulang dan pencarian teks penuh, cetak PDF langsung dari kartu hasil, pengaturan tema terang/gelap/sistem, batas riwayat dan hapus otomatis, serta UI berbahasa Indonesia.
+Plus: **Pustaka** dokumen lokal (folder, tag, favorit, versi, sampah, pencarian teks penuh), riwayat hasil dengan unduh ulang dan pencarian teks penuh, cetak PDF langsung dari kartu hasil, pengaturan tema terang/gelap/sistem, batas riwayat dan hapus otomatis, serta UI berbahasa Indonesia.
 
 ## Tampilan
 
@@ -116,7 +116,7 @@ public/         manifest PWA, service worker, ikon
 
 ## Pengujian
 
-- 159 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
+- 164 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
 - Typecheck strict TypeScript dan build produksi bersih.
 
 ## Privasi
@@ -132,6 +132,7 @@ Aplikasi tidak mengirim dokumen ke mana pun. Kebijakan lengkapnya ada di aplikas
 - [x] OCR mendalam untuk hasil pindaian
 - [x] Peningkatan alat: pratinjau & putar di Gabung, tanda tangan bisa diseret & latar putih dipotong otomatis, pilih halaman di PDF ke Gambar/Teks, ukuran halaman & margin di Gambar ke PDF, putar semua halaman
 - [x] Cetak PDF dari kartu hasil dan pencarian teks penuh di riwayat
+- [x] Pustaka: library dokumen lokal dengan folder, tag, favorit, versi, sampah, dan pencarian teks penuh
 - [ ] Wrapper Android (Capacitor): buka dari file manager, share sheet
 - [ ] Rilis APK pertama
 

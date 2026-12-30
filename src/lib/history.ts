@@ -15,7 +15,7 @@ export type HistoryText = { id: string; text: string };
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
 function db(): Promise<IDBPDatabase> {
-  return (dbPromise ??= openDB("pdfkan", 2, {
+  return (dbPromise ??= openDB("pdfkan", 3, {
     upgrade(d, oldVersion) {
       if (oldVersion < 1) {
         d.createObjectStore("history", { keyPath: "id" }).createIndex("createdAt", "createdAt");
@@ -24,6 +24,13 @@ function db(): Promise<IDBPDatabase> {
       if (oldVersion < 2) {
         // extracted text per history entry, for full-text search over saved results
         d.createObjectStore("historyText", { keyPath: "id" });
+      }
+      if (oldVersion < 3) {
+        // document library: saved documents, folders, text index and older versions
+        d.createObjectStore("libraryDocs", { keyPath: "id" });
+        d.createObjectStore("libraryFolders", { keyPath: "id" });
+        d.createObjectStore("libraryText", { keyPath: "id" });
+        d.createObjectStore("libraryVersions", { keyPath: "id" }).createIndex("docId", "docId");
       }
     },
   }));

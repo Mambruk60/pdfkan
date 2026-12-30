@@ -103,3 +103,15 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - Search shows live "N dari M berkas cocok" plus indexing progress, and a named no-match state.
 - e2e: new `f27-print-search.spec.ts` (print frame + name/tool/text/PDF-content search, cached text removed with the entry, axe scan on the busy state). Suite now 159 tests, all pass.
 - features.csv fix-plan rows 5 (#75) and 6 (#72) marked done; README and docs/app refreshed (sw cache v5).
+
+## Round 9 - Pustaka: local document library (2026-12-30)
+
+- New `#/library` page ("Pustaka") backed by IndexedDB db v3 (migrated in place): stores `libraryDocs`, `libraryFolders`, `libraryText`, `libraryVersions`.
+- Add documents by picking PDFs on the page, or save any tool result from the result card ("Simpan ke Pustaka", disabled once saved for that result).
+- Organize: folders (create, assign per doc, delete folder returns docs to Semua), comma-separated tags, favorite star, filters Semua/Favorit/folders/Sampah with live counts, plus document count and total size.
+- Search across file name, source, tags, folder name, text results and PDF text (lazy pdf.js extraction, one file at a time, cached in `libraryText`; status shows "mengindeks teks PDF (N tersisa)"). Cache is dropped when a document is replaced or deleted.
+- Versions: saving or uploading a file whose name matches an active document keeps the previous bytes as an older version (v2, v3, ...); the doc card shows "N versi lama" with per-version download (`name-vN.ext`).
+- Trash: move to Sampah, restore, permanent delete, empty trash. Any doc re-downloads with its original name.
+- Settings > Hapus semua data now clears the library too; Privacy page lists the library; sidebar gets a Pustaka link.
+- e2e: new `f28-library.spec.ts` (library flow + axe on the populated page, save-from-tool + versioning checked by real page counts, trash lifecycle). a11y/mobile route lists include `/library`. Suite now 164 tests, all pass.
+- README, features.csv, sw cache v6 and docs/app refreshed.

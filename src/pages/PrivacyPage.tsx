@@ -30,6 +30,7 @@ export function PrivacyPage() {
           <h2 className="mb-2 font-display text-lg font-semibold text-text">Yang disimpan di perangkatmu</h2>
           <ul className="list-disc space-y-1 pl-5">
             <li>Riwayat hasil (beserta salinan hasil untuk unduh ulang) di penyimpanan lokal browser.</li>
+            <li>Pustaka dokumen yang kamu simpan sendiri, termasuk folder, tag, dan versi lama.</li>
             <li>Pengaturan seperti tema, batas riwayat dan penulis default.</li>
             <li>Tanda tangan yang kamu simpan sendiri.</li>
           </ul>

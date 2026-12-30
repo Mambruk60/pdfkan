@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSettings, DEFAULT_SETTINGS, type Theme } from "../lib/settings";
 import { clearHistory } from "../lib/history";
+import { clearLibrary } from "../lib/library";
 import { Button, Field, Input, Segmented, Select, Switch } from "../components/ui";
 import { useToast } from "../components/Toast";
 
@@ -123,12 +124,13 @@ export function SettingsPage() {
         />
         <Row
           title="Hapus semua data"
-          sub="Pengaturan dan riwayat - tidak bisa dibatalkan"
+          sub="Pengaturan, riwayat, dan Pustaka - tidak bisa dibatalkan"
           control={
             <Button
               variant="danger"
               onClick={async () => {
                 await clearHistory();
+                await clearLibrary();
                 update(DEFAULT_SETTINGS);
                 setAuthor("");
                 toast("info", "Semua data lokal dihapus");
