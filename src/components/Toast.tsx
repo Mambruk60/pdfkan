@@ -31,7 +31,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={push}>
       {children}
       <div
-        className="pointer-events-none fixed left-1/2 top-4 z-[70] flex w-[min(420px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-2"
+        className="pointer-events-none fixed left-1/2 z-[70] flex w-[min(420px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-2"
+        style={{ top: "calc(1rem + var(--safe-area-inset-top))" }}
         aria-live="polite"
       >
         {toasts.map((t) => (

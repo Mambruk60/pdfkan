@@ -37,6 +37,9 @@ function applyTheme(theme: Theme): void {
     theme === "dark" ||
     (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
+  // Keep the browser/PWA status bar contrast in sync with the app theme.
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? "#0a0f0c" : "#ffffff";
 }
 
 type Ctx = { settings: Settings; update: (patch: Partial<Settings>) => void };

@@ -16,27 +16,17 @@
     @apply bg-bg text-text font-sans antialiased;
     /* Prevent horizontal overflow */
     overflow-x: hidden;
-    /* Use viewport height minus keyboard */
     min-height: var(--viewport-height);
-    min-height: calc(var(--viewport-height) - var(--keyboard-height));
   }
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
-  
+
   /* Prevent text selection on UI elements */
   .select-none {
     -webkit-user-select: none;
     user-select: none;
-  }
-  
-  /* Ensure proper touch targets */
-  @media (pointer: coarse) {
-    button, a, input, select, textarea {
-      min-height: 44px;
-      min-width: 44px;
-    }
   }
 }
 
@@ -84,11 +74,17 @@
   /* Viewport height utilities */
   .vh-100 {
     height: var(--viewport-height);
-    height: calc(var(--viewport-height) - var(--keyboard-height));
   }
   .min-vh-100 {
     min-height: var(--viewport-height);
-    min-height: calc(var(--viewport-height) - var(--keyboard-height));
+  }
+  .min-h-viewport {
+    min-height: 100vh;
+  }
+  @supports (height: 100dvh) {
+    .min-h-viewport {
+      min-height: 100dvh;
+    }
   }
 
   /* Landscape utilities */

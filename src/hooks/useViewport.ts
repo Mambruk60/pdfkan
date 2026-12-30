@@ -1,94 +1,86 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/**
- * Hook to manage viewport height, safe area insets, and keyboard height
- * for responsive layouts on mobile devices.
- */
-export function useViewport() {
-  const [viewportHeight, setViewportHeight] = useState(() => {
-    if (typeof window !== "undefined") {
-      return window.visualViewport?.height ?? window.innerHeight;
-    }
-    return 0;
-  });
-  
-  const [viewportWidth, setViewportWidth] = useState(() => {
-    if (typeof window !== "undefined") {
-      return window.visualViewport?.width ?? window.innerWidth;
-    }
-    return 0;
-  });
-  
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const [isLandscape, setIsLandscape] = useState(() => {
-    if (typeof window !== "undefined") {
-      return window.innerWidth > window.innerHeight;
-    }
-    return false;
-  });
+type ViewportState = {
+  viewportHeight: number;
+  viewportWidth: number;
+  keyboardHeight: number;
+  isLandscape: boolean;
+  isKeyboardOpen: boolean;
+};
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const visualViewport = window.visualViewport;
-    if (!visualViewport) return;
-
-    const updateViewport = () => {
-      const height = visualViewport.height;
-      const width = visualViewport.width;
-      const layoutViewportHeight = window.innerHeight;
-      const layoutViewportWidth = window.innerWidth;
-      
-      // Calculate keyboard height
-      const kbHeight = Math.max(0, layoutViewportHeight - height);
-      setKeyboardHeight(kbHeight);
-      setViewportHeight(height);
-      setViewportWidth(width);
-      setIsLandscape(layoutViewportWidth > layoutViewportWidth);
-      
-      // Update CSS custom properties
-      document.documentElement.style.setProperty("--viewport-height", `${layoutViewportHeight}px`);
-      document.documentElement.style.setProperty("--viewport-width", `${layoutViewportWidth}px`);
-      document.documentElement.style.setProperty("--keyboard-height", `${kbHeight}px`);
-    };
-
-    // Initial update
-    updateViewport();
-
-    // Listen for visual viewport changes (keyboard open/close, zoom, etc.)
-    visualViewport.addEventListener("resize", updateViewport);
-    visualViewport.addEventListener("scroll", updateViewport);
-
-    // Also listen for window resize (orientation changes, etc.)
-    window.addEventListener("resize", updateViewport);
-    window.addEventListener("orientationchange", updateViewport);
-
-    // Initial call
-    updateViewport();
-
-    return () => {
-      visualViewport.removeEventListener("resize", updateViewport);
-      visualViewport.removeEventListener("scroll", updateViewport);
-      window.removeEventListener("resize", updateViewport);
-      window.removeEventListener("orientationchange", updateViewport);
-    };
-  }, []);
-
+function readViewport(): ViewportState {
+  if (typeof window === "undefined") {
+    return { viewportHeight: 0, viewportWidth: 0, keyboardHeight: 0, isLandscape: false, isKeyboardOpen: false };
+  }
+  const vv = window.visualViewport;
+  const layoutHeight = window.innerHeight;
+  const layoutWidth = window.innerWidth;
+  const visibleHeight = vv?.height ?? layoutHeight;
+  const keyboardHeight = Math.max(0, Math.round(layoutHeight - visibleHeight));
   return {
-    viewportHeight,
-    viewportWidth,
+    viewportHeight: Math.round(visibleHeight),
+    viewportWidth: Math.round(vv?.width ?? layoutWidth),
     keyboardHeight,
-    isLandscape,
-    isKeyboardOpen: keyboardHeight > 100, // Threshold to detect keyboard
+    isLandscape: layoutWidth > layoutHeight,
+    isKeyboardOpen: keyboardHeight > 100,
   };
 }
 
 /**
- * Hook to notify native Android of theme changes
+ * Keeps viewport + keyboard CSS custom properties in sync for responsive layouts.
+ * Safe-area variables are supplied by env(safe-area-inset-*) in CSS and, on
+ * Android, overridden by Capacitor's SystemBars plugin with native insets.
+ */
+export function useViewport() {
+  const [state, setState] = useState<ViewportState>(readViewport);
+  const latest = useRef(state);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const apply = () => {
+      const next = readViewport();
+      const root = document.documentElement.style;
+      root.setProperty("--viewport-height", `${window.innerHeight}px`);
+      root.setProperty("--viewport-width", `${window.innerWidth}px`);
+      root.setProperty("--keyboard-height", `${next.keyboardHeight}px`);
+
+      const prev = latest.current;
+      if (
+        prev.viewportHeight !== next.viewportHeight ||
+        prev.viewportWidth !== next.viewportWidth ||
+        prev.keyboardHeight !== next.keyboardHeight ||
+        prev.isLandscape !== next.isLandscape
+      ) {
+        latest.current = next;
+        setState(next);
+      }
+    };
+
+    apply();
+
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", apply);
+    window.addEventListener("resize", apply);
+    window.addEventListener("orientationchange", apply);
+
+    return () => {
+      vv?.removeEventListener("resize", apply);
+      window.removeEventListener("resize", apply);
+      window.removeEventListener("orientationchange", apply);
+    };
+  }, []);
+
+  return state;
+}
+
+/**
+ * Hook to notify native Android of theme changes (legacy bridge; the Shell
+ * uses Capacitor's SystemBars plugin directly).
  */
 export function useSystemBarTheme() {
   const notifyNative = (isDark: boolean) => {
-    if (typeof window !== "undefined" && (window as any).AndroidBridge) {
+    if (typeof window !== "undefined" && (window as any).AndroidBridge?.setSystemBarTheme) {
       try {
         (window as any).AndroidBridge.setSystemBarTheme(isDark);
       } catch {
@@ -113,7 +105,7 @@ export function useDeviceInfo() {
   } | null>(null);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && (window as any).AndroidBridge) {
+    if (typeof window !== "undefined" && (window as any).AndroidBridge?.getDeviceInfo) {
       try {
         const infoStr = (window as any).AndroidBridge.getDeviceInfo();
         const info = JSON.parse(infoStr);

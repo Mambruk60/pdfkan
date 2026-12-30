@@ -16,8 +16,8 @@ function DirectoryRow({ tool, index }: { tool: ToolMeta; index: number }) {
           <Icon className="h-4 w-4" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">{tool.name}</span>
-          <span className="block truncate text-xs text-muted">{tool.description}</span>
+          <span className="block break-words text-sm font-semibold">{tool.name}</span>
+          <span className="block break-words text-xs leading-snug text-muted">{tool.description}</span>
         </span>
         <span className="hidden rounded-pill border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted sm:block">
           {CATEGORY_LABEL[tool.category]}
@@ -43,7 +43,7 @@ export function HomePage() {
       <section className="pb-8 pt-10 lg:pt-14">
         <p className="font-mono text-[11px] uppercase tracking-[.12em] text-accent-strong">Mesin PDF privat</p>
         <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
-          Stop Upload kam pu <span className="text-accent-strong">privacy</span>
+          Stop Upload, Kamu Punya <span className="text-accent-strong">Privacy</span>
         </h1>
         <p className="mt-3 max-w-md text-sm text-muted">
           Setiap alat berjalan di perangkatmu. Tanpa unggahan, tanpa akun, tanpa pelacakan.
@@ -102,7 +102,7 @@ export function HomePage() {
       <footer className="mt-6 border-t border-border py-8 text-xs text-muted">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span>pdfkan - setiap berkas tetap di perangkatmu. &copy; 2026 Naonao.</span>
-          <nav className="flex gap-4" aria-label="Footer">
+          <nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Footer">
             <a href="#/about" className="hover:text-text">
               Tentang
             </a>
