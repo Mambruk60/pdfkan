@@ -49,7 +49,7 @@ Plus: **Ruang Kerja** (viewer dengan zoom, thumbnail, cari teks di PDF, dan over
 
 ## Demo & unduhan
 
-- **APK Android:** [GitHub Releases](https://github.com/Mambruk60/pdfkan/releases) - APK muncul di sana setelah rilis pertama.
+- **APK Android:** [GitHub Releases](https://github.com/Mambruk60/pdfkan/releases) - rilis pertama v0.1.0 (APK ditandatangani) tersedia di sana.
 
 ### Landing page & versi web (GitHub Pages)
 
@@ -72,8 +72,8 @@ Setelah aktif, tautan yang sama bisa dipasang di kolom **About ? Website** repo.
 | Nama paket | `pdfkan` |
 | Distribusi web | PWA (installable, offline cache) |
 | Distribusi Android | APK lewat GitHub Releases |
-| Android applicationId | belum ditetapkan (wrapper Capacitor menyusul) |
-| Status | pra-rilis |
+| Android applicationId | `app.pdfkan` |
+| Status | rilis pertama v0.1.0 tersedia di GitHub Releases (APK ditandatangani) |
 
 ## Stack
 
@@ -148,7 +148,7 @@ Aplikasi tidak mengirim dokumen ke mana pun. Kebijakan lengkapnya ada di aplikas
 - [x] Engine presisi: PDFium WASM (mesin teks/render kedua), qpdf WASM (`--check`, dekripsi, kompres lossless), OxiPNG + MozJPEG (`@jsquash`), pembersih pindaian sebelum OCR (deskew + kontras), deteksi tabel bergaris (grid) + ekspor XLSX, PDF ke Word via pustaka `docx` dengan tabel Word asli
 - [x] Wrapper Android (Capacitor): buka PDF dari file manager & share sheet (intent VIEW/SEND + plugin FileReceiver), tombol back Android, file handler PWA (`launchQueue`), APK debug ter-build lewat Gradle
 - [x] Pemindai: alur capture → arsip (potong tepi dokumen, luruskan & perjelas, OCR Inggris/Indonesia, simpan ke Pustaka dengan pencarian teks penuh) - roadmap Option C tahap 1
-- [ ] Rilis APK pertama (unggah ke GitHub Releases)
+- [x] Rilis APK pertama v0.1.0 di GitHub Releases (APK release ditandatangani kunci resmi; landing page dilengkapi menu Unduh)
 
 ## Kontribusi
 
