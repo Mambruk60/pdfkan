@@ -6,7 +6,8 @@ import { ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { extractParagraphs, loadPdf, renderPages } from "../lib/pdf";
 import { ocrCanvas } from "../lib/ocr";
-import { buildDocx } from "../lib/docx";
+import { buildDocx, type DocxTable } from "../lib/docx";
+import { extractTables } from "../lib/tables";
 import { baseName } from "../lib/utils";
 
 type Mode = "fast" | "ocr";
@@ -63,9 +64,15 @@ export default function PdfToWordTool() {
             : "Tidak ada lapisan teks - PDF ini mungkin hasil pindaian gambar. Coba OCR mendalam."
         );
       }
-      const bytes = buildDocx(pages, pageBreaks);
+      let tables: DocxTable[] = [];
+      if (mode === "fast") {
+        tables = (await extractTables(file.bytes).catch(() => [])).map((t) => ({ page: t.page, rows: t.rows }));
+      }
+      const bytes = await buildDocx(pages, pageBreaks, { tables, title: name.trim() || undefined });
       const paraCount = pages.reduce((n, paras) => n + paras.length, 0);
-      setInfo(`${pages.length} halaman · ${paraCount} paragraf siap diekspor ke Word.`);
+      setInfo(
+        `${pages.length} halaman · ${paraCount} paragraf${tables.length ? ` · ${tables.length} tabel` : ""} siap diekspor ke Word.`
+      );
       return {
         name: `${name.trim() || `${baseName(file.name)}-word`}.docx`,
         mime: DOCX_MIME,

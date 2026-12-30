@@ -84,7 +84,7 @@ Setelah aktif, tautan yang sama bisa dipasang di kolom **About ? Website** repo.
 | Mesin PDF | [@cantoo/pdf-lib](https://github.com/cantoo-scribe/pdf-lib) (MIT) - tulis, edit, enkripsi |
 | Render & teks | [pdf.js](https://mozilla.github.io/pdf.js/) |
 | OCR lokal | [tesseract.js](https://github.com/naptha/tesseract.js) (model Inggris + Indonesia di `public/tesseract`) |
-| Mesin kedua | [PDFium](https://pdfium.googlesource.com/pdfium/) via `@hyzyla/pdfium` (teks & render cadangan) · [qpdf](https://github.com/qpdf/qpdf) via `@mssio/qpdf-wasm` (`--check`, dekripsi, kompres lossless) · OxiPNG via `@jsquash/oxipng` |
+| Mesin kedua | [PDFium](https://pdfium.googlesource.com/pdfium/) via `@hyzyla/pdfium` (teks & render cadangan) · [qpdf](https://github.com/qpdf/qpdf) via `@mssio/qpdf-wasm` (`--check`, dekripsi, kompres lossless) · OxiPNG + MozJPEG via `@jsquash/*` · [docx](https://docx.js.org) untuk PDF ke Word |
 | ZIP | [fflate](https://github.com/101arrowz/fflate) |
 | Penyimpanan lokal | IndexedDB via [idb](https://github.com/jakearchibald/idb) |
 | Ikon | [lucide](https://lucide.dev) |
@@ -125,7 +125,7 @@ android/        wrapper Capacitor: intent PDF (buka dari file manager / share sh
 
 ## Pengujian
 
-- 195 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
+- 198 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
 - Typecheck strict TypeScript dan build produksi bersih.
 
 ## Privasi
@@ -145,7 +145,7 @@ Aplikasi tidak mengirim dokumen ke mana pun. Kebijakan lengkapnya ada di aplikas
 - [x] Ruang Kerja: viewer PDF (zoom, thumbnail, cari teks) dan overlay teks/gambar/sorotan/kotak; Buat PDF dari template surat, sertifikat, kwitansi
 - [x] Processing lanjutan: Ekstrak Tabel ke CSV, laporan pemeriksaan berkas, OCR Bahasa Indonesia, antrean Batch dengan hasil ZIP
 - [x] Infrastruktur: pipeline Validasi → Proses → Verifikasi untuk semua keluaran, Web Worker untuk Gabung PDF, registry operasi + peta mesin di `replica/engine-registry.md`
-- [x] Engine presisi: PDFium WASM (mesin teks/render kedua), qpdf WASM (`--check`, dekripsi, kompres lossless), OxiPNG (PNG lebih kecil), pembersih pindaian sebelum OCR (deskew + kontras), ekspor tabel XLSX
+- [x] Engine presisi: PDFium WASM (mesin teks/render kedua), qpdf WASM (`--check`, dekripsi, kompres lossless), OxiPNG + MozJPEG (`@jsquash`), pembersih pindaian sebelum OCR (deskew + kontras), ekspor tabel XLSX, PDF ke Word via pustaka `docx` dengan tabel Word asli
 - [x] Wrapper Android (Capacitor): buka PDF dari file manager & share sheet (intent VIEW/SEND + plugin FileReceiver), tombol back Android, file handler PWA (`launchQueue`), APK debug ter-build lewat Gradle
 - [ ] Rilis APK pertama (unggah ke GitHub Releases)
 

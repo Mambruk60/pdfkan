@@ -33,6 +33,8 @@ Tools in the 34-tool registry (`src/tools/registry.tsx`) call `useProcessor` and
 | **PDFium** (`@hyzyla/pdfium` 3.x, `engines/pdfium.ts`) | wrapper MIT; PDFium BSD-3/Apache | `pdfium.wasm` 5.2 MB, lazy | second engine: text extraction (PDF ke Teks engine picker + automatic fallback when pdf.js fails or returns no text) and page render fallback in `renderPage`/`renderPages` | PDF ke Teks, all previews via fallback |
 | **qpdf** (`@mssio/qpdf-wasm` 1.1, qpdf 12.4.2, `engines/qpdf.ts`) | Apache-2.0 | `qpdf.wasm` 2.2 MB + its own worker, lazy; excluded from Vite optimizeDeps (resolves assets via import.meta.url) | `qpdf --check` for the inspection report; strict-password `decrypt` in Buka Kunci (INVALID_PASSWORD named, pdf-lib fallback); lossless `compress` compared against pdf-lib rebuild in Kompres "Kualitas tinggi" | Perbaiki PDF report, Buka Kunci, Kompres |
 | **OxiPNG** (`@jsquash/oxipng` 2.3, `engines/oxipng.ts`) | Apache-2.0 (OxiPNG MIT) | wasm ~160 KB, lazy | lossless PNG optimisation; keeps the smaller of optimised/original | PDF ke Gambar (PNG), Ekstrak Gambar zip |
+| **MozJPEG** (`@jsquash/jpeg` 1.6, `engines/imageOptimize.ts`) | Apache-2.0 / IJG+BSD-3+zlib (MozJPEG) | enc wasm ~246 KB, lazy, explicit WebAssembly.compile from `?url` | re-encodes embedded DCTDecode DeviceRGB/Gray JPEG image XObjects (quality ladder, optional max dimension) and rewrites the stream dict in place; never touches text/vector streams. Kompres "Kualitas tinggi" compares rebuild/qpdf/MozJPEG(+qpdf); target-size ladder runs 82→72→62→52% before any rasterization, so text stays selectable | Kompres PDF (high + target) |
+| **docx** (`docx` 9.x, `lib/docx.ts`) | MIT | lazy dynamic import (separate chunk) | real WordprocessingML package: paragraphs with spacing, page breaks, native Word tables from detected tables, creator/title metadata | PDF ke Word |
 | tesseract.js 7.x | Apache-2.0 | models eng 2.95 MB + ind 1.19 MB under `public/tesseract/lang` | local OCR (Inggris / Indonesia / Inggris + Indonesia), word boxes for the invisible text layer | PDF ke Teks (OCR), OCR Searchable PDF |
 | Scan cleanup (own, `src/lib/scanClean.ts`) | project code | 0 KB | grayscale + auto-contrast stretch (2%/98% percentiles), deskew by horizontal projection profile (-6..6°, 0.5° steps) before OCR | PDF ke Teks (OCR), OCR Searchable PDF ("Rapikan pindaian") |
 | fflate | MIT | in bundle | ZIP read/write: split/image/batch zips, minimal DOCX (`docx.ts`) and XLSX (`xlsx.ts`) writers | zip outputs, PDF ke Word, Ekstrak Tabel (XLSX) |
@@ -54,9 +56,9 @@ All WASM binaries are shipped from the app's own origin (no CDN) and load lazily
 ## Next engine candidates (spiked, not yet integrated)
 
 - **pdfcpu WASM** (official `pdfcpu_0.16.x_Js_wasm`, Apache-2.0, ~6.7 MB) — optimize/validate; evaluate size vs qpdf gains.
-- **jSquash JPEG/resize** (MozJPEG + Lanczos) — re-encode embedded JPEG image XObjects so compression keeps text selectable without rasterizing whole pages.
-- **docx** npm — richer Word export (headings/tables/images).
-- **PDFium vector lines / table grid** — line-ruled table detection feeding XLSX.
+- **PDFium vector lines / table grid** — line-ruled table detection feeding XLSX/Word.
+- **OpenCV.js** (Apache-2.0, ~8 MB) — only if canvas scan cleanup proves insufficient (deskew/binarize already work in `scanClean.ts`).
+- **@jsquash/resize** (Lanczos downscale for image XObjects) — currently canvas high-quality scaling is used before MozJPEG.
 
 ## Rejected (license / size / runtime)
 

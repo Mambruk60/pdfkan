@@ -75,3 +75,5 @@ qpdf validation decrypt and lossless compress,security,should,yes,yes,@mssio/qpd
 OxiPNG PNG optimisation,optimize,could,no,yes,@jsquash/oxipng wasm; PDF to Image PNG + Extract Images zip keep the smaller valid PNG
 Scan cleanup before OCR,extract,should,no,yes,canvas grayscale + auto contrast + projection-profile deskew; checkbox Rapikan pindaian in PDF ke Teks (OCR) and OCR Searchable
 Table export to XLSX,convert,should,no,yes,minimal OOXML writer via fflate; one sheet per detected table; CSV stays the default format
+MozJPEG image recompression inside PDF,optimize,should,no,yes,@jsquash/jpeg wasm; re-encodes embedded DCTDecode RGB/Gray JPEG XObjects in place; high tier compares candidates; target ladder 82-52% keeps text selectable
+PDF to Word via docx library,convert,should,yes,yes,docx 9.x lazy chunk; WordprocessingML with paragraph spacing + page breaks + native Word tables from detected tables

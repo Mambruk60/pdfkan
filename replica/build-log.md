@@ -163,3 +163,11 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - **XLSX export**: minimal OOXML writer (`src/lib/xlsx.ts`, fflate) with one sheet per detected table, inline strings and numeric cells; Extract Tables gains a format picker (CSV default, Excel XLSX).
 - e2e: `f37-pdfium.spec.ts` (PDFium extraction + picker), `f38-scan-clean.spec.ts` (5°-tilted scan -> deskew -> Indonesian OCR), f07 PNG header check, f31 XLSX workbook check, f32 qpdf rows, f03 unlock through qpdf, f02 compress high with qpdf. Suite now 195 tests, all pass.
 - README, features.csv, `replica/engine-registry.md` (integrated + next candidates + rejected), sw cache v11, docs/app rebuilt (wasm assets emitted).
+
+## Round 15 - MozJPEG image recompression + docx-based Word export (2026-12-30)
+
+- `src/lib/engines/imageOptimize.ts` (`@jsquash/jpeg` MozJPEG WASM, explicit WebAssembly.compile from `?url`, added to optimizeDeps.exclude): walks indirect objects, finds eligible `/Subtype /Image` streams (DCTDecode, DeviceRGB/Gray, 8-bit, no SMask/Mask/Decode/DecodeParms, > 8 KB), decodes with createImageBitmap, optional downscale to maxDim 2200, re-encodes with MozJPEG and rewrites Width/Height/Filter/ColorSpace/BitsPerComponent in place via `updateContents`; keeps an image only when >= 3% smaller. Text and vector streams are never touched.
+- Kompres "Kualitas tinggi" now takes the smallest of pdf-lib rebuild, qpdf compress, and MozJPEG(+qpdf) results. Target-size compress (`compress.ts`) gains a MozJPEG ladder (82→72→62→52%) before the rasterization steps: when images alone can hit the target the text layer stays selectable ("Target tercapai (gambar dioptimalkan (kualitas N%))").
+- PDF ke Word now uses the `docx` library (9.22, MIT, lazy dynamic chunk): paragraph spacing, real page breaks, document metadata, and detected tables are inserted as native Word tables (`<w:tbl>`) on the page they came from (fast mode). Info line shows the table count.
+- e2e: `f39-mozjpeg-compress.spec.ts` (noise-photo PDF merged with a text PDF: high tier shrinks > 15% and text still extracts; 500 KB target reached via image ladder with text still extractable) and `f40-docx-tables.spec.ts` (table PDF -> docx contains `<w:tbl>` with Apel/15000/Nama). Suite now 198 tests, all pass.
+- README, features.csv, `replica/engine-registry.md`, sw cache v12, docs/app rebuilt.
