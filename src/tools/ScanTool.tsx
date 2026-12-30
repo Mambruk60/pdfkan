@@ -8,7 +8,7 @@ import { FileCard, ResultCard, ToolPage } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { MM_TO_PT } from "../lib/pdf";
 import { cleanScanCanvas } from "../lib/scanClean";
-import { cropDocumentCanvas } from "../lib/scanCrop";
+import { cropDocumentCanvas, cropToCardCanvas } from "../lib/scanCrop";
 import type { OcrLang } from "../lib/ocr";
 import { addSearchableOcr } from "../lib/ocrPdf";
 import { addLibraryDoc, setLibraryText } from "../lib/library";
@@ -17,6 +17,7 @@ import { formatBytes } from "../lib/utils";
 type Item = { id: string; name: string; bytes: ArrayBuffer; type: string; size: number; url: string };
 type PageSize = "auto" | "a4" | "letter";
 type Margin = "0" | "10" | "20";
+type ScanMode = "document" | "card";
 
 const PAGE_SIZES: Record<Exclude<PageSize, "auto">, [number, number]> = {
   a4: [595.28, 841.89],
@@ -67,6 +68,7 @@ export default function ScanTool() {
   const [name, setName] = useState("pindaian");
   const [size, setSize] = useState<PageSize>("a4");
   const [margin, setMargin] = useState<Margin>("10");
+  const [mode, setMode] = useState<ScanMode>("document");
   const [crop, setCrop] = useState(true);
   const [clean, setClean] = useState(true);
   const [ocr, setOcr] = useState(true);
@@ -123,7 +125,7 @@ export default function ScanTool() {
         const it = items[i];
         setProgress(`Memproses halaman ${i + 1} dari ${items.length}...`);
         let canvas = await fileToCanvas(it);
-        if (crop) canvas = cropDocumentCanvas(canvas);
+        if (crop) canvas = mode === "card" ? cropToCardCanvas(canvas) : cropDocumentCanvas(canvas);
         if (clean) canvas = cleanScanCanvas(canvas);
         const jpeg = await canvasToJpeg(canvas);
         const img = await doc.embedJpg(jpeg);
@@ -174,7 +176,7 @@ export default function ScanTool() {
   return (
     <ToolPage
       title="Pemindai"
-      description="Pindai dokumen jadi PDF rapi: potong tepi, luruskan, perjelas, dan jadikan bisa dicari. Tersimpan di Pustaka."
+      description="Pindai dokumen atau kartu jadi PDF rapi: potong tepi, luruskan, perjelas, dan jadikan bisa dicari. Tersimpan di Pustaka."
       action={result ? undefined : (
         <Button className="w-full" disabled={items.length === 0} loading={busy} onClick={generate}>
           Pindai &amp; Simpan
@@ -210,8 +212,20 @@ export default function ScanTool() {
             <>
               <div className="space-y-3 rounded-lg border border-border bg-surface/40 p-4">
                 <label className="flex items-center justify-between gap-3">
-                  <span className="text-sm font-medium">Potong tepi dokumen</span>
-                  <Switch checked={crop} onChange={setCrop} label="Potong tepi dokumen" />
+                  <span className="text-sm font-medium">Mode pindaian</span>
+                  <Segmented<ScanMode>
+                    label="Mode pindaian"
+                    value={mode}
+                    onChange={setMode}
+                    options={[
+                      { value: "document", label: "Dokumen", sub: "Potong tepi halaman" },
+                      { value: "card", label: "Kartu", sub: "Rasio kartu identitas" },
+                    ]}
+                  />
+                </label>
+                <label className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-medium">Potong tepi</span>
+                  <Switch checked={crop} onChange={setCrop} label="Potong tepi" />
                 </label>
                 <label className="flex items-center justify-between gap-3">
                   <span className="text-sm font-medium">Rapikan (luruskan + perjelas)</span>

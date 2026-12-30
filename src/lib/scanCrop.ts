@@ -1,13 +1,16 @@
 /**
- * Document edge detection and crop for scanned photos.
+ * Document and card edge detection + crop for scanned photos.
  *
- * Finds the bounding box of a document (paper) photographed against a
- * contrasting background by thresholding edge strength, then crops the
- * original image to that box. Best-effort: when no clear document is found
- * (edge-to-edge scans, low contrast), the source is returned unchanged.
+ * Locates the subject (paper or card) photographed against a contrasting
+ * background by thresholding edge strength, then crops the original image to
+ * it. Best-effort: when no clear subject is found (edge-to-edge scans, low
+ * contrast), the source is returned unchanged.
  */
 
 type Box = { x: number; y: number; w: number; h: number };
+
+/** ISO/IEC 7810 ID-1 card (ID cards, credit cards), landscape aspect ratio. */
+const CARD_RATIO = 85.6 / 53.98;
 
 /** Downscale an image into an analysis canvas no larger than `maxDim` on its long edge. */
 function analysisCanvas(source: HTMLCanvasElement, maxDim = 600): HTMLCanvasElement {
@@ -35,7 +38,7 @@ function grayOf(canvas: HTMLCanvasElement): Uint8ClampedArray {
 /**
  * Bounding box of pixels whose local edge strength exceeds `threshold`.
  * Uses a simple 4-neighbour absolute difference, which is cheap and good
- * enough to locate the paper boundary in a phone photo.
+ * enough to locate the subject boundary in a phone photo.
  */
 function edgeBox(gray: Uint8ClampedArray, w: number, h: number, threshold = 26): Box | null {
   let minX = w;
@@ -63,36 +66,35 @@ function edgeBox(gray: Uint8ClampedArray, w: number, h: number, threshold = 26):
 }
 
 /**
- * Crops `source` to the detected document region. Returns the original
- * canvas when no document boundary can be reliably located.
+ * Finds the subject bounding box in analysis-canvas coordinates, or null when
+ * nothing reliable is detected. A subject should occupy most of the frame but
+ * not all of it; edge-to-edge scans and tiny specks are rejected.
  */
-export function cropDocumentCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
-  const w = source.width;
-  const h = source.height;
-  if (w < 40 || h < 40) return source;
-
+function findSubjectBox(source: HTMLCanvasElement): { box: Box; sw: number; sh: number } | null {
   const small = analysisCanvas(source);
   const sw = small.width;
   const sh = small.height;
   const gray = grayOf(small);
   const box = edgeBox(gray, sw, sh);
-  if (!box) return source;
-
+  if (!box) return null;
   const areaRatio = (box.w * box.h) / (sw * sh);
-  // A document should occupy most of the frame but not all of it. Edge-to-edge
-  // scans (>96%) and tiny specks (<12%) are not cropped.
-  if (areaRatio < 0.12 || areaRatio > 0.96) return source;
-  if (box.w < sw * 0.2 || box.h < sh * 0.2) return source;
+  if (areaRatio < 0.12 || areaRatio > 0.96) return null;
+  if (box.w < sw * 0.2 || box.h < sh * 0.2) return null;
+  return { box, sw, sh };
+}
 
-  // Scale the analysis box back to the original resolution with a small pad.
+/** Crops the original image to a box expressed in analysis-canvas coordinates. */
+function cropBox(source: HTMLCanvasElement, box: Box, sw: number, sh: number): HTMLCanvasElement {
+  const w = source.width;
+  const h = source.height;
   const sx = w / sw;
   const sy = h / sh;
   const padX = box.w * 0.01;
   const padY = box.h * 0.01;
-  let x0 = Math.max(0, Math.floor(box.x * sx - padX));
-  let y0 = Math.max(0, Math.floor(box.y * sy - padY));
-  let x1 = Math.min(w, Math.ceil((box.x + box.w) * sx + padX));
-  let y1 = Math.min(h, Math.ceil((box.y + box.h) * sy + padY));
+  const x0 = Math.max(0, Math.floor(box.x * sx - padX));
+  const y0 = Math.max(0, Math.floor(box.y * sy - padY));
+  const x1 = Math.min(w, Math.ceil((box.x + box.w) * sx + padX));
+  const y1 = Math.min(h, Math.ceil((box.y + box.h) * sy + padY));
   const cw = x1 - x0;
   const ch = y1 - y0;
   if (cw < 40 || ch < 40) return source;
@@ -104,4 +106,41 @@ export function cropDocumentCanvas(source: HTMLCanvasElement): HTMLCanvasElement
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(source, x0, y0, cw, ch, 0, 0, cw, ch);
   return out;
+}
+
+/**
+ * Crops `source` to the detected subject's axis-aligned bounding box. Returns
+ * the original canvas when no subject boundary can be reliably located.
+ */
+export function cropDocumentCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
+  if (source.width < 40 || source.height < 40) return source;
+  const found = findSubjectBox(source);
+  if (!found) return source;
+  return cropBox(source, found.box, found.sw, found.sh);
+}
+
+/**
+ * Crops `source` to a card-shaped region: the detected subject refit to the
+ * ISO/IEC 7810 ID-1 landscape aspect ratio, centered. Used by the scanner's
+ * ID-card mode so the output matches a standard card.
+ */
+export function cropToCardCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
+  if (source.width < 40 || source.height < 40) return source;
+  const found = findSubjectBox(source);
+  if (!found) return source;
+  const { box, sw, sh } = found;
+
+  // Refit the detected box to the card's landscape aspect ratio, centered.
+  let { x, y, w: bw, h: bh } = box;
+  const ratio = bw / bh;
+  if (ratio > CARD_RATIO) {
+    const newW = bh * CARD_RATIO;
+    x += (bw - newW) / 2;
+    bw = newW;
+  } else if (ratio < CARD_RATIO) {
+    const newH = bw / CARD_RATIO;
+    y += (bh - newH) / 2;
+    bh = newH;
+  }
+  return cropBox(source, { x, y, w: bw, h: bh }, sw, sh);
 }

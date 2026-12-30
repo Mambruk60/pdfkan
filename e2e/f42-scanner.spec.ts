@@ -77,6 +77,50 @@ test.describe("F42 Scanner (Pemindai)", () => {
     expectNoErrors(errors);
   });
 
+  test("F42-H4 card mode refits the scan to ID-card aspect ratio", async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors = monitor(page);
+
+    // A tall, narrow card photographed portrait against a white background.
+    await page.goto("/");
+    const dataUrl = await page.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 400;
+      c.height = 260;
+      const ctx = c.getContext("2d")!;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(60, 40, 280, 180);
+      return c.toDataURL("image/png");
+    });
+    const imgPath = test.info().outputPath("card.png");
+    fs.writeFileSync(imgPath, Buffer.from(dataUrl.split(",")[1], "base64"));
+
+    await page.goto("/#/scan");
+    await upload(page, [imgPath]);
+    await expect(page.getByText("1 gambar")).toBeVisible();
+
+    await page.getByRole("radio", { name: /Kartu/ }).click();
+    await expect(page.getByRole("radio", { name: /Kartu/ })).toBeChecked();
+
+    await page.getByRole("button", { name: /Pindai/ }).click();
+    await expect(page.getByText("Siap disimpan")).toBeVisible({ timeout: 120_000 });
+
+    const dl = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Unduh", exact: true }).click();
+    const path = test.info().outputPath("scan-card.pdf");
+    await (await dl).saveAs(path);
+
+    const doc = await PDFDocument.load(fs.readFileSync(path));
+    expect(doc.getPageCount()).toBe(1);
+    const first = doc.getPage(0);
+    // Page should be landscape-ish card ratio (content fits card shape).
+    const ratio = Math.max(first.getWidth(), first.getHeight()) / Math.min(first.getWidth(), first.getHeight());
+    expect(ratio).toBeGreaterThan(1.2);
+    expectNoErrors(errors);
+  });
+
   test("F42-H2 the scanner is reachable from the home tool list", async ({ page }) => {
     const errors = monitor(page);
     await page.goto("/#/");
