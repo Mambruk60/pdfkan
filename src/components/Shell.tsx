@@ -86,7 +86,7 @@ function SideNav({ route, onNavigate }: { route: string; onNavigate?: () => void
         {filtered.length === 0 ? <p className="px-2.5 py-4 text-sm text-muted">Tidak ada alat yang cocok.</p> : null}
       </div>
 
-      <div className="grid gap-0.5 border-t border-border pt-3">
+      <div className="grid gap-0.5 border-t border-border pt-3 pb-[env(safe-area-inset-bottom)]">
         <a href="#/workspace" onClick={onNavigate} className={linkClass(route === "/workspace")}>
           <FilePenLine className="h-4 w-4" aria-hidden /> Ruang Kerja
         </a>
@@ -157,7 +157,7 @@ export function Shell({ route, children }: { route: string; children: ReactNode 
 
       <div className="min-w-0 flex-1">
         {/* mobile top bar */}
-        <header className="sticky top-0 z-40 flex h-header items-center justify-between border-b border-border bg-bg/85 px-4 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-40 flex h-header items-center justify-between border-b border-border bg-bg/85 px-4 backdrop-blur lg:hidden pt-[env(safe-area-inset-top)]">
           <button onClick={() => setNavOpen(true)} aria-label="Buka menu" className="grid h-9 w-9 place-items-center rounded-pill text-muted hover:bg-surface-2">
             <Menu className="h-5 w-5" />
           </button>
