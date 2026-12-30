@@ -5,6 +5,7 @@ import { Dropzone } from "../components/Dropzone";
 import { Button, Field, Input } from "../components/ui";
 import { ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
+import { QpdfError, qpdfDecrypt } from "../lib/engines/qpdf";
 import { baseName } from "../lib/utils";
 
 export default function UnlockTool() {
@@ -17,16 +18,26 @@ export default function UnlockTool() {
     run(async () => {
       if (!file) throw new Error("Pilih PDF dulu");
       if (!password) throw new Error("Tulis kata sandi dokumennya");
-      let doc;
+      let bytes: Uint8Array;
       try {
-        doc = await PDFDocument.load(file.bytes, { password });
-      } catch {
-        throw new Error(`Gagal membuka ${file.name}: kata sandi salah?`);
+        // qpdf verifies the password strictly and writes a clean decrypted file.
+        bytes = await qpdfDecrypt(file.bytes, password);
+      } catch (err) {
+        if (err instanceof QpdfError && err.code === "INVALID_PASSWORD") {
+          throw new Error(`Gagal membuka ${file.name}: kata sandi salah?`);
+        }
+        // qpdf could not handle the file: fall back to pdf-lib.
+        try {
+          const doc = await PDFDocument.load(file.bytes, { password });
+          bytes = await doc.save();
+        } catch {
+          throw new Error(`Gagal membuka ${file.name}: kata sandi salah?`);
+        }
       }
       return {
         name: `${name.trim() || `${baseName(file.name)}-unlocked`}.pdf`,
         mime: "application/pdf",
-        bytes: await doc.save(),
+        bytes,
       };
     });
 

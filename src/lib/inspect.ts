@@ -1,4 +1,5 @@
 import { PDFDocument } from "@cantoo/pdf-lib";
+import { qpdfCheck } from "./engines/qpdf";
 import { formatBytes } from "./utils";
 
 export type InspectionItem = { label: string; ok: boolean; detail: string };
@@ -70,6 +71,13 @@ export async function inspectPdf(bytes: ArrayBuffer): Promise<InspectionItem[]> 
     items.push({ label: "Struktur dokumen", ok: true, detail: `Terbaca: ${doc.getPageCount()} halaman` });
   } catch {
     items.push({ label: "Struktur dokumen", ok: false, detail: "Struktur tidak terbaca - perlu diperbaiki" });
+  }
+
+  try {
+    const q = await qpdfCheck(bytes);
+    items.push({ label: "Pemeriksaan qpdf", ok: q.ok, detail: q.detail });
+  } catch {
+    /* qpdf engine unavailable: keep the other checks */
   }
 
   if (doc) {

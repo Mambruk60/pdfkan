@@ -12,6 +12,7 @@ test.describe("F32 Repair inspection report", () => {
     await expect(page.getByText(/objek terdaftar dengan benar/)).toBeVisible();
     await expect(page.getByText("Terbaca: 2 halaman")).toBeVisible();
     await expect(page.getByText("Tidak terkunci")).toBeVisible();
+    await expect(page.getByText(/qpdf tidak menemukan kesalahan/)).toBeVisible();
     await expectA11y(page);
     expectNoErrors(errors);
   });
@@ -20,6 +21,7 @@ test.describe("F32 Repair inspection report", () => {
     await page.goto("/#/repair");
     await upload(page, ["replica/testdata/corrupt.pdf"]);
     await expect(page.getByText(/Tabel xref rusak: \d+ dari \d+ entri tidak menunjuk ke objek/)).toBeVisible();
+    await expect(page.getByText(/qpdf: unable to find \/Root dictionary/)).toBeVisible();
     await page.getByRole("main").getByRole("button", { name: "Perbaiki PDF" }).click();
     await expect(page.getByText("Siap disimpan")).toBeVisible();
   });

@@ -6,6 +6,7 @@ import { FileCard, ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { loadPdf, rasterizePdf } from "../lib/pdf";
 import { compressToTarget } from "../lib/compress";
+import { qpdfCompress } from "../lib/engines/qpdf";
 import { baseName, formatBytes } from "../lib/utils";
 
 type Strategy = "high" | "standard" | "smallest" | "target";
@@ -63,7 +64,15 @@ export default function CompressTool() {
       let bytes: Uint8Array;
       if (strategy === "high") {
         const doc = await loadPdf(file.bytes);
-        bytes = await doc.save({ useObjectStreams: true });
+        let best: Uint8Array = await doc.save({ useObjectStreams: true });
+        try {
+          // qpdf's lossless pass (recompress-flate, object streams, level 9) often beats a plain rebuild.
+          const q = await qpdfCompress(file.bytes);
+          if (q.byteLength < best.byteLength) best = q;
+        } catch {
+          /* qpdf engine unavailable: keep the plain rebuild */
+        }
+        bytes = best;
       } else if (strategy === "standard") {
         bytes = await rasterizePdf(file.bytes, 1.5, 0.8);
       } else if (strategy === "smallest") {
