@@ -1,42 +1,90 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Copy, FileText } from "lucide-react";
 import { Dropzone } from "../components/Dropzone";
 import { Button, Field, Input, Segmented } from "../components/ui";
-import { ResultCard, ToolPage, useSingleFile } from "./shared";
+import { PageRangeField, ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
-import { extractText } from "../lib/pdf";
-import { baseName } from "../lib/utils";
+import { extractText, loadPdf, renderPages } from "../lib/pdf";
+import { ocrCanvas } from "../lib/ocr";
+import { baseName, resolvePageSelection } from "../lib/utils";
 
 type Mode = "fast" | "ocr";
 
 export default function PdfToTextTool() {
-  const { file, onFiles, reset: resetFile } = useSingleFile();
+  const { file, onFiles } = useSingleFile();
   const [mode, setMode] = useState<Mode>("fast");
+  const [range, setRange] = useState("");
+  const [pageCount, setPageCount] = useState(0);
   const [name, setName] = useState("extracted");
   const [text, setText] = useState<string | null>(null);
+  const [progress, setProgress] = useState<string | null>(null);
   const { busy, result, run, reset } = useProcessor({ id: "pdf-to-text", name: "PDF ke Teks" });
+
+  useEffect(() => {
+    let alive = true;
+    setRange("");
+    if (!file) {
+      setPageCount(0);
+      return;
+    }
+    loadPdf(file.bytes)
+      .then((doc) => alive && setPageCount(doc.getPageCount()))
+      .catch(() => alive && setPageCount(0));
+    return () => {
+      alive = false;
+    };
+  }, [file]);
 
   const process = () =>
     run(async () => {
       if (!file) throw new Error("Pilih PDF dulu");
-      const out = await extractText(file.bytes);
+      const doc = await loadPdf(file.bytes);
+      const count = doc.getPageCount();
+      const pages = resolvePageSelection(range, count);
+      if (!pages) throw new Error("Rentang halaman tidak valid. Gunakan format seperti 1-3,5.");
+      let out: string;
+      try {
+        if (mode === "ocr") {
+          const canvases = await renderPages(file.bytes, pages, 2);
+          const parts: string[] = [];
+          for (let i = 0; i < canvases.length; i++) {
+            setProgress(`OCR halaman ${i + 1} dari ${pages.length} (hal. ${pages[i]})...`);
+            const t = await ocrCanvas(canvases[i]);
+            parts.push(`--- page ${pages[i]} ---\n${t.trim()}`);
+          }
+          out = parts.join("\n\n");
+        } else {
+          out = await extractText(file.bytes, pages);
+        }
+      } finally {
+        setProgress(null);
+      }
       if (!out.replace(/--- page \d+ ---/g, "").trim()) {
-        throw new Error("Tidak ada lapisan teks - PDF ini mungkin hasil pindaian gambar");
+        throw new Error(
+          mode === "ocr"
+            ? "OCR tidak menemukan teks di dokumen ini"
+            : "Tidak ada lapisan teks - PDF ini mungkin hasil pindaian gambar. Coba OCR mendalam."
+        );
       }
       setText(out);
-      const bytes = new TextEncoder().encode(out);
-      return { name: `${name.trim() || `${baseName(file.name)}-extracted`}.txt`, mime: "text/plain", bytes };
+      return {
+        name: `${name.trim() || `${baseName(file.name)}-extracted`}.txt`,
+        mime: "text/plain",
+        bytes: new TextEncoder().encode(out),
+      };
     });
 
   return (
     <ToolPage
       title="PDF ke Teks"
-      description="Ambil lapisan teks dari dokumen. Pindai cepat membaca yang sudah ada."
-      action={result ? undefined : (
-        <Button className="w-full" disabled={!file || mode === "ocr"} loading={busy} onClick={process}>
-          Ekstrak teks
-        </Button>
-      )}
+      description="Ambil lapisan teks dari dokumen, atau pindai gambarnya dengan OCR lokal."
+      action={
+        result ? undefined : (
+          <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
+            Ekstrak teks
+          </Button>
+        )
+      }
     >
       {file ? (
         <>
@@ -46,12 +94,25 @@ export default function PdfToTextTool() {
             onChange={setMode}
             options={[
               { value: "fast", label: "Pindai cepat", sub: "Lapisan teks" },
-              { value: "ocr", label: "OCR mendalam", sub: "Belum siap" },
+              { value: "ocr", label: "OCR mendalam", sub: "Model lokal" },
             ]}
           />
           {mode === "ocr" ? (
-            <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
-              OCR butuh build mesin offline. Pindai cepat berfungsi untuk PDF yang sudah punya lapisan teks.
+            <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">
+              OCR lebih lambat: setiap halaman dirender lalu dipindai model lokal di perangkatmu. Tidak ada yang
+              dikirim ke server.
+            </p>
+          ) : null}
+          <PageRangeField
+            id="p2t-range"
+            value={range}
+            onChange={setRange}
+            pageCount={pageCount}
+            hint={pageCount ? undefined : "Membaca jumlah halaman..."}
+          />
+          {progress ? (
+            <p role="status" className="font-mono text-xs text-accent-strong">
+              {progress}
             </p>
           ) : null}
           <Field label="Nama berkas keluaran" htmlFor="p2t-name">
@@ -60,7 +121,7 @@ export default function PdfToTextTool() {
           {text ? (
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-[11px] font-semibold naikpercase tracking-wider text-muted">Teks hasil ekstrak</span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">Teks hasil ekstrak</span>
                 <button
                   className="flex items-center gap-1 text-xs text-accent-strong"
                   onClick={() => navigator.clipboard?.writeText(text)}
@@ -73,7 +134,15 @@ export default function PdfToTextTool() {
               </pre>
             </div>
           ) : null}
-          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); setText(null); }} /> : null}
+          {result ? (
+            <ResultCard
+              result={result}
+              onReset={() => {
+                reset();
+                setText(null);
+              }}
+            />
+          ) : null}
         </>
       ) : (
         <Dropzone

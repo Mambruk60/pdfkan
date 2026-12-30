@@ -16,7 +16,7 @@ test.describe("F16 Extract Images", () => {
     await page.goto("/#/extract-images");
     await upload(page, [file]);
     await page.getByRole("main").getByRole("button", { name: "Ekstrak gambar" }).click();
-    await expect(page.getByText(/image.* found/)).toBeVisible();
+    await expect(page.getByText(/gambar ditemukan/)).toBeVisible();
     await expect(page.getByText("Siap disimpan")).toBeVisible();
     expectNoErrors(errors);
   });

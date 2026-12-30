@@ -13,7 +13,7 @@ import { Button } from "../components/ui";
 function SectionTitle({ kicker, children }: { kicker: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <p className="font-mono text-[11px] naikpercase tracking-[.12em] text-accent-strong">{kicker}</p>
+      <p className="font-mono text-[11px] uppercase tracking-[.12em] text-accent-strong">{kicker}</p>
       <h2 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">{children}</h2>
     </div>
   );
@@ -42,7 +42,7 @@ export function WelcomePage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-16 lg:px-8">
       <section className="pb-14 pt-10 text-center sm:pt-16">
-        <span className="rounded-pill border border-accent-strong/30 bg-accent-subtle px-3 py-1 text-[10px] font-semibold naikpercase tracking-[.16em] text-accent-strong">
+        <span className="rounded-pill border border-accent-strong/30 bg-accent-subtle px-3 py-1 text-[10px] font-semibold uppercase tracking-[.16em] text-accent-strong">
           Mesin PDF privat
         </span>
         <h1 className="mx-auto mt-4 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">

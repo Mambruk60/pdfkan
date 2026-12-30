@@ -51,7 +51,7 @@ export function ActivityPage() {
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold">{e.fileName}</div>
                 <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted">
-                  <span className="font-bold naikpercase tracking-wider text-accent-strong">{e.toolName}</span>
+                  <span className="font-bold uppercase tracking-wider text-accent-strong">{e.toolName}</span>
                   <time dateTime={new Date(e.createdAt).toISOString()}>
                     {new Date(e.createdAt).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" })}
                   </time>

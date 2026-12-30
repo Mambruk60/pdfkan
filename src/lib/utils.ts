@@ -12,6 +12,35 @@ export function baseName(name: string): string {
   return name.replace(/\.[a-z0-9]+$/i, "");
 }
 
+/** "1, 3-5" -> [1,3,4,5]; null when the input is invalid. */
+export function parsePageRange(input: string, max: number): number[] | null {
+  const out = new Set<number>();
+  for (const part of input.split(",")) {
+    const p = part.trim();
+    if (!p) continue;
+    const m = p.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (m) {
+      const a = Math.max(1, parseInt(m[1], 10));
+      const b = Math.min(max, parseInt(m[2], 10));
+      if (a > b) return null;
+      for (let i = a; i <= b; i++) out.add(i);
+    } else if (/^\d+$/.test(p)) {
+      const n = parseInt(p, 10);
+      if (n < 1 || n > max) return null;
+      out.add(n);
+    } else {
+      return null;
+    }
+  }
+  return out.size > 0 ? [...out].sort((a, b) => a - b) : null;
+}
+
+/** Empty input means every page; otherwise a 1-based page list or null. */
+export function resolvePageSelection(input: string, max: number): number[] | null {
+  if (!input.trim()) return Array.from({ length: max }, (_, i) => i + 1);
+  return parsePageRange(input, max);
+}
+
 export async function readFileAsArrayBuffer(file: File): Promise<ArrayBuffer> {
   return file.arrayBuffer();
 }

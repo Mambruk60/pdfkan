@@ -6,7 +6,7 @@ import { ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { loadPdf, renderPage } from "../lib/pdf";
 import { deleteSignature, listSignatures, saveSignature, type SavedSignature } from "../lib/signatures";
-import { baseName } from "../lib/utils";
+import { baseName, cx } from "../lib/utils";
 
 type Placement = { id: string; page: number; xPct: number; yPct: number; wPct: number };
 type Source = "draw" | "upload" | "saved";
@@ -17,6 +17,54 @@ function base64ToBytes(b64: string): Uint8Array {
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
+
+const WHITE = 236;
+
+/**
+ * Trims empty margins of a signature image. Transparent drawings and photos
+ * of ink on white paper both work: near-white paper is made transparent, so
+ * an uploaded signature does not carry a white box onto the page.
+ */
+async function autoCrop(dataUrl: string): Promise<string> {
+  const bitmap = await createImageBitmap(await (await fetch(dataUrl)).blob());
+  const c = document.createElement("canvas");
+  c.width = bitmap.width;
+  c.height = bitmap.height;
+  const ctx = c.getContext("2d")!;
+  ctx.drawImage(bitmap, 0, 0);
+  const { data } = ctx.getImageData(0, 0, c.width, c.height);
+  const isInk = (i: number) => data[i + 3] > 12 && (data[i] < WHITE || data[i + 1] < WHITE || data[i + 2] < WHITE);
+  let minX = c.width,
+    minY = c.height,
+    maxX = -1,
+    maxY = -1;
+  for (let y = 0; y < c.height; y++) {
+    for (let x = 0; x < c.width; x++) {
+      if (isInk((y * c.width + x) * 4)) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return dataUrl;
+  const pad = 4;
+  const out = document.createElement("canvas");
+  out.width = maxX - minX + 1 + pad * 2;
+  out.height = maxY - minY + 1 + pad * 2;
+  const octx = out.getContext("2d")!;
+  octx.drawImage(c, -(minX - pad), -(minY - pad));
+  const cropped = octx.getImageData(0, 0, out.width, out.height);
+  const cd = cropped.data;
+  for (let i = 0; i < cd.length; i += 4) {
+    if (cd[i + 3] > 0 && cd[i] >= WHITE && cd[i + 1] >= WHITE && cd[i + 2] >= WHITE) cd[i + 3] = 0;
+  }
+  octx.putImageData(cropped, 0, 0);
+  return out.toDataURL("image/png");
+}
+
+const clampPct = (v: number) => Math.min(98, Math.max(2, v));
 
 /** A small ink pad. Exports a transparent PNG data URL. */
 function DrawPad({ onChange }: { onChange: (dataUrl: string | null) => void }) {
@@ -46,7 +94,7 @@ function DrawPad({ onChange }: { onChange: (dataUrl: string | null) => void }) {
       <canvas
         ref={ref}
         className="h-40 w-full touch-none rounded-md border border-dashed border-input bg-bg"
-        aria-label="Draw your signature"
+        aria-label="Area gambar tanda tangan"
         onPointerDown={(e) => {
           const c = ref.current!;
           c.setPointerCapture(e.pointerId);
@@ -65,7 +113,7 @@ function DrawPad({ onChange }: { onChange: (dataUrl: string | null) => void }) {
         }}
         onPointerUp={() => {
           drawing.current = false;
-          onChange(ref.current!.toDataURL("image/png"));
+          void autoCrop(ref.current!.toDataURL("image/png")).then(onChange);
         }}
       />
       <div className="mt-2 flex justify-end">
@@ -84,6 +132,8 @@ function DrawPad({ onChange }: { onChange: (dataUrl: string | null) => void }) {
   );
 }
 
+type DragState = { id: string; startX: number; startY: number; origX: number; origY: number };
+
 export default function SignatureTool() {
   const { file, onFiles, reset: resetFile } = useSingleFile();
   const [pageNumber, setPageNumber] = useState(1);
@@ -92,20 +142,29 @@ export default function SignatureTool() {
   const [loadingPage, setLoadingPage] = useState(false);
   const [signature, setSignature] = useState<string | null>(null);
   const [placements, setPlacements] = useState<Placement[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [source, setSource] = useState<Source>("draw");
   const [saved, setSaved] = useState<SavedSignature[]>([]);
   const [name, setName] = useState("signed");
   const [remember, setRemember] = useState(true);
+  const [sigWidth, setSigWidth] = useState(22);
   const uploadRef = useRef<HTMLInputElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<DragState | null>(null);
   const { busy, result, run, reset } = useProcessor({ id: "signature", name: "Tanda Tangan" });
 
   useEffect(() => {
     if (!file) {
       setPageCount(0);
       setPreview(null);
+      setPlacements([]);
+      setSelectedId(null);
       return;
     }
     setName(`${baseName(file.name)}-signed`);
+    setPageNumber(1);
+    setPlacements([]);
+    setSelectedId(null);
     loadPdf(file.bytes)
       .then((doc) => setPageCount(doc.getPageCount()))
       .catch(() => setPageCount(0));
@@ -136,7 +195,14 @@ export default function SignatureTool() {
     c.width = bitmap.width;
     c.height = bitmap.height;
     c.getContext("2d")!.drawImage(bitmap, 0, 0);
-    setSignature(c.toDataURL("image/png"));
+    setSignature(await autoCrop(c.toDataURL("image/png")));
+  };
+
+  const addPlacement = (xPct: number, yPct: number) => {
+    if (!signature) return;
+    const id = crypto.randomUUID();
+    setPlacements((p) => [...p, { id, page: pageNumber, xPct, yPct, wPct: sigWidth }]);
+    setSelectedId(id);
   };
 
   const place = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -144,7 +210,57 @@ export default function SignatureTool() {
     const r = e.currentTarget.getBoundingClientRect();
     const xPct = ((e.clientX - r.left) / r.width) * 100;
     const yPct = ((e.clientY - r.top) / r.height) * 100;
-    setPlacements((p) => [...p, { id: crypto.randomUUID(), page: pageNumber, xPct, yPct, wPct: 22 }]);
+    addPlacement(xPct, yPct);
+  };
+
+  const updatePlacement = (id: string, patch: Partial<Placement>) =>
+    setPlacements((all) => all.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+
+  const removePlacement = (id: string) => {
+    setPlacements((all) => all.filter((p) => p.id !== id));
+    setSelectedId((cur) => (cur === id ? null : cur));
+  };
+
+  const onPlacementDown = (e: React.PointerEvent<HTMLButtonElement>, p: Placement) => {
+    e.stopPropagation();
+    setSelectedId(p.id);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { id: p.id, startX: e.clientX, startY: e.clientY, origX: p.xPct, origY: p.yPct };
+  };
+
+  const onPlacementMove = (e: React.PointerEvent<HTMLButtonElement>, p: Placement) => {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== p.id) return;
+    const rect = previewRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const dx = ((e.clientX - drag.startX) / rect.width) * 100;
+    const dy = ((e.clientY - drag.startY) / rect.height) * 100;
+    updatePlacement(p.id, { xPct: clampPct(drag.origX + dx), yPct: clampPct(drag.origY + dy) });
+  };
+
+  const onPlacementUp = (p: Placement) => {
+    if (dragRef.current?.id === p.id) dragRef.current = null;
+  };
+
+  const onPlacementKey = (e: React.KeyboardEvent<HTMLButtonElement>, p: Placement) => {
+    const step = e.shiftKey ? 5 : 1;
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
+    const move = moves[e.key];
+    if (move) {
+      e.preventDefault();
+      e.stopPropagation();
+      setSelectedId(p.id);
+      updatePlacement(p.id, { xPct: clampPct(p.xPct + move[0]), yPct: clampPct(p.yPct + move[1]) });
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      e.stopPropagation();
+      removePlacement(p.id);
+    }
   };
 
   const apply = () =>
@@ -182,8 +298,8 @@ export default function SignatureTool() {
     >
       {file ? (
         <>
-          <p className="text-[11px] font-semibold naikpercase tracking-wider text-muted">
-            {pageCount} page{pageCount === 1 ? "" : "s"} · tap the preview to place
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {pageCount} halaman · ketuk pratinjau untuk menempatkan
           </p>
 
           <div className="flex items-center justify-center gap-3">
@@ -202,45 +318,103 @@ export default function SignatureTool() {
             <Skeleton className="mx-auto aspect-[3/4] w-full max-w-md" />
           ) : preview ? (
             <div
-              className="relative mx-auto max-w-md cursor-crosshair overflow-hidden rounded-md border border-border"
+              ref={previewRef}
+              data-testid="sig-preview"
+              className="relative mx-auto max-w-md cursor-crosshair select-none overflow-hidden rounded-md border border-border"
               onClick={place}
-              role="button"
-              tabIndex={0}
-              aria-label="Pratinjau halaman, ketuk untuk menempatkan tanda tangan"
-              onKeyDown={(e) => {
-                if ((e.key === "Enter" || e.key === " ") && signature) {
-                  e.preventDefault();
-                  setPlacements((p) => [...p, { id: crypto.randomUUID(), page: pageNumber, xPct: 50, yPct: 50, wPct: 22 }]);
-                }
-              }}
             >
-              <img src={preview} alt={`Pratinjau halaman ${pageNumber}`} className="w-full" />
+              <img src={preview} alt={`Pratinjau halaman ${pageNumber}`} className="pointer-events-none w-full" />
               {placements
                 .filter((p) => p.page === pageNumber)
                 .map((p) => (
-                  <img
+                  <button
                     key={p.id}
-                    src={signature ?? undefined}
-                    alt=""
-                    className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 opacity-80"
+                    type="button"
+                    aria-label={`Tanda tangan di halaman ${p.page}${selectedId === p.id ? " (terpilih)" : ""}`}
+                    aria-pressed={selectedId === p.id}
+                    title="Seret untuk memindahkan. Tombol panah menggeser, Delete menghapus."
+                    className={cx(
+                      "absolute -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none rounded-sm opacity-80 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-focus",
+                      selectedId === p.id && "opacity-100 ring-2 ring-accent-strong ring-offset-1 ring-offset-white"
+                    )}
                     style={{ left: `${p.xPct}%`, top: `${p.yPct}%`, width: `${p.wPct}%` }}
-                  />
+                    onPointerDown={(e) => onPlacementDown(e, p)}
+                    onPointerMove={(e) => onPlacementMove(e, p)}
+                    onPointerUp={() => onPlacementUp(p)}
+                    onPointerCancel={() => onPlacementUp(p)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedId(p.id);
+                    }}
+                    onKeyDown={(e) => onPlacementKey(e, p)}
+                  >
+                    <img src={signature ?? undefined} alt="" draggable={false} className="pointer-events-none w-full" />
+                  </button>
                 ))}
             </div>
+          ) : null}
+
+          <div className="flex justify-center">
+            <Button variant="secondary" onClick={() => addPlacement(50, 50)} disabled={!signature}>
+              Tempatkan di tengah halaman
+            </Button>
+          </div>
+          {placements.length > 0 ? (
+            <p className="text-center text-xs text-muted">
+              Seret tanda tangan di pratinjau untuk memindahkan. Dengan keyboard: tombol panah menggeser, Delete menghapus.
+            </p>
           ) : null}
 
           {placements.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {placements.map((p) => (
-                <span key={p.id} className="flex items-center gap-1 rounded-pill border border-border bg-surface px-3 py-1 text-xs">
-                  Halaman {p.page}
-                  <button aria-label={`Hapus penempatan di halaman ${p.page}`} onClick={() => setPlacements((all) => all.filter((x) => x.id !== p.id))}>
+                <span
+                  key={p.id}
+                  className={cx(
+                    "flex items-center gap-1 rounded-pill border bg-surface pl-3 pr-1 text-xs",
+                    selectedId === p.id ? "border-accent-strong" : "border-border"
+                  )}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={selectedId === p.id}
+                    className="py-1"
+                    onClick={() => {
+                      setSelectedId(p.id);
+                      setPageNumber(p.page);
+                    }}
+                  >
+                    Halaman {p.page}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Hapus penempatan di halaman ${p.page}`}
+                    className="grid h-6 w-6 place-items-center rounded-full"
+                    onClick={() => removePlacement(p.id)}
+                  >
                     <Trash2 className="h-3.5 w-3.5 text-muted hover:text-danger" />
                   </button>
                 </span>
               ))}
             </div>
           ) : null}
+
+          <Field label={`Ukuran tanda tangan - ${sigWidth}% lebar halaman`} htmlFor="sig-size">
+            <input
+              id="sig-size"
+              type="range"
+              min={8}
+              max={50}
+              step={1}
+              value={sigWidth}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setSigWidth(v);
+                setPlacements((all) => all.map((p) => ({ ...p, wPct: v })));
+              }}
+              className="h-2 w-full cursor-pointer appearance-none rounded-pill bg-surface-2 accent-accent-strong"
+            />
+          </Field>
 
           <Segmented<Source>
             label="Sumber tanda tangan"
@@ -260,7 +434,7 @@ export default function SignatureTool() {
               <input
                 ref={uploadRef}
                 type="file"
-                accept="image/png,image/jpeg"
+                accept="image/png,image/jpeg,image/webp"
                 className="hidden"
                 onChange={(e) => uploadSignature(Array.from(e.target.files ?? []))}
               />
@@ -312,7 +486,7 @@ export default function SignatureTool() {
             <Input id="sig-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
 
-          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); setPlacements([]); setPageNumber(1); setPreview(null); }} /> : null}
+          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); setPlacements([]); setSelectedId(null); setPageNumber(1); setPreview(null); }} /> : null}
         </>
       ) : (
         <Dropzone

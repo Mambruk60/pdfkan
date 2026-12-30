@@ -28,7 +28,7 @@ Theme light dark system,settings,must,yes,yes,
 Mobile-first responsive layout,platform,must,yes,yes,all 21 routes checked at 390px
 Category filters,home,should,yes,yes,
 Range selection with apply,split,should,yes,yes,
-Reorder rotate and remove files before merge,merge,should,yes,partial,reorder and remove; no per-file rotate
+Reorder rotate and remove files before merge,merge,should,yes,yes,reorder, remove, per-file 90° rotate, live page thumbnails
 Per-file unlock for locked inputs,unlock,should,yes,no,
 History limit and auto-wipe,history,should,yes,yes,limit 5/10/20/50/unlimited; wipe older than 24h
 Auto-download results,settings,should,yes,yes,
@@ -37,21 +37,21 @@ PWA install and offline cache,platform,should,yes,partial,manifest and service w
 Tap-to-open PDFs from file manager,platform,should,yes,no,needs the Capacitor Android wrapper
 Back button order handling,platform,should,yes,partial,in-app back arrow; no Android back integration
 Signature reuse library,signature,should,yes,yes,kept in IndexedDB
-Deep OCR extraction,extract,should,yes,no,needs the OCR engine
+Deep OCR extraction,extract,should,yes,yes,tesseract.js vendored locally (eng model)
 Haptic feedback,settings,could,yes,partial,setting exists; no vibration on web
 Default author metadata,settings,could,yes,yes,
 Restore defaults and erase all data,settings,could,yes,yes,
 About page,about,could,yes,yes,
 Hall of Fame page,about,could,yes,yes,as the Thanks page; no supporters yet
-Signature auto-crop,signature,could,yes,no,
+Signature auto-crop,signature,could,yes,yes,trims empty margins; near-white paper made transparent (draw + upload)
 Original brand name and visual identity,brand,skip,yes,skip,rebrand; AGPL-3.0 forbids copying assets
 Sponsor and support payment links,support,skip,yes,skip,the original's funding network
 GitHub repo and issue tracker,support,skip,yes,skip,the original's infrastructure
 F-Droid and IzzyOnDroid distribution,distribution,skip,yes,skip,the original's channels
 Hall of Fame supporter names,about,skip,yes,skip,the original's community content
-Compress to a target file size,compress,should,no,no,#73 - fix plan item 1
+Compress to a target file size,compress,should,no,yes,#73 - fix plan item 1; steps down resolution and quality until under target; keeps original when already smaller
 Official install and trust page,platform,should,no,no,"#41, #33 - fix plan item 2"
-Crop PDF pages,edit,should,no,no,#29 - fix plan item 4
+Crop PDF pages,edit,should,no,yes,#29 - fix plan item 4; manual crop plus auto-remove white margins
 Full-text search over history,history,could,no,no,#75 - fix plan item 5
 Print PDF,result,could,no,no,#72 - fix plan item 6
 Fill PDF form fields,edit,could,no,no,#77 - fix plan item 7

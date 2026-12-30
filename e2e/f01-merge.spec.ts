@@ -47,6 +47,7 @@ test.describe("F01 Merge PDFs", () => {
 
   test("F01-E5 double click produces one result", async ({ page }) => {
     await upload(page, [PDF2]);
+    await expect(page.getByText("1 berkas")).toBeVisible();
     const merge = page.getByRole("button", { name: "Gabung PDF" });
     // fire two clicks back-to-back in the page, bypassing actionability waits
     await merge.evaluate((el) => {

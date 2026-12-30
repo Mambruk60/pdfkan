@@ -4,7 +4,7 @@ export function ThanksPage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6 lg:px-8">
       <header className="pb-6">
-        <span className="font-mono text-[10px] naikpercase tracking-[.16em] text-accent-strong">Penghargaan</span>
+        <span className="font-mono text-[10px] uppercase tracking-[.16em] text-accent-strong">Penghargaan</span>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight">
           Para pendukung<span className="text-accent-strong">.</span>
         </h1>

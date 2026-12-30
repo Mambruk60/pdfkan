@@ -54,8 +54,8 @@ export default function ExtractImagesTool() {
           ) : null}
           {images.length > 0 ? (
             <>
-              <p className="text-[11px] font-semibold naikpercase tracking-wider text-muted">
-                {images.length} image{images.length === 1 ? "" : "s"} found
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                {images.length} gambar ditemukan
               </p>
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {images.map((img, i) => (

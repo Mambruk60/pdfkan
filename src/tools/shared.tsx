@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Download, Eye, FileText, Share2, X } from "lucide-react";
-import { Button, IconButton } from "../components/ui";
+import { Button, Field, IconButton, Input } from "../components/ui";
 import { turunloadBytes } from "../lib/utils";
 import type { ToolOutput } from "../lib/pdf";
 
@@ -102,6 +102,7 @@ export function FileCard({
   name,
   meta,
   thumb,
+  thumbStyle,
   badge,
   actions,
   onRemove,
@@ -109,6 +110,7 @@ export function FileCard({
   name: string;
   meta?: string;
   thumb?: string;
+  thumbStyle?: CSSProperties;
   badge?: ReactNode;
   actions?: ReactNode;
   onRemove?: () => void;
@@ -117,7 +119,7 @@ export function FileCard({
     <div className="flex items-center gap-3.5 rounded-lg border border-border bg-surface px-4 py-3.5">
       <div className="grid h-[52px] w-10 flex-none place-items-center overflow-hidden rounded-sm border border-border bg-white">
         {thumb ? (
-          <img src={thumb} alt="" className="h-full w-full object-cover" />
+          <img src={thumb} alt="" className="h-full w-full object-cover" style={thumbStyle} />
         ) : (
           <FileText className="h-4 w-4 text-danger" aria-hidden />
         )}
@@ -150,6 +152,37 @@ export function useSingleFile() {
     setFile({ name: f.name, bytes: await f.arrayBuffer() });
   };
   return { file, onFiles, reset: () => setFile(null) };
+}
+
+export function PageRangeField({
+  id,
+  value,
+  onChange,
+  pageCount,
+  hint,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  pageCount: number;
+  hint?: string;
+}) {
+  return (
+    <Field
+      label="Halaman yang diproses"
+      htmlFor={id}
+      hint={hint ?? `Contoh: 1-3,5. Kosongkan untuk semua halaman (${pageCount} halaman).`}
+    >
+      <Input
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={`semua (${pageCount} halaman)`}
+        inputMode="numeric"
+        autoComplete="off"
+      />
+    </Field>
+  );
 }
 
 export function canvasToDataUrl(canvas: HTMLCanvasElement): string {

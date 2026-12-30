@@ -70,7 +70,7 @@ function SideNav({ route, onNavigate }: { route: string; onNavigate?: () => void
           if (items.length === 0) return null;
           return (
             <div key={cat} className="mb-3">
-              <p className="px-2.5 pb-1 pt-2 font-mono text-[10px] naikpercase tracking-[.12em] text-accent-strong">{CATEGORY_LABEL[cat]}</p>
+              <p className="px-2.5 pb-1 pt-2 font-mono text-[10px] uppercase tracking-[.12em] text-accent-strong">{CATEGORY_LABEL[cat]}</p>
               {items.map((t) => {
                 const Icon = t.icon;
                 return (

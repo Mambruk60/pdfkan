@@ -7,7 +7,7 @@ import { useToast } from "../components/Toast";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="mb-3 font-mono text-[11px] naikpercase tracking-[.12em] text-accent-strong">{title}</h2>
+      <h2 className="mb-3 font-mono text-[11px] uppercase tracking-[.12em] text-accent-strong">{title}</h2>
       <div className="rounded-lg border border-border bg-surface px-4">{children}</div>
     </section>
   );
@@ -140,7 +140,7 @@ export function SettingsPage() {
         />
       </Section>
 
-      <p className="text-center font-mono text-[10px] naikpercase tracking-wider text-muted">pdfkan v0.1.0 &middot; &copy; 2026 Naonao</p>
+      <p className="text-center font-mono text-[10px] uppercase tracking-wider text-muted">pdfkan v0.1.0 &middot; &copy; 2026 Naonao</p>
     </div>
   );
 }

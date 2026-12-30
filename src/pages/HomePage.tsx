@@ -19,7 +19,7 @@ function DirectoryRow({ tool, index }: { tool: ToolMeta; index: number }) {
           <span className="block text-sm font-semibold">{tool.name}</span>
           <span className="block truncate text-xs text-muted">{tool.description}</span>
         </span>
-        <span className="hidden rounded-pill border border-border px-2 py-0.5 font-mono text-[10px] naikpercase tracking-wider text-muted sm:block">
+        <span className="hidden rounded-pill border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted sm:block">
           {CATEGORY_LABEL[tool.category]}
         </span>
         <ArrowRight className="h-4 w-4 flex-none text-muted transition-transform duration-fast group-hover:translate-x-0.5" aria-hidden />
@@ -41,7 +41,7 @@ export function HomePage() {
   return (
     <div className="mx-auto w-full max-w-content px-4 lg:px-10">
       <section className="pb-8 pt-10 lg:pt-14">
-        <p className="font-mono text-[11px] naikpercase tracking-[.12em] text-accent-strong">Mesin PDF privat</p>
+        <p className="font-mono text-[11px] uppercase tracking-[.12em] text-accent-strong">Mesin PDF privat</p>
         <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
           Stop Upload kam pu <span className="text-accent-strong">privacy</span>
         </h1>
@@ -62,7 +62,7 @@ export function HomePage() {
 
       <section aria-labelledby="direktori-alat">
         <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
-          <h2 id="direktori-alat" className="mr-auto font-mono text-[11px] naikpercase tracking-[.12em] text-muted">
+          <h2 id="direktori-alat" className="mr-auto font-mono text-[11px] uppercase tracking-[.12em] text-muted">
             {filtered.length} alat
           </h2>
           {CATEGORIES.map((c) => (

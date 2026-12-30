@@ -34,10 +34,10 @@ Kebanyakan alat PDF di internet adalah situs yang meminta kamu mengunggah dokume
 
 | Kategori | Alat |
 | --- | --- |
-| **Edit** | Gabung PDF · Pisah PDF · Putar PDF · Susun Ulang PDF · Nomor Halaman · Tanda Air · Tanda Tangan |
-| **Aman** | Kunci PDF (AES-256) · Buka Kunci PDF · Metadata |
-| **Konversi** | PDF ke Gambar (JPG/PNG, 72-300 DPI) · Gambar ke PDF · Ekstrak Gambar · PDF ke Teks |
-| **Optimasi** | Kompres PDF (3 strategi) · Hitam Putih · Perbaiki PDF |
+| **Edit** | Gabung PDF (pratinjau, putar per berkas) · Pisah PDF (per halaman, per N halaman, per ukuran) · Hapus Halaman · Sisipkan PDF · Putar PDF (per halaman atau semua) · Susun Ulang PDF · Potong PDF · Ubah Ukuran PDF · N-Up (2/4/6/9 per lembar) · Booklet PDF · Nomor Halaman · Header & Footer · Tanda Air · Stempel Gambar · Tanda Tangan (seret & atur posisi, latar putih otomatis dihapus) · Isi Formulir PDF · Bandingkan PDF |
+| **Aman** | Kunci PDF (AES-256) · Buka Kunci PDF · Batasi PDF (izin cetak/salin/ubah) · Sensor PDF · Bersihkan PDF (metadata, lampiran, skrip, anotasi) · Metadata |
+| **Konversi** | PDF ke Gambar (JPG/PNG, 72-300 DPI, pilih halaman) · Gambar ke PDF (A4/Letter/ikuti gambar, margin, urutkan) · Ekstrak Gambar · PDF ke Teks (termasuk OCR lokal, pilih halaman) · OCR Searchable PDF · PDF ke Word (.docx) |
+| **Optimasi** | Kompres PDF (kualitas tinggi, standar, paling kecil, atau target 200/500/900 KB & kustom) · Hitam Putih · Mode Gelap PDF · Perbaiki PDF |
 
 Plus: riwayat hasil dengan unduh ulang, pengaturan tema terang/gelap/sistem, batas riwayat dan hapus otomatis, serta UI berbahasa Indonesia.
 
@@ -116,7 +116,7 @@ public/         manifest PWA, service worker, ikon
 
 ## Pengujian
 
-- 86 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
+- 157 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
 - Typecheck strict TypeScript dan build produksi bersih.
 
 ## Privasi
@@ -125,9 +125,12 @@ Aplikasi tidak mengirim dokumen ke mana pun. Kebijakan lengkapnya ada di aplikas
 
 ## Roadmap
 
-- [x] Shell 17 alat, riwayat lokal, pengaturan
+- [x] Shell 33 alat, riwayat lokal, pengaturan
 - [x] Kunci/Buka Kunci PDF (AES-256), tanda tangan, ekstrak gambar
-- [ ] OCR mendalam untuk hasil pindaian
+- [x] Alat lanjutan: crop, resize, N-up, booklet, header/footer, isi formulir, stempel gambar, sensor, batasi izin, PDF ke Word, mode gelap
+- [x] Kompres ke target ukuran, pisah per N halaman / per ukuran, OCR searchable PDF, bandingkan PDF, bersihkan PDF
+- [x] OCR mendalam untuk hasil pindaian
+- [x] Peningkatan alat: pratinjau & putar di Gabung, tanda tangan bisa diseret & latar putih dipotong otomatis, pilih halaman di PDF ke Gambar/Teks, ukuran halaman & margin di Gambar ke PDF, putar semua halaman
 - [ ] Wrapper Android (Capacitor): buka dari file manager, share sheet
 - [ ] Rilis APK pertama
 

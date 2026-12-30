@@ -14,7 +14,7 @@ export function AboutPage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6 lg:px-8">
       <header className="pb-8">
-        <span className="rounded-pill border border-accent-strong/30 bg-accent-subtle px-3 py-1 text-[10px] font-semibold naikpercase tracking-[.16em] text-accent-strong">
+        <span className="rounded-pill border border-accent-strong/30 bg-accent-subtle px-3 py-1 text-[10px] font-semibold uppercase tracking-[.16em] text-accent-strong">
           Mesin PDF privat
         </span>
         <h1 className="mt-4 font-display text-3xl font-bold leading-[1.05] tracking-tight">
@@ -24,7 +24,7 @@ export function AboutPage() {
           Gabung, pisah, kompres, tanda tangan dan kunci dokumen langsung di sini. Gratis, tanpa akun,
           tanpa iklan - berkasmu tidak pernah meninggalkan tab ini.
         </p>
-        <p className="mt-4 font-mono text-[10px] naikpercase tracking-wider text-muted">v0.1.0 · bisa offline · open source</p>
+        <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-muted">v0.1.0 · bisa offline · open source</p>
         <div className="mt-6 flex gap-2">
           <Button onClick={() => (window.location.hash = "/")}>Lihat alat</Button>
           <Button variant="secondary" onClick={() => (window.location.hash = "/thanks")}>

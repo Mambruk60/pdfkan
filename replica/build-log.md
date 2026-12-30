@@ -72,3 +72,26 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - Repair: rebuild + recovery verified on a file with a fully broken xref table (2 e2e tests). A last-resort image-salvage fallback exists but could not be triggered in tests because pdf-lib already recovers from simple corruption.
 - Privacy policy (#/privacy) and terms (#/terms) pages added, with a visible pre-release note on the terms page (operator identity, contact and jurisdiction must be filled by the owner before launch).
 - Brand assets generated from the tokens (no original assets): icon 1024/512/192/apple-touch, OG image 1200x630, manifest icons and OG meta tags.
+
+## Round 6 - 16 new tools, 33 in total (2026-12-28)
+
+- New Edit tools: Hapus Halaman (with blank-page detection), Sisipkan PDF, Potong PDF (manual crop + auto white margins), Ubah Ukuran PDF (A4/Letter/Legal/A3/A5), N-Up (2/4/6/9), Booklet PDF, Header & Footer, Isi Formulir PDF (fill + flatten), Stempel Gambar, Bandingkan PDF.
+- New Secure tools: Sensor PDF (content removed, not just covered), Batasi PDF (owner password + print/copy/edit permissions), Bersihkan PDF (metadata, attachments, scripts, annotations, thumbnails).
+- New Convert tools: PDF ke Word (.docx), Mode Gelap PDF, OCR Searchable PDF (invisible text layer per page).
+- New engines/libs: `compress.ts` target-size search (200/500/900 KB or custom), `ocr.ts` + `ocrPdf.ts` (tesseract.js with eng model vendored under `public/tesseract`), `compare.ts`, `docx.ts`, `sanitize.ts`.
+- Existing tools picked up the fix-plan asks: Compress to a target size; Split per N pages / per file size; PDF to Text and PDF to Word rewired to the real OCR engine.
+- Android wrapper scaffolded with Capacitor (`android/`, `capacitor.config.ts`); PWA assets for the new tools refreshed (`docs/app` rebuilt, sw cache bumped).
+- e2e specs f20-f25 added (advanced tools, compress target, OCR searchable, compare, sanitize, split modes, real Deep OCR); a11y and mobile viewport specs now cover all 37 routes.
+- features.csv rows 52-58 updated; README tools table and roadmap updated.
+
+## Round 7 - upgrades to existing tools (2026-12-29)
+
+- Gabung PDF: first-page thumbnails, per-file 90° rotation (baked into the merged pages), async thumbnail loading so files stay instant.
+- Tanda Tangan: place, drag, keyboard-nudge (arrows, Shift = 5%) and delete placements; white-paper backgrounds are cropped and knocked out to transparent for uploaded signatures; remaining English labels translated.
+- PDF ke Gambar & PDF ke Teks: shared page-range field (`1-3,5`, empty = all) with validation; PDF to Image names files by real page number and shows progress.
+- Gambar ke PDF: page size (Ikut gambar / A4 / Letter), margins (0/10/20 mm), thumbnails, drag + arrow reorder, Indonesian count label.
+- Putar PDF: "Putar semua 90°" and "Reset putaran"; rotations cover all pages while previews stay capped at 60.
+- Polish: fixed the `naikpercase` utility typo to `uppercase` across 16 files; Extract Images count in Indonesian.
+- Fixtures: `scripts/make-test-images.py` creates `test-tall.png` and `signature-white.png`.
+- e2e grew to 157 tests (new `f26-tool-upgrades.spec.ts`, plus merge/signature/image-to-pdf additions); all pass. Typecheck + build clean.
+- docs/app rebuilt from `vite build --base=./` (assets + index + sw cache v4); `public/tesseract` copied next to the web demo so OCR works on Pages.

@@ -1,20 +1,35 @@
 import type { ComponentType } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
+  BookOpen,
   Contrast,
+  Crop,
   FileImage,
+  FileDiff,
+  FileMinus,
+  FilePlus2,
   FileText,
+  FileType,
   Hash,
   Image,
   Images,
   Layers,
   LayoutGrid,
   LockOpen,
+  Moon,
+  PanelTop,
   PencilLine,
   PenTool,
   RotateCw,
+  Scaling,
+  ScanLine,
   Scissors,
   Shield,
+  ShieldAlert,
+  ShieldCheck,
+  SquareDashed,
+  Stamp,
+  TextCursorInput,
   Type,
   Wrench,
   Zap,
@@ -36,6 +51,22 @@ import SignatureTool from "./SignatureTool";
 import ExtractImagesTool from "./ExtractImagesTool";
 import ProtectTool from "./ProtectTool";
 import UnlockTool from "./UnlockTool";
+import DeletePagesTool from "./DeletePagesTool";
+import InsertPdfTool from "./InsertPdfTool";
+import CropTool from "./CropTool";
+import ResizeTool from "./ResizeTool";
+import NUpTool from "./NUpTool";
+import BookletTool from "./BookletTool";
+import HeaderFooterTool from "./HeaderFooterTool";
+import FillFormTool from "./FillFormTool";
+import StampTool from "./StampTool";
+import RedactTool from "./RedactTool";
+import RestrictTool from "./RestrictPdfTool";
+import PdfToWordTool from "./PdfToWordTool";
+import InvertTool from "./InvertTool";
+import OcrPdfTool from "./OcrPdfTool";
+import CompareTool from "./CompareTool";
+import SanitizeTool from "./SanitizeTool";
 
 export type Category = "EDIT" | "SECURE" | "CONVERT" | "OPTIMIZE";
 export const CATEGORIES = ["ALL", "EDIT", "SECURE", "CONVERT", "OPTIMIZE"] as const;
@@ -68,6 +99,22 @@ export const TOOLS: ToolMeta[] = [
   { id: "extract-images", name: "Ekstrak Gambar", description: "Ambil gambar yang ada di dalam PDF.", category: "CONVERT", icon: Image, route: "/extract-images", component: ExtractImagesTool },
   { id: "pdf-to-text", name: "PDF ke Teks", description: "Ambil teks dari dokumen.", category: "CONVERT", icon: FileText, route: "/pdf-to-text", component: PdfToTextTool },
   { id: "repair", name: "Perbaiki PDF", description: "Bangun ulang berkas yang rusak.", category: "OPTIMIZE", icon: Wrench, route: "/repair", component: RepairTool },
+  { id: "delete-pages", name: "Hapus Halaman", description: "Buang halaman yang tidak diperlukan, atau cari halaman kosong.", category: "EDIT", icon: FileMinus, route: "/delete-pages", component: DeletePagesTool },
+  { id: "insert-pdf", name: "Sisipkan PDF", description: "Sisipkan PDF lain atau halaman kosong di posisi mana pun.", category: "EDIT", icon: FilePlus2, route: "/insert-pdf", component: InsertPdfTool },
+  { id: "crop-pdf", name: "Potong PDF", description: "Crop margin manual atau buang margin putih otomatis.", category: "EDIT", icon: Crop, route: "/crop-pdf", component: CropTool },
+  { id: "resize-pdf", name: "Ubah Ukuran PDF", description: "Sesuaikan halaman ke A4, Letter, Legal, A3, atau A5.", category: "EDIT", icon: Scaling, route: "/resize-pdf", component: ResizeTool },
+  { id: "n-up", name: "N-Up", description: "Cetak 2, 4, 6, atau 9 halaman dalam satu lembar.", category: "EDIT", icon: LayoutGrid, route: "/n-up", component: NUpTool },
+  { id: "booklet", name: "Booklet PDF", description: "Susun halaman untuk dicetak dan dilipat jadi buku.", category: "EDIT", icon: BookOpen, route: "/booklet", component: BookletTool },
+  { id: "header-footer", name: "Header & Footer", description: "Tambahkan teks header dan footer dengan nomor halaman.", category: "EDIT", icon: PanelTop, route: "/header-footer", component: HeaderFooterTool },
+  { id: "fill-form", name: "Isi Formulir PDF", description: "Isi kolom formulir interaktif lalu simpan atau ratakan.", category: "EDIT", icon: TextCursorInput, route: "/fill-form", component: FillFormTool },
+  { id: "stamp-pdf", name: "Stempel Gambar", description: "Tempel logo atau gambar ke halaman PDF.", category: "EDIT", icon: Stamp, route: "/stamp-pdf", component: StampTool },
+  { id: "redact-pdf", name: "Sensor PDF", description: "Tutup data sensitif secara permanen dengan kotak hitam.", category: "SECURE", icon: SquareDashed, route: "/redact-pdf", component: RedactTool },
+  { id: "restrict-pdf", name: "Batasi PDF", description: "Atur izin cetak, salin, dan ubah dengan kata sandi pemilik.", category: "SECURE", icon: ShieldCheck, route: "/restrict-pdf", component: RestrictTool },
+  { id: "pdf-to-word", name: "PDF ke Word", description: "Ubah teks PDF menjadi dokumen Word (.docx).", category: "CONVERT", icon: FileType, route: "/pdf-to-word", component: PdfToWordTool },
+  { id: "invert-pdf", name: "Mode Gelap PDF", description: "Balik warna halaman agar nyaman dibaca malam hari.", category: "OPTIMIZE", icon: Moon, route: "/invert-pdf", component: InvertTool },
+  { id: "ocr-pdf", name: "OCR Searchable PDF", description: "Tambahkan lapisan teks ke PDF pindaian agar bisa dicari.", category: "CONVERT", icon: ScanLine, route: "/ocr-pdf", component: OcrPdfTool },
+  { id: "compare-pdf", name: "Bandingkan PDF", description: "Bandingkan teks dua PDF halaman demi halaman.", category: "EDIT", icon: FileDiff, route: "/compare-pdf", component: CompareTool },
+  { id: "sanitize-pdf", name: "Bersihkan PDF", description: "Hapus metadata, lampiran, skrip, anotasi, dan thumbnail.", category: "SECURE", icon: ShieldAlert, route: "/sanitize-pdf", component: SanitizeTool },
 ];
 
 export function toolForRoute(route: string): ToolMeta | undefined {

@@ -17,12 +17,21 @@ test.describe("F08 PDF to Text", () => {
     expectNoErrors(errors);
   });
 
-  test("F08-E1 Deep OCR is honestly disabled", async ({ page }) => {
+  test("F08-E1 Deep OCR mode is available and explained", async ({ page }) => {
     await page.goto("/#/pdf-to-text");
     await upload(page, [PDF2]);
     await page.getByRole("radio", { name: /ocr mendalam/i }).click();
-    await expect(page.getByText(/OCR butuh build mesin offline/)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Ekstrak teks" })).toBeDisabled();
+    await expect(page.getByText(/OCR lebih lambat/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ekstrak teks" })).toBeEnabled();
+  });
+
+  test("F08-E2 Deep OCR reads a rendered page", async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.goto("/#/pdf-to-text");
+    await upload(page, [PDF2]);
+    await page.getByRole("radio", { name: /ocr mendalam/i }).click();
+    await page.getByRole("button", { name: "Ekstrak teks" }).click();
+    await expect(page.locator("pre")).toContainText("Alpha", { timeout: 180_000 });
   });
 
   test("F08-N1 a PDF without a text layer reports an error", async ({ page }) => {
