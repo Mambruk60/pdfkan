@@ -13,6 +13,8 @@ import { PrivacyPage } from "./pages/PrivacyPage";
 import { TermsPage } from "./pages/TermsPage";
 import { ActivityPage } from "./pages/ActivityPage";
 import { LibraryPage } from "./pages/LibraryPage";
+import { WorkspacePage } from "./pages/WorkspacePage";
+import { CreatePage } from "./pages/CreatePage";
 import { wipeOldHistory } from "./lib/history";
 import { EmptyState } from "./components/ui";
 
@@ -53,6 +55,10 @@ function Router() {
         <ActivityPage />
       ) : route === "/library" ? (
         <LibraryPage />
+      ) : route === "/workspace" ? (
+        <WorkspacePage />
+      ) : route === "/create" ? (
+        <CreatePage />
       ) : (
         <div className="mx-auto max-w-xl px-4 py-12">
           <EmptyState

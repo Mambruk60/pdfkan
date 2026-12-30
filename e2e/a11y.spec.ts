@@ -37,6 +37,8 @@ const routes = [
   "/compare-pdf",
   "/sanitize-pdf",
   "/library",
+  "/workspace",
+  "/create",
   "/settings",
   "/about",
   "/thanks",

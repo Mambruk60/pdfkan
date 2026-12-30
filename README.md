@@ -39,7 +39,7 @@ Kebanyakan alat PDF di internet adalah situs yang meminta kamu mengunggah dokume
 | **Konversi** | PDF ke Gambar (JPG/PNG, 72-300 DPI, pilih halaman) · Gambar ke PDF (A4/Letter/ikuti gambar, margin, urutkan) · Ekstrak Gambar · PDF ke Teks (termasuk OCR lokal, pilih halaman) · OCR Searchable PDF · PDF ke Word (.docx) |
 | **Optimasi** | Kompres PDF (kualitas tinggi, standar, paling kecil, atau target 200/500/900 KB & kustom) · Hitam Putih · Mode Gelap PDF · Perbaiki PDF |
 
-Plus: **Pustaka** dokumen lokal (folder, tag, favorit, versi, sampah, pencarian teks penuh), riwayat hasil dengan unduh ulang dan pencarian teks penuh, cetak PDF langsung dari kartu hasil, pengaturan tema terang/gelap/sistem, batas riwayat dan hapus otomatis, serta UI berbahasa Indonesia.
+Plus: **Ruang Kerja** (viewer dengan zoom, thumbnail, cari teks di PDF, dan overlay teks/gambar/sorotan/kotak), **Buat PDF** dari template (surat, sertifikat, kwitansi), **Pustaka** dokumen lokal (folder, tag, favorit, versi, sampah, pencarian teks penuh), riwayat hasil dengan unduh ulang dan pencarian teks penuh, cetak PDF langsung dari kartu hasil, pengaturan tema terang/gelap/sistem, batas riwayat dan hapus otomatis, serta UI berbahasa Indonesia.
 
 ## Tampilan
 
@@ -116,7 +116,7 @@ public/         manifest PWA, service worker, ikon
 
 ## Pengujian
 
-- 164 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
+- 174 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
 - Typecheck strict TypeScript dan build produksi bersih.
 
 ## Privasi
@@ -133,6 +133,7 @@ Aplikasi tidak mengirim dokumen ke mana pun. Kebijakan lengkapnya ada di aplikas
 - [x] Peningkatan alat: pratinjau & putar di Gabung, tanda tangan bisa diseret & latar putih dipotong otomatis, pilih halaman di PDF ke Gambar/Teks, ukuran halaman & margin di Gambar ke PDF, putar semua halaman
 - [x] Cetak PDF dari kartu hasil dan pencarian teks penuh di riwayat
 - [x] Pustaka: library dokumen lokal dengan folder, tag, favorit, versi, sampah, dan pencarian teks penuh
+- [x] Ruang Kerja: viewer PDF (zoom, thumbnail, cari teks) dan overlay teks/gambar/sorotan/kotak; Buat PDF dari template surat, sertifikat, kwitansi
 - [ ] Wrapper Android (Capacitor): buka dari file manager, share sheet
 - [ ] Rilis APK pertama
 

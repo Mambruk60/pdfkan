@@ -58,3 +58,7 @@ Fill PDF form fields,edit,could,no,no,#77 - fix plan item 7
 Scanner capture with camera,convert,could,no,no,"#80, #74 - angle C roadmap"
 Document library with folders and tags,library,should,no,yes,#70 - local IndexedDB Pustaka page; folders, tags, favorites, trash, versions; save from tool results
 Full-text search over library,library,should,no,yes,#75 - lazy PDF text index cached in IndexedDB; names, tags, folders, source and text
+PDF workspace viewer with zoom and thumbnails,workspace,should,yes,yes,#workspace; page nav, zoom 50-250%, fit width, thumbnails, open from upload or Pustaka
+Find text in PDF,workspace,should,yes,yes,case-insensitive search over the text layer; per-page hits, snippets and highlight boxes
+Overlay editor (text image highlight box),workspace,could,no,yes,place drag nudge delete on the page; baked into the PDF with pdf-lib as an overlay - original text is not edited
+Document templates (letter certificate receipt),create,could,no,yes,#/create; template-based PDF creation with pdf-lib

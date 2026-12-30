@@ -115,3 +115,13 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - Settings > Hapus semua data now clears the library too; Privacy page lists the library; sidebar gets a Pustaka link.
 - e2e: new `f28-library.spec.ts` (library flow + axe on the populated page, save-from-tool + versioning checked by real page counts, trash lifecycle). a11y/mobile route lists include `/library`. Suite now 164 tests, all pass.
 - README, features.csv, sw cache v6 and docs/app refreshed.
+
+## Round 10 - PDF Workspace: Ruang Kerja and Buat PDF (2026-12-30)
+
+- New `#/workspace` ("Ruang Kerja"): page viewer rendered with pdf.js (page nav, thumbnails up to 60 pages, zoom 50-250% plus "Pas lebar", `HALAMAN X DARI N`), open from upload or straight from a Pustaka document.
+- Find text: case-insensitive search over the text layer returns hit counts and snippets per page, jumps to the first matching page, and draws highlight boxes over matching items.
+- Overlay editor: place text, PNG/JPG image, highlight, or box by picking a tool and tapping the page; drag or arrow-key nudge (Shift = 5%), Delete removes, properties panel edits text/size/color/width. "Simpan PDF" bakes the overlays into the pages with pdf-lib (`workspace.ts`); the original text is untouched and the UI says so.
+- New `#/create` ("Buat PDF"): template-based creator for Surat (title, number, date, recipient, wrapped body, sender), Sertifikat (A4 landscape with frame, recipient name, description, issuer, date), and Kwitansi (receipt with amount, purpose, date, receiver). Built with pdf-lib (`creator.ts`), validated fields with named errors, output runs through the shared ResultCard (download, print, save to Pustaka).
+- Sidebar gains Ruang Kerja and Buat PDF links; both routes are in the a11y and 390px specs.
+- e2e: `f29-workspace.spec.ts` (viewer/zoom/thumbnails/search + axe, overlay bake verified by real PDF text extraction per page, open from Pustaka) and `f30-create.spec.ts` (letter validation + pages, certificate landscape size, receipt content). Suite now 174 tests, all pass.
+- README, features.csv, sw cache v7 and docs/app refreshed.
