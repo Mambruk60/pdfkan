@@ -1,6 +1,7 @@
 import { PDFDocument, type PDFEmbeddedPage, type PDFPage } from "@cantoo/pdf-lib";
 import * as pdfjs from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import { pdfiumExtractText, pdfiumRenderPage } from "./engines/pdfium";
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -24,18 +25,27 @@ export async function renderPage(
   pageNumber: number,
   scale = 1.4
 ): Promise<HTMLCanvasElement> {
-  const doc = await pdfjs.getDocument({ data: copy(bytes) }).promise;
   try {
-    const page = await doc.getPage(pageNumber);
-    const viewport = page.getViewport({ scale });
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.ceil(viewport.width);
-    canvas.height = Math.ceil(viewport.height);
-    const ctx = canvas.getContext("2d")!;
-    await page.render({ canvasContext: ctx, viewport }).promise;
-    return canvas;
-  } finally {
-    await doc.destroy();
+    const doc = await pdfjs.getDocument({ data: copy(bytes) }).promise;
+    try {
+      const page = await doc.getPage(pageNumber);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      const ctx = canvas.getContext("2d")!;
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      return canvas;
+    } finally {
+      await doc.destroy();
+    }
+  } catch (err) {
+    // pdf.js could not render this page: fall back to the PDFium engine.
+    try {
+      return await pdfiumRenderPage(bytes, pageNumber, scale);
+    } catch {
+      throw err;
+    }
   }
 }
 
@@ -44,26 +54,43 @@ export async function renderPages(
   pageNumbers: number[],
   scale = 0.6
 ): Promise<HTMLCanvasElement[]> {
-  const doc = await pdfjs.getDocument({ data: copy(bytes) }).promise;
   try {
-    const out: HTMLCanvasElement[] = [];
-    for (const n of pageNumbers) {
-      const page = await doc.getPage(n);
-      const viewport = page.getViewport({ scale });
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.ceil(viewport.width);
-      canvas.height = Math.ceil(viewport.height);
-      const ctx = canvas.getContext("2d")!;
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      out.push(canvas);
+    const doc = await pdfjs.getDocument({ data: copy(bytes) }).promise;
+    try {
+      const out: HTMLCanvasElement[] = [];
+      for (const n of pageNumbers) {
+        const page = await doc.getPage(n);
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const ctx = canvas.getContext("2d")!;
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        out.push(canvas);
+      }
+      return out;
+    } finally {
+      await doc.destroy();
     }
-    return out;
-  } finally {
-    await doc.destroy();
+  } catch (err) {
+    // pdf.js failed: render every requested page with PDFium instead.
+    try {
+      const out: HTMLCanvasElement[] = [];
+      for (const n of pageNumbers) out.push(await pdfiumRenderPage(bytes, n, scale));
+      return out;
+    } catch {
+      throw err;
+    }
   }
 }
 
-export async function extractText(bytes: ArrayBuffer, pageNumbers?: number[]): Promise<string> {
+export type TextEngine = "auto" | "pdfium";
+
+function hasRealText(text: string): boolean {
+  return text.replace(/--- page \d+ ---/g, "").trim().length > 0;
+}
+
+async function extractTextPdfjs(bytes: ArrayBuffer, pageNumbers?: number[]): Promise<string> {
   const doc = await pdfjs.getDocument({ data: copy(bytes) }).promise;
   try {
     const chunks: string[] = [];
@@ -82,6 +109,44 @@ export async function extractText(bytes: ArrayBuffer, pageNumbers?: number[]): P
   } finally {
     await doc.destroy();
   }
+}
+
+/**
+ * Extracts the text layer. "auto" uses pdf.js and falls back to PDFium when
+ * pdf.js fails or finds no text at all; "pdfium" asks PDFium first.
+ */
+export async function extractText(
+  bytes: ArrayBuffer,
+  pageNumbers?: number[],
+  engine: TextEngine = "auto"
+): Promise<string> {
+  if (engine === "pdfium") {
+    try {
+      const out = await pdfiumExtractText(bytes, pageNumbers);
+      if (hasRealText(out)) return out;
+    } catch {
+      /* fall through to pdf.js */
+    }
+  }
+  let out: string;
+  try {
+    out = await extractTextPdfjs(bytes, pageNumbers);
+  } catch (err) {
+    try {
+      return await pdfiumExtractText(bytes, pageNumbers);
+    } catch {
+      throw err;
+    }
+  }
+  if (!hasRealText(out)) {
+    try {
+      const alt = await pdfiumExtractText(bytes, pageNumbers);
+      if (hasRealText(alt)) return alt;
+    } catch {
+      /* keep the pdf.js result */
+    }
+  }
+  return out;
 }
 
 /** Renders every page and rebuilds the PDF as JPEG pages (the size fallback). */

@@ -4,7 +4,7 @@ import { Dropzone } from "../components/Dropzone";
 import { Button, Field, Input, Segmented } from "../components/ui";
 import { PageRangeField, ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
-import { extractText, loadPdf, renderPages } from "../lib/pdf";
+import { extractText, loadPdf, renderPages, type TextEngine } from "../lib/pdf";
 import { ocrCanvas, type OcrLang } from "../lib/ocr";
 import { baseName, resolvePageSelection } from "../lib/utils";
 
@@ -13,6 +13,7 @@ type Mode = "fast" | "ocr";
 export default function PdfToTextTool() {
   const { file, onFiles } = useSingleFile();
   const [mode, setMode] = useState<Mode>("fast");
+  const [engine, setEngine] = useState<TextEngine>("auto");
   const [lang, setLang] = useState<OcrLang>("eng");
   const [range, setRange] = useState("");
   const [pageCount, setPageCount] = useState(0);
@@ -55,7 +56,7 @@ export default function PdfToTextTool() {
           }
           out = parts.join("\n\n");
         } else {
-          out = await extractText(file.bytes, pages);
+          out = await extractText(file.bytes, pages, engine);
         }
       } finally {
         setProgress(null);
@@ -98,6 +99,17 @@ export default function PdfToTextTool() {
               { value: "ocr", label: "OCR mendalam", sub: "Model lokal" },
             ]}
           />
+          {mode === "fast" ? (
+            <Segmented<TextEngine>
+              label="Mesin teks"
+              value={engine}
+              onChange={setEngine}
+              options={[
+                { value: "auto", label: "Otomatis", sub: "pdf.js + cadangan PDFium" },
+                { value: "pdfium", label: "PDFium", sub: "Mesin kedua" },
+              ]}
+            />
+          ) : null}
           {mode === "ocr" ? (
             <>
               <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">

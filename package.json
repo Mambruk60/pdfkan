@@ -16,6 +16,7 @@
         "@capacitor/android": "^9.2.1",
         "@capacitor/app": "^9.0.3",
         "@capacitor/core": "^9.2.1",
+        "@hyzyla/pdfium": "^3.0.1",
         "@tesseract.js-data/eng": "^1.0.0",
         "@tesseract.js-data/ind": "^1.0.0",
         "fflate": "^0.8.2",
