@@ -1,5 +1,6 @@
 import { PDFDocument } from "@cantoo/pdf-lib";
 import { loadPdf, pageDisplaySize, renderPages } from "./pdf";
+import { optimizePdfImages } from "./engines/imageOptimize";
 
 export type TargetCompressResult = {
   bytes: Uint8Array;
@@ -53,6 +54,21 @@ export async function compressToTarget(
     }
   } catch {
     /* unreadable by pdf-lib: continue with rasterization through pdf.js */
+  }
+
+  // 1b. Keep the text layer: recompress embedded JPEG images (MozJPEG) before rasterizing whole pages.
+  onProgress?.("Mengoptimalkan gambar di dalam PDF...");
+  for (const quality of [82, 72, 62, 52]) {
+    try {
+      const res = await optimizePdfImages(bytes, quality);
+      if (!res.changed || res.stats.replaced === 0) break;
+      if (res.bytes.byteLength < best.byteLength) best = res.bytes;
+      if (res.bytes.byteLength <= targetBytes) {
+        return { bytes: res.bytes, reached: true, attempt: `gambar dioptimalkan (kualitas ${quality}%)` };
+      }
+    } catch {
+      break;
+    }
   }
 
   // 2. Render every page once at the highest DPI, then downscale per attempt.

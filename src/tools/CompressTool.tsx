@@ -7,6 +7,7 @@ import { useProcessor } from "./useProcessor";
 import { loadPdf, rasterizePdf } from "../lib/pdf";
 import { compressToTarget } from "../lib/compress";
 import { qpdfCompress } from "../lib/engines/qpdf";
+import { optimizePdfImages } from "../lib/engines/imageOptimize";
 import { baseName, formatBytes } from "../lib/utils";
 
 type Strategy = "high" | "standard" | "smallest" | "target";
@@ -71,6 +72,22 @@ export default function CompressTool() {
           if (q.byteLength < best.byteLength) best = q;
         } catch {
           /* qpdf engine unavailable: keep the plain rebuild */
+        }
+        try {
+          // Re-encode embedded JPEGs with MozJPEG: smaller file, text stays selectable.
+          const img = await optimizePdfImages(file.bytes, 82);
+          if (img.changed && img.bytes.byteLength < best.byteLength) {
+            let cand = img.bytes;
+            try {
+              const q2 = await qpdfCompress(cand.slice().buffer as ArrayBuffer);
+              if (q2.byteLength < cand.byteLength) cand = q2;
+            } catch {
+              /* keep the MozJPEG result */
+            }
+            if (cand.byteLength < best.byteLength) best = cand;
+          }
+        } catch {
+          /* image optimiser unavailable: keep the rebuild */
         }
         bytes = best;
       } else if (strategy === "standard") {
