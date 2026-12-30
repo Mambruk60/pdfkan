@@ -62,3 +62,7 @@ PDF workspace viewer with zoom and thumbnails,workspace,should,yes,yes,#workspac
 Find text in PDF,workspace,should,yes,yes,case-insensitive search over the text layer; per-page hits, snippets and highlight boxes
 Overlay editor (text image highlight box),workspace,could,no,yes,place drag nudge delete on the page; baked into the PDF with pdf-lib as an overlay - original text is not edited
 Document templates (letter certificate receipt),create,could,no,yes,#/create; template-based PDF creation with pdf-lib
+Extract tables to CSV,convert,should,no,yes,#/extract-tables; row/column heuristic from text positions; preview + CSV download
+Repair inspection report,repair,should,no,yes,#/repair; header/version, EOF marker, xref validation, structure, encryption, metadata
+OCR Indonesian language,extract,should,yes,yes,#/pdf-to-text + #/ocr-pdf language picker (Inggris / Indonesia / Inggris + Indonesia); ind model vendored under public/tesseract/lang
+Batch processing queue,batch,should,yes,yes,#/batch; sequential queue for extract text / compress / dark mode; per-file status; ZIP download with unique names

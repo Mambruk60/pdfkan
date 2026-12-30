@@ -5,7 +5,7 @@ import { Button, Field, Input, Segmented } from "../components/ui";
 import { PageRangeField, ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { extractText, loadPdf, renderPages } from "../lib/pdf";
-import { ocrCanvas } from "../lib/ocr";
+import { ocrCanvas, type OcrLang } from "../lib/ocr";
 import { baseName, resolvePageSelection } from "../lib/utils";
 
 type Mode = "fast" | "ocr";
@@ -13,6 +13,7 @@ type Mode = "fast" | "ocr";
 export default function PdfToTextTool() {
   const { file, onFiles } = useSingleFile();
   const [mode, setMode] = useState<Mode>("fast");
+  const [lang, setLang] = useState<OcrLang>("eng");
   const [range, setRange] = useState("");
   const [pageCount, setPageCount] = useState(0);
   const [name, setName] = useState("extracted");
@@ -49,7 +50,7 @@ export default function PdfToTextTool() {
           const parts: string[] = [];
           for (let i = 0; i < canvases.length; i++) {
             setProgress(`OCR halaman ${i + 1} dari ${pages.length} (hal. ${pages[i]})...`);
-            const t = await ocrCanvas(canvases[i]);
+            const t = await ocrCanvas(canvases[i], lang);
             parts.push(`--- page ${pages[i]} ---\n${t.trim()}`);
           }
           out = parts.join("\n\n");
@@ -98,10 +99,22 @@ export default function PdfToTextTool() {
             ]}
           />
           {mode === "ocr" ? (
-            <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">
-              OCR lebih lambat: setiap halaman dirender lalu dipindai model lokal di perangkatmu. Tidak ada yang
-              dikirim ke server.
-            </p>
+            <>
+              <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">
+                OCR lebih lambat: setiap halaman dirender lalu dipindai model lokal di perangkatmu. Tidak ada yang
+                dikirim ke server.
+              </p>
+              <Segmented<OcrLang>
+                label="Bahasa OCR"
+                value={lang}
+                onChange={setLang}
+                options={[
+                  { value: "eng", label: "Inggris" },
+                  { value: "ind", label: "Indonesia" },
+                  { value: "eng+ind", label: "Inggris + Indonesia" },
+                ]}
+              />
+            </>
           ) : null}
           <PageRangeField
             id="p2t-range"

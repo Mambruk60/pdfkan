@@ -1,5 +1,5 @@
 /* pdfkan offline cache: cache-first for same-origin GETs. */
-const CACHE = "pdfkan-v7";
+const CACHE = "pdfkan-v8";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/index.html"])).then(() => self.skipWaiting()));

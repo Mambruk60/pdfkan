@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Clock, FilePenLine, LayoutTemplate, Library, Menu, Moon, Search, Settings, Sun, X, Info } from "lucide-react";
+import { Clock, FilePenLine, LayoutTemplate, Library, ListChecks, Menu, Moon, Search, Settings, Sun, X, Info } from "lucide-react";
 import { useSettings } from "../lib/settings";
 import { CATEGORIES, CATEGORY_LABEL, TOOLS } from "../tools/registry";
 import { cx } from "../lib/utils";
@@ -95,6 +95,9 @@ function SideNav({ route, onNavigate }: { route: string; onNavigate?: () => void
         </a>
         <a href="#/library" onClick={onNavigate} className={linkClass(route === "/library")}>
           <Library className="h-4 w-4" aria-hidden /> Pustaka
+        </a>
+        <a href="#/batch" onClick={onNavigate} className={linkClass(route === "/batch")}>
+          <ListChecks className="h-4 w-4" aria-hidden /> Batch
         </a>
         <a href="#/activity" onClick={onNavigate} className={linkClass(route === "/activity")}>
           <Clock className="h-4 w-4" aria-hidden /> Aktivitas

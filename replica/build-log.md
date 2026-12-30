@@ -125,3 +125,12 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - Sidebar gains Ruang Kerja and Buat PDF links; both routes are in the a11y and 390px specs.
 - e2e: `f29-workspace.spec.ts` (viewer/zoom/thumbnails/search + axe, overlay bake verified by real PDF text extraction per page, open from Pustaka) and `f30-create.spec.ts` (letter validation + pages, certificate landscape size, receipt content). Suite now 174 tests, all pass.
 - README, features.csv, sw cache v7 and docs/app refreshed.
+
+## Round 11 - advanced processing: tables, inspection, Indonesian OCR, batch (2026-12-30)
+
+- OCR languages: vendored the Indonesian tesseract model (`@tesseract.js-data/ind`, 4.0.0_best_int → `public/tesseract/lang/ind.traineddata.gz`, 1.2 MB); `ocr.ts` caches one worker per language; language picker (Inggris / Indonesia / Inggris + Indonesia) on PDF ke Teks (OCR mode) and OCR Searchable PDF; default stays Inggris.
+- New tool Ekstrak Tabel (`#/extract-tables`, 34 tools total): heuristic rows/columns from pdf.js text positions (baseline rows, column split on clear horizontal gaps), CSV output with quoting, preview table + summary (tables/rows), named error when nothing looks like a table.
+- Perbaiki PDF: read-only inspection report before repair (`inspect.ts`): size, header/version, %%EOF marker, xref table validation (classic tables and xref streams; counts entries not pointing at objects), structure load + page count, encryption state, title/author. The corrupt fixture is named precisely: "Tabel xref rusak: N dari M entri...".
+- New Batch page (`#/batch`): sequential queue over multiple PDFs with three operations (Ekstrak teks .txt, Kompres PDF standar, Mode gelap PDF), per-file status (menunggu / memproses / selesai / gagal: alasan), remove individual files, re-run on operation change, ZIP with unique output names through the shared ResultCard.
+- e2e: `f31-extract-tables.spec.ts`, `f32-repair-report.spec.ts` (with axe on the report), `f33-batch.spec.ts` (ZIP contents verified with fflate, dark PDFs parsed with pdf-lib), `f34-ocr-indonesian.spec.ts` (real Indonesian OCR on a generated image-only PDF + searchable OCR language picker). `/extract-tables` and `/batch` added to a11y and mobile route specs. Suite now 186 tests, all pass.
+- README, features.csv, landing page tool count (17 → 34), sw cache v8 and docs/app refreshed.

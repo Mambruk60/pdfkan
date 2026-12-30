@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { ScanLine } from "lucide-react";
 import { Dropzone } from "../components/Dropzone";
-import { Button, Field, Input, Select } from "../components/ui";
+import { Button, Field, Input, Segmented, Select } from "../components/ui";
 import { FileCard, ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { addSearchableOcr } from "../lib/ocrPdf";
+import type { OcrLang } from "../lib/ocr";
 import { baseName } from "../lib/utils";
 
 export default function OcrPdfTool() {
   const { file, onFiles, reset: resetFile } = useSingleFile();
   const [quality, setQuality] = useState("2");
+  const [lang, setLang] = useState<OcrLang>("eng");
   const [name, setName] = useState("searchable");
   const [progress, setProgress] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -24,7 +26,7 @@ export default function OcrPdfTool() {
       if (!file) throw new Error("Pilih PDF dulu");
       const scale = parseFloat(quality) || 2;
       try {
-        const res = await addSearchableOcr(file.bytes, { scale, onProgress: setProgress });
+        const res = await addSearchableOcr(file.bytes, { scale, lang, onProgress: setProgress });
         setInfo(
           `${res.ocrPages} halaman diberi lapisan teks · ${res.words} kata ditambahkan` +
             (res.skippedPages > 0 ? ` · ${res.skippedPages} halaman sudah punya teks` : "") +
@@ -61,9 +63,19 @@ export default function OcrPdfTool() {
             }}
           />
           <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">
-            OCR berjalan lokal dengan model bahasa Inggris (eng) di perangkatmu. Halaman yang sudah punya lapisan teks
+            OCR berjalan lokal dengan model bahasa pilihanmu di perangkat. Halaman yang sudah punya lapisan teks
             dibiarkan utuh; gambar halaman tidak diubah atau dirasterisasi ulang.
           </p>
+          <Segmented<OcrLang>
+            label="Bahasa OCR"
+            value={lang}
+            onChange={setLang}
+            options={[
+              { value: "eng", label: "Inggris" },
+              { value: "ind", label: "Indonesia" },
+              { value: "eng+ind", label: "Inggris + Indonesia" },
+            ]}
+          />
           <Field label="Kualitas OCR" htmlFor="ocr-pdf-quality">
             <Select id="ocr-pdf-quality" value={quality} onChange={(e) => setQuality(e.target.value)}>
               <option value="2">Standar (144 DPI)</option>

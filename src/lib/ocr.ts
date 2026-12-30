@@ -1,24 +1,31 @@
 import { createWorker, type Worker } from "tesseract.js";
 
+export type OcrLang = "eng" | "ind" | "eng+ind";
+
 /**
  * OCR runs entirely on the device. The engine, its wasm core and the
- * language model are served from /tesseract (vendored, never a CDN).
+ * language models are served from /tesseract (vendored, never a CDN).
  */
-let workerPromise: Promise<Worker> | null = null;
+const workers = new Map<OcrLang, Promise<Worker>>();
 
-function getWorker(): Promise<Worker> {
+function getWorker(lang: OcrLang = "eng"): Promise<Worker> {
   const base = import.meta.env.BASE_URL;
-  return (workerPromise ??= createWorker("eng", 1, {
-    workerPath: `${base}tesseract/worker.min.js`,
-    corePath: `${base}tesseract/core`,
-    langPath: `${base}tesseract/lang`,
-    cacheMethod: "none",
-    gzip: true,
-  }));
+  let worker = workers.get(lang);
+  if (!worker) {
+    worker = createWorker(lang, 1, {
+      workerPath: `${base}tesseract/worker.min.js`,
+      corePath: `${base}tesseract/core`,
+      langPath: `${base}tesseract/lang`,
+      cacheMethod: "none",
+      gzip: true,
+    });
+    workers.set(lang, worker);
+  }
+  return worker;
 }
 
-export async function ocrCanvas(canvas: HTMLCanvasElement): Promise<string> {
-  const worker = await getWorker();
+export async function ocrCanvas(canvas: HTMLCanvasElement, lang: OcrLang = "eng"): Promise<string> {
+  const worker = await getWorker(lang);
   const { data } = await worker.recognize(canvas);
   return data.text;
 }
@@ -35,8 +42,8 @@ export type OcrWord = {
 export type OcrWordsResult = { text: string; words: OcrWord[] };
 
 /** Recognizes a canvas and also returns every word with its pixel bounding box. */
-export async function ocrCanvasWords(canvas: HTMLCanvasElement): Promise<OcrWordsResult> {
-  const worker = await getWorker();
+export async function ocrCanvasWords(canvas: HTMLCanvasElement, lang: OcrLang = "eng"): Promise<OcrWordsResult> {
+  const worker = await getWorker(lang);
   const { data } = await worker.recognize(canvas, {}, { text: true, blocks: true });
   const words: OcrWord[] = [];
   for (const block of data.blocks ?? []) {

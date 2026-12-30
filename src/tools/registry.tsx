@@ -29,6 +29,7 @@ import {
   ShieldCheck,
   SquareDashed,
   Stamp,
+  Table2,
   TextCursorInput,
   Type,
   Wrench,
@@ -67,6 +68,7 @@ import InvertTool from "./InvertTool";
 import OcrPdfTool from "./OcrPdfTool";
 import CompareTool from "./CompareTool";
 import SanitizeTool from "./SanitizeTool";
+import ExtractTablesTool from "./ExtractTablesTool";
 
 export type Category = "EDIT" | "SECURE" | "CONVERT" | "OPTIMIZE";
 export const CATEGORIES = ["ALL", "EDIT", "SECURE", "CONVERT", "OPTIMIZE"] as const;
@@ -115,6 +117,7 @@ export const TOOLS: ToolMeta[] = [
   { id: "ocr-pdf", name: "OCR Searchable PDF", description: "Tambahkan lapisan teks ke PDF pindaian agar bisa dicari.", category: "CONVERT", icon: ScanLine, route: "/ocr-pdf", component: OcrPdfTool },
   { id: "compare-pdf", name: "Bandingkan PDF", description: "Bandingkan teks dua PDF halaman demi halaman.", category: "EDIT", icon: FileDiff, route: "/compare-pdf", component: CompareTool },
   { id: "sanitize-pdf", name: "Bersihkan PDF", description: "Hapus metadata, lampiran, skrip, anotasi, dan thumbnail.", category: "SECURE", icon: ShieldAlert, route: "/sanitize-pdf", component: SanitizeTool },
+  { id: "extract-tables", name: "Ekstrak Tabel", description: "Tarik baris dan kolom tabel dari PDF jadi CSV.", category: "CONVERT", icon: Table2, route: "/extract-tables", component: ExtractTablesTool },
 ];
 
 export function toolForRoute(route: string): ToolMeta | undefined {
