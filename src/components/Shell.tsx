@@ -169,7 +169,7 @@ export function Shell({ route, children }: { route: string; children: ReactNode 
 
       <div className="min-w-0 flex-1">
         {/* mobile top bar */}
-        <header className="sticky top-0 z-40 flex h-header items-center justify-between border-b border-border bg-bg/85 px-4 backdrop-blur lg:hidden pt-4 pb-2 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
+        <header className="sticky top-0 z-40 flex h-header items-center justify-between border-b border-border bg-bg/85 px-4 backdrop-blur lg:hidden pt-4 pt-[env(safe-area-inset-top)]">
           <button onClick={() => setNavOpen(true)} aria-label="Buka menu" className="grid h-9 w-9 place-items-center rounded-pill text-muted hover:bg-surface-2">
             <Menu className="h-5 w-5" />
           </button>

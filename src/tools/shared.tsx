@@ -19,7 +19,7 @@ export function ToolPage({
   action?: ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-4 lg:px-8 lg:pt-6 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-4 lg:px-8 lg:pt-6 pt-[env(safe-area-inset-top)]">
       <nav aria-label="Remah roti" className="flex items-center gap-1.5 text-xs text-muted">
         <a href="#/" className="hover:text-text">
           Alat
@@ -36,9 +36,9 @@ export function ToolPage({
           </h1>
           <p className="mt-1 text-sm text-muted">{description}</p>
         </header>
-        <div className="space-y-4 p-4 sm:p-5">{children}</div>
+        <div className="space-y-4 p-4 sm:p-5 pb-24">{children}</div>
         {action ? (
-          <div className="sticky bottom-0 rounded-b-xl border-t border-border bg-bg/95 px-4 py-3 pb-4 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:px-5">
+          <div className="fixed bottom-0 left-0 right-0 z-40 rounded-t-2xl border-t border-border bg-bg/95 px-4 py-3 pb-4 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:px-5 mx-auto max-w-3xl">
             {action}
           </div>
         ) : null}
