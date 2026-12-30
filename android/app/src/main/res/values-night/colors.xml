@@ -25,11 +25,9 @@
     <color name="onBackground">#EEF5F0</color>
     <color name="onPrimary">#0A0F0C</color>
     <color name="onSecondary">#0A0F0C</color>
-    <color name="onError">#FFFFFF</color>
 
     <!-- Background (dark) -->
     <color name="background">#0A0F0C</color>
-    <color name="onBackground">#EEF5F0</color>
 
     <!-- Error (dark) -->
     <color name="error">#F07C7C</color>
