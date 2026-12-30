@@ -9,7 +9,8 @@ import { useProcessor } from "./useProcessor";
 import { MM_TO_PT } from "../lib/pdf";
 import { cleanScanCanvas } from "../lib/scanClean";
 import { cropDocumentCanvas } from "../lib/scanCrop";
-import { ocrCanvas, type OcrLang } from "../lib/ocr";
+import type { OcrLang } from "../lib/ocr";
+import { addSearchableOcr } from "../lib/ocrPdf";
 import { addLibraryDoc, setLibraryText } from "../lib/library";
 import { formatBytes } from "../lib/utils";
 
@@ -116,8 +117,8 @@ export default function ScanTool() {
       if (items.length === 0) throw new Error("Tambahkan minimal satu gambar dulu");
       const marginPt = Number(margin) * MM_TO_PT;
       const doc = await PDFDocument.create();
-      const ocrTexts: string[] = [];
 
+      // 1. Assemble the scanned PDF: crop -> deskew/contrast -> embed each image.
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
         setProgress(`Memproses halaman ${i + 1} dari ${items.length}...`);
@@ -127,20 +128,31 @@ export default function ScanTool() {
         const jpeg = await canvasToJpeg(canvas);
         const img = await doc.embedJpg(jpeg);
         addPage(doc, img, size, marginPt);
-
-        if (ocr) {
-          setProgress(`OCR halaman ${i + 1} dari ${items.length}...`);
-          try {
-            const text = await ocrCanvas(canvas, ocrLang);
-            if (text.trim()) ocrTexts.push(text.trim());
-          } catch {
-            /* OCR failure on one page: keep the image page, skip its text */
-          }
-        }
       }
       setProgress(null);
 
-      const bytes = await doc.save();
+      let bytes: Uint8Array = await doc.save();
+      let ocrText = "";
+
+      // 2. One OCR pass adds an invisible text layer (searchable in any PDF reader)
+      //    and returns the text for the library's full-text search. The pages are
+      //    already deskewed/cleaned above, so re-cleaning is skipped.
+      if (ocr) {
+        try {
+          const res = await addSearchableOcr(bytes.slice().buffer as ArrayBuffer, {
+            scale: 2,
+            lang: ocrLang,
+            clean: false,
+            onProgress: setProgress,
+          });
+          bytes = res.bytes;
+          ocrText = res.text;
+        } catch {
+          /* OCR found no text or failed: keep the image-only PDF. */
+        }
+        setProgress(null);
+      }
+
       const fileName = `${name.trim() || "pindaian"}.pdf`;
 
       if (saveToLibrary) {
@@ -150,8 +162,8 @@ export default function ScanTool() {
           bytes,
           source: "Pemindai",
         });
-        if (ocr && ocrTexts.length > 0) {
-          await setLibraryText(libDoc.id, ocrTexts.join("\n\n"));
+        if (ocrText.trim()) {
+          await setLibraryText(libDoc.id, ocrText);
         }
         toast("success", `${fileName} disimpan ke Pustaka`);
       }

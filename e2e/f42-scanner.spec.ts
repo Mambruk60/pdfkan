@@ -1,9 +1,29 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import { PDFDocument } from "@cantoo/pdf-lib";
-import { expectNoErrors, monitor, upload } from "./helpers";
+import { expectNoErrors, monitor, pageText, upload } from "./helpers";
 
 const IMAGE = "replica/testdata/test-image.png";
+
+/** Renders a simple text image so OCR has something to recognize. */
+async function makeTextImage(page: Page): Promise<string> {
+  await page.goto("/");
+  const dataUrl = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 1000;
+    c.height = 360;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#000000";
+    ctx.font = "bold 72px sans-serif";
+    ctx.fillText("Halo Dunia 123", 60, 190);
+    return c.toDataURL("image/png");
+  });
+  const path = test.info().outputPath("scan-text.png");
+  fs.writeFileSync(path, Buffer.from(dataUrl.split(",")[1], "base64"));
+  return path;
+}
 
 test.describe("F42 Scanner (Pemindai)", () => {
   test("F42-H1 scans an image into a PDF and saves it to the library", async ({ page }) => {
@@ -28,6 +48,32 @@ test.describe("F42 Scanner (Pemindai)", () => {
 
     const doc = await PDFDocument.load(fs.readFileSync(path));
     expect(doc.getPageCount()).toBe(1);
+    expectNoErrors(errors);
+  });
+
+  test("F42-H3 OCR makes the scanned PDF searchable outside the app", async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors = monitor(page);
+    const image = await makeTextImage(page);
+
+    await page.goto("/#/scan");
+    await upload(page, [image]);
+    await expect(page.getByText("1 gambar")).toBeVisible();
+    // OCR is on by default; keep the A4 size and the default name.
+    await page.getByRole("button", { name: /Pindai/ }).click();
+    await expect(page.getByText("Siap disimpan")).toBeVisible({ timeout: 120_000 });
+
+    const dl = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Unduh", exact: true }).click();
+    const path = test.info().outputPath("scan-ocr.pdf");
+    await (await dl).saveAs(path);
+
+    const doc = await PDFDocument.load(fs.readFileSync(path));
+    expect(doc.getPageCount()).toBe(1);
+    // The invisible text layer must be readable by a standard PDF text extractor.
+    const text = await pageText(path);
+    expect(text).toMatch(/Halo/i);
+    expect(text).toContain("123");
     expectNoErrors(errors);
   });
 

@@ -9,6 +9,8 @@ export type SearchableOcrResult = {
   ocrPages: number;
   skippedPages: number;
   words: number;
+  /** Concatenated OCR text from the processed pages, for full-text search. */
+  text: string;
 };
 
 /** WinAnsi-safe text for the standard Helvetica font. */
@@ -41,6 +43,7 @@ export async function addSearchableOcr(
     let ocrPages = 0;
     let skippedPages = 0;
     let wordCount = 0;
+    const pageTexts: string[] = [];
 
     for (let n = 1; n <= total; n++) {
       opts.onProgress?.(`OCR halaman ${n} dari ${total}...`);
@@ -61,8 +64,9 @@ export async function addSearchableOcr(
       await page.render({ canvasContext: ctx, viewport }).promise;
 
       const source = opts.clean === false ? canvas : cleanScanCanvas(canvas);
-      const { words } = await ocrCanvasWords(source, opts.lang);
+      const { text, words } = await ocrCanvasWords(source, opts.lang);
       if (words.length === 0) continue;
+      if (text.trim()) pageTexts.push(text.trim());
 
       const target = doc.getPage(n - 1);
       let drawn = 0;
@@ -111,7 +115,7 @@ export async function addSearchableOcr(
       throw new Error("OCR tidak menemukan teks di halaman yang dipindai.");
     }
 
-    return { bytes: await doc.save(), ocrPages, skippedPages, words: wordCount };
+    return { bytes: await doc.save(), ocrPages, skippedPages, words: wordCount, text: pageTexts.join("\n\n") };
   } finally {
     await pdfjsDoc.destroy();
   }
