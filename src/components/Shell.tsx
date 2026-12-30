@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Clock, FilePenLine, LayoutTemplate, Library, ListChecks, Menu, Moon, Search, Settings, Sun, X, Info } from "lucide-react";
+import { Clock, FilePenLine, LayoutTemplate, Library, ListChecks, Menu, Moon, Search, Settings, Sun, WifiOff, X, Info } from "lucide-react";
 import { useSettings } from "../lib/settings";
 import { CATEGORIES, CATEGORY_LABEL, TOOLS } from "../tools/registry";
 import { cx } from "../lib/utils";
@@ -124,10 +124,22 @@ function SideNav({ route, onNavigate }: { route: string; onNavigate?: () => void
 
 export function Shell({ route, children }: { route: string; children: ReactNode }) {
   const [navOpen, setNavOpen] = useState(false);
+  const [online, setOnline] = useState(() => navigator.onLine);
 
   useEffect(() => {
     setNavOpen(false);
   }, [route]);
+
+  useEffect(() => {
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
 
   useEffect(() => {
     if (!navOpen) return;
@@ -166,6 +178,12 @@ export function Shell({ route, children }: { route: string; children: ReactNode 
             <Clock className="h-5 w-5" />
           </a>
         </header>
+        {!online ? (
+          <p role="status" className="flex items-center gap-2 border-b border-warning/40 bg-warning/10 px-4 py-2 text-xs font-medium text-warning lg:px-8">
+            <WifiOff className="h-3.5 w-3.5 flex-none" aria-hidden />
+            Mode offline — semua alat tetap berfungsi di perangkat ini.
+          </p>
+        ) : null}
         <main className="min-w-0 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">{children}</main>
       </div>
     </div>

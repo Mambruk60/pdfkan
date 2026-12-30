@@ -72,5 +72,5 @@ Status: fixed - the bottom action is hidden while a result is shown.
 ## To check (not reproduced)
 
 - Unlock button stays disabled while typing a (correct) password - only a stub today, re-check when the engine lands.
-- PWA install and offline boot were never exercised.
+- PWA install and offline boot: verified by `e2e/pwa-offline.spec.ts` (production precache service worker + offline reload).
 - IndexedDB quota errors on very large history entries.
