@@ -42,6 +42,18 @@
   nav.main { display: flex; align-items: center; gap: 6px; }
   nav.main a { text-decoration: none; font-size: 13px; color: var(--muted); padding: 8px 10px; border-radius: 999px; }
   nav.main a:hover { color: var(--text); background: var(--surface-2); }
+  .dl-menu { position: relative; }
+  .dl-menu > button { font: inherit; font-size: 13px; font-weight: inherit; color: var(--muted);
+    background: none; border: 0; padding: 8px 10px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px; }
+  .dl-menu > button:hover { color: var(--text); background: var(--surface-2); }
+  .dl-panel { position: absolute; top: calc(100% + 6px); right: 0; min-width: 248px; z-index: 40;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(16, 24, 40, .14); padding: 6px; display: none; }
+  .dl-menu:hover .dl-panel, .dl-menu:focus-within .dl-panel { display: block; }
+  nav.main .dl-panel a { display: block; padding: 9px 12px; border-radius: 10px; font-size: 13px; color: var(--text); }
+  nav.main .dl-panel a:hover { background: var(--surface-2); }
+  .dl-panel a small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
   .gh { display: inline-flex; align-items: center; gap: 6px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     height: 40px; padding: 0 18px; border-radius: 12px; font-weight: 600; font-size: 13px;
@@ -190,11 +202,18 @@
     <nav class="main" aria-label="Navigasi">
       <a href="#fitur" class="hide-sm">Fitur</a>
       <a href="#privasi" class="hide-sm">Privasi</a>
-      <a href="#unduh">Unduh</a>
+      <div class="dl-menu">
+        <button type="button" aria-haspopup="true">Unduh <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="dl-panel" role="menu">
+          <a href="https://github.com/Mambruk60/pdfkan/releases/download/v0.1.0/pdfkan-release.apk">Android APK<small>pdfkan-release.apk · v0.1.0 · ditandatangani resmi</small></a>
+          <a href="https://github.com/Mambruk60/pdfkan/releases" target="_blank" rel="noopener">Semua rilis<small>Riwayat versi di GitHub Releases</small></a>
+          <a href="./app/">Versi web / PWA<small>Langsung jalan di browser, bisa dipasang</small></a>
+        </div>
+      </div>
       <a class="gh" href="https://github.com/Mambruk60/pdfkan" target="_blank" rel="noopener" aria-label="GitHub pdfkan">
         <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
       </a>
-      <a class="btn primary" style="margin-left:6px" href="https://github.com/Mambruk60/pdfkan/releases" target="_blank" rel="noopener">Unduh APK</a>
+      <a class="btn primary" style="margin-left:6px" href="https://github.com/Mambruk60/pdfkan/releases/download/v0.1.0/pdfkan-release.apk">Unduh APK</a>
     </nav>
   </div>
 </header>
@@ -207,7 +226,7 @@
         <h1>PDF-mu tidak pernah meninggalkan <em>perangkatmu.</em></h1>
         <p class="lede">Gabung, pisah, kompres, tanda tangan, kunci dan konversi dokumen - semuanya diproses lokal, tanpa akun dan tanpa unggahan.</p>
         <div class="cta">
-          <a class="btn primary" href="https://github.com/Mambruk60/pdfkan/releases" target="_blank" rel="noopener">
+          <a class="btn primary" href="https://github.com/Mambruk60/pdfkan/releases/download/v0.1.0/pdfkan-release.apk">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
             Unduh APK
           </a>
@@ -264,7 +283,7 @@
         </svg>
         <span class="chip c1"><i></i>AES-256 lokal</span>
         <span class="chip c2"><i></i>tanpa unggahan</span>
-        <span class="chip c3"><i></i>34 alat</span>
+        <span class="chip c3"><i></i>35 alat</span>
       </div>
     </div>
   </section>
@@ -274,7 +293,7 @@
       <div class="sec-head reveal">
         <p class="sec-kicker">Fitur</p>
         <h2>Satu kotak alat, semua di perangkatmu.</h2>
-        <p>Tiga puluh empat alat untuk pekerjaan PDF sehari-hari - dari menggabung halaman sampai mengunci dokumen, plus Pustaka, Ruang Kerja, Buat PDF, dan Batch.</p>
+        <p>Tiga puluh lima alat untuk pekerjaan PDF sehari-hari - dari menggabung halaman sampai mengunci dokumen, plus Pemindai, Pustaka, Ruang Kerja, Buat PDF, dan Batch.</p>
       </div>
       <div class="cards">
         <div class="card reveal">
@@ -319,7 +338,7 @@
       </div>
       <div class="shots">
         <figure class="shot reveal" style="margin:0">
-          <img src="assets/beranda.png" alt="Beranda pdfkan: sidebar alat dan direktori 34 alat" loading="lazy">
+          <img src="assets/beranda.png" alt="Beranda pdfkan: sidebar alat dan direktori 35 alat" loading="lazy">
           <figcaption>Beranda - direktori alat</figcaption>
         </figure>
         <figure class="shot reveal d1" style="margin:0">
@@ -358,10 +377,11 @@
           <h2>Bawa pdfkan ke mana-mana.</h2>
           <p>APK Android tersedia di halaman Releases GitHub. Versi web langsung jalan di browser - dan bisa dipasang sebagai aplikasi.</p>
           <div class="cta">
-            <a class="btn primary" href="https://github.com/Mambruk60/pdfkan/releases" target="_blank" rel="noopener">Unduh APK</a>
+            <a class="btn primary" href="https://github.com/Mambruk60/pdfkan/releases/download/v0.1.0/pdfkan-release.apk">Unduh APK v0.1.0</a>
+            <a class="btn ghost" href="https://github.com/Mambruk60/pdfkan/releases" target="_blank" rel="noopener">Semua rilis</a>
             <a class="btn ghost" href="./app/">Buka versi web</a>
           </div>
-          <p class="note">APK akan muncul di Releases setelah rilis pertama dipublikasikan.</p>
+          <p class="note">APK ditandatangani kunci rilis resmi pdfkan (SHA-256 2B:5B:D7:8C:D8:00:A5:8E:43:E3:32:9E:CE:C1:8E:92:64:CA:4A:76:C1:B0:97:1E:2C:ED:4B:D5:DF:65:67:F8). Perbarui hanya dari tautan ini atau GitHub Releases.</p>
         </div>
         <div class="qr" aria-hidden="true">
           <span>APK &amp; web<br>di GitHub</span>
