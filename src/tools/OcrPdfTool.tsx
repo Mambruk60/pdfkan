@@ -12,6 +12,7 @@ export default function OcrPdfTool() {
   const { file, onFiles, reset: resetFile } = useSingleFile();
   const [quality, setQuality] = useState("2");
   const [lang, setLang] = useState<OcrLang>("eng");
+  const [clean, setClean] = useState(true);
   const [name, setName] = useState("searchable");
   const [progress, setProgress] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -26,7 +27,7 @@ export default function OcrPdfTool() {
       if (!file) throw new Error("Pilih PDF dulu");
       const scale = parseFloat(quality) || 2;
       try {
-        const res = await addSearchableOcr(file.bytes, { scale, lang, onProgress: setProgress });
+        const res = await addSearchableOcr(file.bytes, { scale, lang, clean, onProgress: setProgress });
         setInfo(
           `${res.ocrPages} halaman diberi lapisan teks · ${res.words} kata ditambahkan` +
             (res.skippedPages > 0 ? ` · ${res.skippedPages} halaman sudah punya teks` : "") +
@@ -76,6 +77,10 @@ export default function OcrPdfTool() {
               { value: "eng+ind", label: "Inggris + Indonesia" },
             ]}
           />
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={clean} onChange={(e) => setClean(e.target.checked)} className="accent-accent-strong" />
+            Rapikan pindaian (luruskan &amp; pertegas)
+          </label>
           <Field label="Kualitas OCR" htmlFor="ocr-pdf-quality">
             <Select id="ocr-pdf-quality" value={quality} onChange={(e) => setQuality(e.target.value)}>
               <option value="2">Standar (144 DPI)</option>

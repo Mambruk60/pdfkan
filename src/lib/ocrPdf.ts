@@ -2,6 +2,7 @@ import { StandardFonts, TextRenderingMode, degrees, rgb } from "@cantoo/pdf-lib"
 import * as pdfjs from "pdfjs-dist";
 import { loadPdf } from "./pdf";
 import { ocrCanvasWords, type OcrLang } from "./ocr";
+import { cleanScanCanvas } from "./scanClean";
 
 export type SearchableOcrResult = {
   bytes: Uint8Array;
@@ -29,7 +30,7 @@ function cleanWord(raw: string): string {
  */
 export async function addSearchableOcr(
   bytes: ArrayBuffer,
-  opts: { scale: number; lang?: OcrLang; onProgress?: (message: string) => void }
+  opts: { scale: number; lang?: OcrLang; clean?: boolean; onProgress?: (message: string) => void }
 ): Promise<SearchableOcrResult> {
   const data = new Uint8Array(bytes.slice(0));
   const pdfjsDoc = await pdfjs.getDocument({ data }).promise;
@@ -59,7 +60,8 @@ export async function addSearchableOcr(
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvasContext: ctx, viewport }).promise;
 
-      const { words } = await ocrCanvasWords(canvas, opts.lang);
+      const source = opts.clean === false ? canvas : cleanScanCanvas(canvas);
+      const { words } = await ocrCanvasWords(source, opts.lang);
       if (words.length === 0) continue;
 
       const target = doc.getPage(n - 1);

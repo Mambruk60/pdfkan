@@ -70,3 +70,8 @@ Batch processing queue,batch,should,yes,yes,#/batch; sequential queue for extrac
 Output verification before result,pipeline,must,no,yes,useProcessor verifies every output (PDF structure via pdf-lib re-parse + page count, text non-empty, zip/docx PK magic, png/jpeg magic); named failure throws
 Registered job operations,pipeline,should,no,yes,runJob validate -> run -> verify; BATCH_OPERATIONS registry for batch; engine map in replica/engine-registry.md
 Web Worker for heavy merge,pipeline,should,no,yes,Gabung PDF runs in a module worker (copy pages + per-file rotation) with main-thread fallback; announces pdfkan:merge-engine
+PDFium second engine,extract,should,yes,yes,@hyzyla/pdfium wasm 5.2 MB lazy; engine picker in PDF ke Teks + automatic text/render fallback when pdf.js fails or finds no text
+qpdf validation decrypt and lossless compress,security,should,yes,yes,@mssio/qpdf-wasm 12.4.2 in its own worker; qpdf --check row in repair report; Unlock decrypts with qpdf (INVALID_PASSWORD named); high compress keeps smaller of qpdf/pdf-lib
+OxiPNG PNG optimisation,optimize,could,no,yes,@jsquash/oxipng wasm; PDF to Image PNG + Extract Images zip keep the smaller valid PNG
+Scan cleanup before OCR,extract,should,no,yes,canvas grayscale + auto contrast + projection-profile deskew; checkbox Rapikan pindaian in PDF ke Teks (OCR) and OCR Searchable
+Table export to XLSX,convert,should,no,yes,minimal OOXML writer via fflate; one sheet per detected table; CSV stays the default format

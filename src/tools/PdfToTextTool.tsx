@@ -6,6 +6,7 @@ import { PageRangeField, ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { extractText, loadPdf, renderPages, type TextEngine } from "../lib/pdf";
 import { ocrCanvas, type OcrLang } from "../lib/ocr";
+import { cleanScanCanvas } from "../lib/scanClean";
 import { baseName, resolvePageSelection } from "../lib/utils";
 
 type Mode = "fast" | "ocr";
@@ -15,6 +16,7 @@ export default function PdfToTextTool() {
   const [mode, setMode] = useState<Mode>("fast");
   const [engine, setEngine] = useState<TextEngine>("auto");
   const [lang, setLang] = useState<OcrLang>("eng");
+  const [clean, setClean] = useState(true);
   const [range, setRange] = useState("");
   const [pageCount, setPageCount] = useState(0);
   const [name, setName] = useState("extracted");
@@ -51,7 +53,8 @@ export default function PdfToTextTool() {
           const parts: string[] = [];
           for (let i = 0; i < canvases.length; i++) {
             setProgress(`OCR halaman ${i + 1} dari ${pages.length} (hal. ${pages[i]})...`);
-            const t = await ocrCanvas(canvases[i], lang);
+            const source = clean ? cleanScanCanvas(canvases[i]) : canvases[i];
+            const t = await ocrCanvas(source, lang);
             parts.push(`--- page ${pages[i]} ---\n${t.trim()}`);
           }
           out = parts.join("\n\n");
@@ -126,6 +129,10 @@ export default function PdfToTextTool() {
                   { value: "eng+ind", label: "Inggris + Indonesia" },
                 ]}
               />
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={clean} onChange={(e) => setClean(e.target.checked)} className="accent-accent-strong" />
+                Rapikan pindaian (luruskan &amp; pertegas)
+              </label>
             </>
           ) : null}
           <PageRangeField

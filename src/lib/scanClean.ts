@@ -28,7 +28,7 @@ export function cleanScanCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
   let acc = 0;
   for (let v = 0; v < 256; v++) {
     acc += hist[v];
-    if (acc >= total * 0.02) {
+    if (acc >= total * 0.005) {
       lo = v;
       break;
     }
@@ -37,33 +37,49 @@ export function cleanScanCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
   acc = 0;
   for (let v = 255; v >= 0; v--) {
     acc += hist[v];
-    if (acc >= total * 0.02) {
+    if (acc >= total * 0.005) {
       hi = v;
       break;
     }
   }
-  const range = Math.max(1, hi - lo);
-  for (let p = 0; p < total; p++) {
-    const v = Math.max(0, Math.min(255, ((gray[p] - lo) * 255) / range));
-    gray[p] = v;
-    const i = p * 4;
-    d[i] = d[i + 1] = d[i + 2] = v;
-    d[i + 3] = 255;
+  // Sparse text pages can collapse the percentile window: only stretch when there is a real range.
+  if (hi - lo >= 24) {
+    const range = hi - lo;
+    for (let p = 0; p < total; p++) {
+      const v = Math.max(0, Math.min(255, ((gray[p] - lo) * 255) / range));
+      gray[p] = v;
+      const i = p * 4;
+      d[i] = d[i + 1] = d[i + 2] = v;
+      d[i + 3] = 255;
+    }
+    wctx.putImageData(img, 0, 0);
   }
-  wctx.putImageData(img, 0, 0);
 
   // 2. deskew: pick the angle (-6..6 deg, 0.5 step) that sharpens horizontal text rows
   const step = Math.max(1, Math.ceil(Math.max(w, h) / 600));
   const sw = Math.ceil(w / step);
   const sh = Math.ceil(h / step);
   const dark = new Uint8Array(sw * sh);
+  let darkCount = 0;
+  const usedRows = new Uint8Array(sh);
   for (let y = 0; y < sh; y++) {
     for (let x = 0; x < sw; x++) {
-      dark[y * sw + x] = gray[y * step * w + x * step] < 150 ? 1 : 0;
+      const isDark = gray[y * step * w + x * step] < 150;
+      dark[y * sw + x] = isDark ? 1 : 0;
+      if (isDark) {
+        darkCount++;
+        usedRows[y] = 1;
+      }
     }
   }
+  let rowCount = 0;
+  for (let i = 0; i < sh; i++) rowCount += usedRows[i];
+  // Too little ink or a single line of text: the projection profile is not reliable, skip deskew.
+  if (darkCount < 300 || rowCount < 6) return work;
+
   let bestAngle = 0;
   let bestScore = -1;
+  let zeroScore = 0;
   const cx = sw / 2;
   const cy = sh / 2;
   for (let a = -6; a <= 6; a += 0.5) {
@@ -80,12 +96,14 @@ export function cleanScanCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
     }
     let score = 0;
     for (let i = 0; i < sh; i++) score += rows[i] * rows[i];
+    if (a === 0) zeroScore = score;
     if (score > bestScore) {
       bestScore = score;
       bestAngle = a;
     }
   }
-  if (Math.abs(bestAngle) < 0.25) return work;
+  // Only rotate when the tilted profile is clearly sharper than the upright one.
+  if (Math.abs(bestAngle) < 0.25 || bestScore < zeroScore * 1.03) return work;
 
   const out = document.createElement("canvas");
   out.width = w;

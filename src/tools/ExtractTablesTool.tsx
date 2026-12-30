@@ -1,15 +1,19 @@
 import { useState } from "react";
 import { Table2 } from "lucide-react";
 import { Dropzone } from "../components/Dropzone";
-import { Button, Field, Input } from "../components/ui";
+import { Button, Field, Input, Segmented } from "../components/ui";
 import { FileCard, ResultCard, ToolPage, useSingleFile } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { extractTables, tablesToCsv, type TableBlock } from "../lib/tables";
+import { tablesToXlsx } from "../lib/xlsx";
 import { cx, formatBytes } from "../lib/utils";
+
+type Fmt = "csv" | "xlsx";
 
 export default function ExtractTablesTool() {
   const { file, onFiles, reset: resetFile } = useSingleFile();
   const [tables, setTables] = useState<TableBlock[]>([]);
+  const [fmt, setFmt] = useState<Fmt>("csv");
   const [name, setName] = useState("tabel");
   const { busy, result, run, reset } = useProcessor({ id: "extract-tables", name: "Ekstrak Tabel" });
 
@@ -19,8 +23,16 @@ export default function ExtractTablesTool() {
       const found = await extractTables(file.bytes);
       if (found.length === 0) throw new Error("Tidak ada tabel yang terdeteksi di PDF ini");
       setTables(found);
+      const outBase = name.trim() || "tabel";
+      if (fmt === "xlsx") {
+        return {
+          name: `${outBase}.xlsx`,
+          mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          bytes: tablesToXlsx(found),
+        };
+      }
       return {
-        name: `${name.trim() || "tabel"}.csv`,
+        name: `${outBase}.csv`,
         mime: "text/csv",
         bytes: new TextEncoder().encode(tablesToCsv(found)),
       };
@@ -51,6 +63,15 @@ export default function ExtractTablesTool() {
               reset();
               setTables([]);
             }}
+          />
+          <Segmented<Fmt>
+            label="Format keluaran"
+            value={fmt}
+            onChange={setFmt}
+            options={[
+              { value: "csv", label: "CSV", sub: "Teks polos" },
+              { value: "xlsx", label: "Excel (XLSX)", sub: "Satu sheet per tabel" },
+            ]}
           />
           <Field label="Nama berkas keluaran" htmlFor="tables-name">
             <Input id="tables-name" value={name} onChange={(e) => setName(e.target.value)} />

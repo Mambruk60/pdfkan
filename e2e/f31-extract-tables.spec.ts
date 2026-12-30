@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import { PDFDocument, StandardFonts } from "@cantoo/pdf-lib";
+import { strFromU8, unzipSync } from "fflate";
 import { expectNoErrors, monitor, upload } from "./helpers";
 
 const PDF2 = "replica/testdata/sample-2p.pdf";
@@ -51,6 +52,30 @@ test.describe("F31 Ekstrak Tabel", () => {
     expect(csv).toContain("Jeruk,12,8000");
     expect(csv).toContain("Total,23000");
     expectNoErrors(errors);
+  });
+
+  test("F31-E2 exports an Excel workbook with one sheet per table", async ({ page }) => {
+    test.setTimeout(60_000);
+    const tablePdf = await makeTablePdf(test.info().outputPath("table-xlsx.pdf"));
+    await page.goto("/#/extract-tables");
+    await upload(page, [tablePdf]);
+    await page.getByRole("radio", { name: /Excel \(XLSX\)/ }).click();
+    await page.getByRole("main").getByRole("button", { name: "Ekstrak tabel" }).click();
+    await expect(page.getByText("Siap disimpan")).toBeVisible();
+    const dl = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Unduh", exact: true }).click();
+    const download = await dl;
+    expect(download.suggestedFilename()).toBe("tabel.xlsx");
+    const out = test.info().outputPath("tabel.xlsx");
+    await download.saveAs(out);
+
+    const entries = unzipSync(new Uint8Array(fs.readFileSync(out)));
+    const sheet = strFromU8(entries["xl/worksheets/sheet1.xml"]);
+    const workbook = strFromU8(entries["xl/workbook.xml"]);
+    expect(workbook).toContain('name="Tabel 1"');
+    expect(sheet).toContain("Apel");
+    expect(sheet).toContain("<v>15000</v>");
+    expect(sheet).toContain("Total");
   });
 
   test("F31-E1 a PDF without a table reports that nothing was found", async ({ page }) => {

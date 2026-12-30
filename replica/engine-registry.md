@@ -14,7 +14,7 @@ validate input  ->  process (engine adapter)  ->  verify output  ->  result card
 - **verify** (`verifyOutput`): re-reads every output before it is announced as ready.
   - `application/pdf` -> header + pdf-lib re-parse + at least one page
   - `text/*` -> decodes and is non-empty
-  - `application/zip` / `.docx` -> `PK` magic
+  - `application/zip` / `.docx` / `.xlsx` -> `PK` magic
   - `image/png`, `image/jpeg` -> magic bytes
   - anything else -> non-empty
   A failed check throws a named error (`Hasil tidak lolos verifikasi: ...`); nothing is saved to history.
@@ -24,30 +24,43 @@ Registered `Operation` objects (`runJob(op, input)`):
 - `batch-teks`, `batch-kompres`, `batch-gelap` (src/lib/batch.ts) — used by the `#/batch` queue.
 Tools in the 34-tool registry (`src/tools/registry.tsx`) call `useProcessor` and inherit the same output verification.
 
-## Workers
+## Engines & adapters (src/lib/engines/)
 
-| Worker | File | Used by | Fallback |
-| --- | --- | --- | --- |
-| merge | `src/workers/merge.worker.ts` via `src/lib/mergeJob.ts` | Gabung PDF (copy pages + bake per-file rotation, save) | main-thread `mergeLocally` when Workers fail |
-
-`mergePdfsInWorker` announces `pdfkan:merge-engine` (`worker` or `main`) for tests/telemetry-free debugging.
-pdf.js also renders/reads in its own bundled worker (`pdf.worker.min-*.mjs`, served from the app origin).
-
-## Engines & licenses
-
-| Engine | License | Capabilities in pdfkan | Used by |
-| --- | --- | --- | --- |
-| @cantoo/pdf-lib 2.x | MIT | read/write/rewrite PDFs, copy/rotate/crop/resize pages, merge/split, flatten forms, draw text/images/shapes, AES-256 encrypt/decrypt, permissions, metadata, searchable OCR text layer, templates, overlay bake | 30+ tools, Pustaka/workspace/creator, merge worker |
-| pdf.js (pdfjs-dist 4.x) | Apache-2.0 | page rendering (canvas), text layer extraction, thumbnail rendering, text search boxes, embedded image scan (operator list) | all previews, PDF ke Gambar/Teks, Ruang Kerja, Ekstrak Tabel, Ekstrak Gambar, perbaikan |
-| tesseract.js 7.x | Apache-2.0 | local OCR, word boxes for invisible text layer; language models eng + ind vendored under `public/tesseract/lang` (`@tesseract.js-data/eng` 2.95 MB, `ind` 1.19 MB, best_int 4.0.0) | PDF ke Teks (OCR), OCR Searchable PDF |
-| fflate | MIT | ZIP write (split results, image exports, batch zip), ZIP read (e.g. docx container) | zip outputs, `docx.ts` |
-| idb | ISC | IndexedDB wrapper: history, historyText, signatures, libraryDocs/Folders/Text/Versions (db v3) | riwayat, tanda tangan, Pustaka |
-| docx (own writer, `src/lib/docx.ts`) | project code | minimal .docx (OOXML zip) writer | PDF ke Word |
+| Engine / adapter | License | Weight | Capabilities in pdfkan | Used by |
+| --- | --- | --- | --- | --- |
+| @cantoo/pdf-lib 2.x | MIT | in bundle | read/write/rewrite PDFs, copy/rotate/crop/resize pages, merge/split, flatten forms, draw text/images/shapes, AES-256 encrypt/decrypt, permissions, metadata, searchable OCR text layer, templates, overlay bake | 30+ tools, Pustaka/workspace/creator, repair |
+| pdf.js (pdfjs-dist 4.x) | Apache-2.0 | in bundle + worker | primary page rendering (canvas), text layer extraction, thumbnails, text search boxes, embedded image scan, table heuristics | previews, PDF ke Gambar/Teks, Ruang Kerja, Ekstrak Tabel, Ekstrak Gambar |
+| **PDFium** (`@hyzyla/pdfium` 3.x, `engines/pdfium.ts`) | wrapper MIT; PDFium BSD-3/Apache | `pdfium.wasm` 5.2 MB, lazy | second engine: text extraction (PDF ke Teks engine picker + automatic fallback when pdf.js fails or returns no text) and page render fallback in `renderPage`/`renderPages` | PDF ke Teks, all previews via fallback |
+| **qpdf** (`@mssio/qpdf-wasm` 1.1, qpdf 12.4.2, `engines/qpdf.ts`) | Apache-2.0 | `qpdf.wasm` 2.2 MB + its own worker, lazy; excluded from Vite optimizeDeps (resolves assets via import.meta.url) | `qpdf --check` for the inspection report; strict-password `decrypt` in Buka Kunci (INVALID_PASSWORD named, pdf-lib fallback); lossless `compress` compared against pdf-lib rebuild in Kompres "Kualitas tinggi" | Perbaiki PDF report, Buka Kunci, Kompres |
+| **OxiPNG** (`@jsquash/oxipng` 2.3, `engines/oxipng.ts`) | Apache-2.0 (OxiPNG MIT) | wasm ~160 KB, lazy | lossless PNG optimisation; keeps the smaller of optimised/original | PDF ke Gambar (PNG), Ekstrak Gambar zip |
+| tesseract.js 7.x | Apache-2.0 | models eng 2.95 MB + ind 1.19 MB under `public/tesseract/lang` | local OCR (Inggris / Indonesia / Inggris + Indonesia), word boxes for the invisible text layer | PDF ke Teks (OCR), OCR Searchable PDF |
+| Scan cleanup (own, `src/lib/scanClean.ts`) | project code | 0 KB | grayscale + auto-contrast stretch (2%/98% percentiles), deskew by horizontal projection profile (-6..6°, 0.5° steps) before OCR | PDF ke Teks (OCR), OCR Searchable PDF ("Rapikan pindaian") |
+| fflate | MIT | in bundle | ZIP read/write: split/image/batch zips, minimal DOCX (`docx.ts`) and XLSX (`xlsx.ts`) writers | zip outputs, PDF ke Word, Ekstrak Tabel (XLSX) |
+| idb | ISC | in bundle | IndexedDB: history, historyText, signatures, library stores (db v3) | riwayat, tanda tangan, Pustaka |
 
 No AI/LLM/generative services are used anywhere; OCR is the only model-based feature and runs locally.
+All WASM binaries are shipped from the app's own origin (no CDN) and load lazily when the first operation needs them.
 
-## Resource & platform notes
+## Workers
 
-- Everything ships static (PWA, `docs/app` for GitHub Pages); the Android wrapper is Capacitor (`android/`).
-- Heavy page rasterization runs on the main thread with the UI kept responsive by async steps and progress text; PDF merging is off-main-thread via the merge worker.
-- Optional cloud processing, PostgreSQL, Tauri desktop shell and a public REST API are intentionally **not** part of pdfkan (see `replica/architecture.md`).
+| Worker | Source | Used by | Fallback |
+| --- | --- | --- | --- |
+| merge | `src/workers/merge.worker.ts` via `src/lib/mergeJob.ts` | Gabung PDF (copy pages + bake rotation) | main-thread `mergeLocally` |
+| qpdf | bundled inside `@mssio/qpdf-wasm` (module worker) | `--check`, decrypt, compress | adapter calls are caught; pdf-lib/pdf.js paths remain |
+| PDFium | none (main thread, lazy wasm) | text/render fallback | pdf.js remains primary |
+
+`mergePdfsInWorker` announces `pdfkan:merge-engine` (`worker` or `main`) for tests.
+
+## Next engine candidates (spiked, not yet integrated)
+
+- **pdfcpu WASM** (official `pdfcpu_0.16.x_Js_wasm`, Apache-2.0, ~6.7 MB) — optimize/validate; evaluate size vs qpdf gains.
+- **jSquash JPEG/resize** (MozJPEG + Lanczos) — re-encode embedded JPEG image XObjects so compression keeps text selectable without rasterizing whole pages.
+- **docx** npm — richer Word export (headings/tables/images).
+- **PDFium vector lines / table grid** — line-ruled table detection feeding XLSX.
+
+## Rejected (license / size / runtime)
+
+- **MuPDF, Ghostscript** — AGPL, incompatible with a commercial product.
+- **LibreOffice WASM** — hundreds of MB, not viable for a PWA/mobile app.
+- **PDFBox, veraPDF, tabula/camelot** — JVM/Python runtimes; no PDF/A certification claims.
+- **ImageMagick native** — replaced by OxiPNG / canvas / future OpenCV.js.
