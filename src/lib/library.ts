@@ -1,5 +1,6 @@
 import { getDb } from "./history";
 import { loadPdf } from "./pdf";
+import { ensureStorageQuota, isQuotaError, toStorageError } from "./storage";
 
 export type LibraryDoc = {
   id: string;
@@ -59,6 +60,9 @@ export async function addLibraryDoc({ name, mime, bytes, source }: AddDocInput):
   const existing = ((await d.getAll("libraryDocs")) as LibraryDoc[]).find(
     (x) => x.trashedAt === null && x.name.toLowerCase() === name.toLowerCase()
   );
+  try {
+    // Versi baru menyimpan salinan lama + berkas baru: cek kuota untuk keduanya.
+    await ensureStorageQuota(copy.byteLength + (existing?.size ?? 0));
   if (existing) {
     await d.put("libraryVersions", {
       id: crypto.randomUUID(),
@@ -82,24 +86,27 @@ export async function addLibraryDoc({ name, mime, bytes, source }: AddDocInput):
     await d.delete("libraryText", existing.id);
     return { doc, versioned: true };
   }
-  const doc: LibraryDoc = {
-    id: crypto.randomUUID(),
-    name,
-    mime,
-    size: copy.byteLength,
-    pages,
-    bytes: copy,
-    folderId: null,
-    tags: [],
-    favorite: false,
-    source,
-    version: 1,
-    createdAt: now,
-    updatedAt: now,
-    trashedAt: null,
-  };
-  await d.put("libraryDocs", doc);
-  return { doc, versioned: false };
+    const doc: LibraryDoc = {
+      id: crypto.randomUUID(),
+      name,
+      mime,
+      size: copy.byteLength,
+      pages,
+      bytes: copy,
+      folderId: null,
+      tags: [],
+      favorite: false,
+      source,
+      version: 1,
+      createdAt: now,
+      updatedAt: now,
+      trashedAt: null,
+    };
+    await d.put("libraryDocs", doc);
+    return { doc, versioned: false };
+  } catch (err) {
+    throw toStorageError(err);
+  }
 }
 
 export async function updateLibraryDoc(
@@ -187,5 +194,10 @@ export async function getLibraryTexts(): Promise<Record<string, string>> {
 }
 
 export async function setLibraryText(id: string, text: string): Promise<void> {
-  await (await getDb()).put("libraryText", { id, text });
+  try {
+    await (await getDb()).put("libraryText", { id, text });
+  } catch (err) {
+    /* indeks teks bersifat best-effort: kuota habis bukan kegagalan simpan dokumen */
+    if (!isQuotaError(err)) throw err;
+  }
 }

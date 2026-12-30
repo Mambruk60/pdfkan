@@ -22,6 +22,7 @@ import {
   type LibraryVersion,
 } from "../lib/library";
 import { extractText } from "../lib/pdf";
+import { StorageQuotaError } from "../lib/storage";
 import { baseName, cx, formatBytes, turunloadBytes } from "../lib/utils";
 
 const ALL = "all";
@@ -79,6 +80,7 @@ export function LibraryPage() {
 
   const addFiles = async (files: File[]) => {
     const skipped: string[] = [];
+    let quotaMessage: string | null = null;
     let added = 0;
     let versioned = 0;
     for (const f of files) {
@@ -95,8 +97,12 @@ export function LibraryPage() {
         });
         added++;
         if (res.versioned) versioned++;
-      } catch {
-        skipped.push(f.name);
+      } catch (err) {
+        if (err instanceof StorageQuotaError) {
+          quotaMessage = err.message;
+        } else {
+          skipped.push(f.name);
+        }
       }
     }
     if (added > 0) {
@@ -106,6 +112,7 @@ export function LibraryPage() {
         versioned > 0 ? `${added} dokumen disimpan (${versioned} versi baru)` : `${added} dokumen disimpan ke Pustaka`
       );
     }
+    if (quotaMessage) toast("error", quotaMessage);
     if (skipped.length > 0) toast("error", `Bukan PDF yang bisa dibaca: ${skipped.join(", ")}`);
   };
 

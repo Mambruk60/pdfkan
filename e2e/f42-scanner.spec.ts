@@ -179,6 +179,26 @@ test.describe("F42 Scanner (Pemindai)", () => {
     expectNoErrors(errors);
   });
 
+  test("F42-H7 kuota penyimpanan kecil ditolak dengan pesan khusus", async ({ page }) => {
+    const errors = monitor(page);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator.storage, "estimate", {
+        value: async () => ({ quota: 1000, usage: 0 }),
+        configurable: true,
+      });
+    });
+
+    await page.goto("/#/scan");
+    await upload(page, [IMAGE]);
+    await expect(page.getByText("1 gambar")).toBeVisible();
+    await page.getByRole("switch", { name: "OCR bisa dicari" }).click();
+
+    await page.getByRole("button", { name: /Pindai/ }).click();
+    await expect(page.getByRole("alert").first()).toContainText(/hampir penuh/i);
+    await expect(page.getByText("Siap disimpan")).toHaveCount(0);
+    expectNoErrors(errors);
+  });
+
   test("F42-H2 the scanner is reachable from the home tool list", async ({ page }) => {
     const errors = monitor(page);
     await page.goto("/#/");

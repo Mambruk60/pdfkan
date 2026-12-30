@@ -68,8 +68,8 @@ export function ResultCard({ result, onReset }: { result: ToolOutput; onReset: (
         "success",
         versioned ? `${result.name} disimpan sebagai versi baru di Pustaka` : `${result.name} disimpan ke Pustaka`
       );
-    } catch {
-      toast("error", "Gagal menyimpan ke Pustaka");
+    } catch (err) {
+      toast("error", err instanceof Error ? err.message : "Gagal menyimpan ke Pustaka");
     }
   };
 

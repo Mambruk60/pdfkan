@@ -40,6 +40,16 @@ test.describe("F03 Protect / F04 Unlock", () => {
     await expect(page.getByText("Siap disimpan")).toHaveCount(0);
   });
 
+  test("F04-E2 action enables only after typing the document password", async ({ page }) => {
+    const locked = await makeLocked(page, "secret123");
+    await page.goto("/#/unlock");
+    await upload(page, [locked]);
+    const action = page.getByRole("main").getByRole("button", { name: "Buka kunci PDF" });
+    await expect(action).toBeDisabled();
+    await page.getByLabel("Kata sandi dokumen").fill("secret123");
+    await expect(action).toBeEnabled();
+  });
+
   test("F03-E1 mismatched passwords keep the action disabled", async ({ page }) => {
     await page.goto("/#/protect");
     await upload(page, [PDF2]);

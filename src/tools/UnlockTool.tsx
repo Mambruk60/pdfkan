@@ -47,7 +47,7 @@ export default function UnlockTool() {
       description="Hapus kata sandi yang kamu tahu dari berkasmu sendiri. Semuanya berjalan lokal."
       action={
         result ? undefined : (
-          <Button className="w-full" disabled={!file} loading={busy} onClick={process}>
+          <Button className="w-full" disabled={!file || password.length === 0} loading={busy} onClick={process}>
             Buka kunci PDF
           </Button>
         )
@@ -61,7 +61,16 @@ export default function UnlockTool() {
           <Field label="Nama berkas keluaran" htmlFor="unlock-name">
             <Input id="unlock-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          {result ? <ResultCard result={result} onReset={() => { reset(); resetFile(); }} /> : null}
+          {result ? (
+            <ResultCard
+              result={result}
+              onReset={() => {
+                reset();
+                resetFile();
+                setPassword("");
+              }}
+            />
+          ) : null}
         </>
       ) : (
         <Dropzone

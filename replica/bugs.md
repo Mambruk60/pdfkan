@@ -71,6 +71,6 @@ Status: fixed - the bottom action is hidden while a result is shown.
 
 ## To check (not reproduced)
 
-- Unlock button stays disabled while typing a (correct) password - only a stub today, re-check when the engine lands.
+- Unlock: verified by `e2e/f03-protect.spec.ts` F04-H1 (correct password unlocks), F04-N1 (wrong password named), F04-E2 (action enables after typing).
 - PWA install and offline boot: verified by `e2e/pwa-offline.spec.ts` (production precache service worker + offline reload).
-- IndexedDB quota errors on very large history entries.
+- IndexedDB quota: guarded in `src/lib/storage.ts` - named quota errors before library saves, oldest-first trim retry for history, quota-tolerant text indexing; verified by `e2e/f42-scanner.spec.ts` F42-H7.

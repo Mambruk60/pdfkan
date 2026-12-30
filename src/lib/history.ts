@@ -1,4 +1,5 @@
 import { openDB, type IDBPDatabase } from "idb";
+import { StorageQuotaError, isQuotaError } from "./storage";
 
 export type HistoryEntry = {
   id: string;
@@ -42,7 +43,29 @@ export async function addHistory(
 ): Promise<HistoryEntry> {
   const d = await db();
   const full: HistoryEntry = { ...entry, id: crypto.randomUUID(), createdAt: Date.now() };
-  await d.put("history", full);
+  try {
+    await d.put("history", full);
+  } catch (err) {
+    if (!isQuotaError(err)) throw err;
+    // Riwayat bersifat disposable: buang entri terlama satu per satu dan coba lagi.
+    for (;;) {
+      const all = (await d.getAllFromIndex("history", "createdAt")) as HistoryEntry[];
+      const oldest = all.find((x) => x.id !== full.id);
+      if (!oldest) {
+        throw new StorageQuotaError(
+          "Penyimpanan lokal penuh. Hapus berkas lama di Pustaka atau berkas lain, lalu coba lagi."
+        );
+      }
+      await d.delete("history", oldest.id);
+      await d.delete("historyText", oldest.id);
+      try {
+        await d.put("history", full);
+        break;
+      } catch (retryErr) {
+        if (!isQuotaError(retryErr)) throw retryErr;
+      }
+    }
+  }
   if (limit > 0) {
     const all = await d.getAllFromIndex("history", "createdAt");
     const extra = all.slice(0, Math.max(0, all.length - limit));
@@ -86,7 +109,12 @@ export async function getHistoryTexts(): Promise<Record<string, string>> {
 }
 
 export async function setHistoryText(id: string, text: string): Promise<void> {
-  await (await db()).put("historyText", { id, text });
+  try {
+    await (await db()).put("historyText", { id, text });
+  } catch (err) {
+    /* teks pencarian bersifat best-effort: kuota habis bukan kegagalan simpan */
+    if (!isQuotaError(err)) throw err;
+  }
 }
 
 export { db as getDb };

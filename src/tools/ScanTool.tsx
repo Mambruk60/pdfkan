@@ -14,6 +14,7 @@ import type { OcrLang, OcrWord } from "../lib/ocr";
 import { ocrCanvasWords } from "../lib/ocr";
 import { addSearchableOcr } from "../lib/ocrPdf";
 import { addLibraryDoc, setLibraryText } from "../lib/library";
+import { ensureStorageQuota } from "../lib/storage";
 import { formatBytes } from "../lib/utils";
 
 type Item = { id: string; name: string; bytes: ArrayBuffer; type: string; size: number; url: string };
@@ -83,18 +84,6 @@ function addPage(doc: PDFDocument, img: PDFImage, size: PageSize, marginPt: numb
   const w = img.width * scale;
   const h = img.height * scale;
   page.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
-}
-
-/** Cek kuota IndexedDB sebelum menyimpan batch besar. */
-async function ensureStorageQuota(bytesNeeded: number): Promise<void> {
-  const estimate = await navigator.storage.estimate();
-  const available = (estimate.quota ?? 0) - (estimate.usage ?? 0);
-  if (bytesNeeded > available) {
-    throw new Error(
-      `Penyimpanan lokal hampir penuh (${formatBytes(available)} tersisa). ` +
-        "Hapus berkas di Pustaka atau Riwayat sebelum menyimpan."
-    );
-  }
 }
 
 /* ---------- tool ---------- */
