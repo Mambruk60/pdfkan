@@ -8,7 +8,7 @@ import { FileCard, ResultCard, ToolPage } from "./shared";
 import { useProcessor } from "./useProcessor";
 import { MM_TO_PT } from "../lib/pdf";
 import { cleanScanCanvas } from "../lib/scanClean";
-import { cropDocumentCanvas, cropToCardCanvas } from "../lib/scanCrop";
+import { cropDocumentCanvas, cropToCardCanvas, correctPerspective } from "../lib/scanCrop";
 import type { OcrLang } from "../lib/ocr";
 import { addSearchableOcr } from "../lib/ocrPdf";
 import { addLibraryDoc, setLibraryText } from "../lib/library";
@@ -70,6 +70,7 @@ export default function ScanTool() {
   const [margin, setMargin] = useState<Margin>("10");
   const [mode, setMode] = useState<ScanMode>("document");
   const [crop, setCrop] = useState(true);
+  const [perspective, setPerspective] = useState(true);
   const [clean, setClean] = useState(true);
   const [ocr, setOcr] = useState(true);
   const [ocrLang, setOcrLang] = useState<OcrLang>("eng+ind");
@@ -126,6 +127,7 @@ export default function ScanTool() {
         setProgress(`Memproses halaman ${i + 1} dari ${items.length}...`);
         let canvas = await fileToCanvas(it);
         if (crop) canvas = mode === "card" ? cropToCardCanvas(canvas) : cropDocumentCanvas(canvas);
+        if (perspective) canvas = correctPerspective(canvas);
         if (clean) canvas = cleanScanCanvas(canvas);
         const jpeg = await canvasToJpeg(canvas);
         const img = await doc.embedJpg(jpeg);
@@ -226,6 +228,10 @@ export default function ScanTool() {
                 <label className="flex items-center justify-between gap-3">
                   <span className="text-sm font-medium">Potong tepi</span>
                   <Switch checked={crop} onChange={setCrop} label="Potong tepi" />
+                </label>
+                <label className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-medium">Perbaiki perspektif</span>
+                  <Switch checked={perspective} onChange={setPerspective} label="Perbaiki perspektif" />
                 </label>
                 <label className="flex items-center justify-between gap-3">
                   <span className="text-sm font-medium">Rapikan (luruskan + perjelas)</span>

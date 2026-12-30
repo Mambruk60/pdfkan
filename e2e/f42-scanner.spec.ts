@@ -121,6 +121,64 @@ test.describe("F42 Scanner (Pemindai)", () => {
     expectNoErrors(errors);
   });
 
+  test("F42-H5 perspective correction straightens a trapezoid scan", async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors = monitor(page);
+
+    // Trapezoid: top edge narrower than bottom edge, like a document photographed
+    // from above at an angle. Black document on white background.
+    await page.goto("/");
+    const dataUrl = await page.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 800;
+      c.height = 500;
+      const ctx = c.getContext("2d")!;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#000000";
+      // Trapezoid: top narrower than bottom.
+      ctx.beginPath();
+      ctx.moveTo(240, 100);
+      ctx.lineTo(560, 100);
+      ctx.lineTo(640, 400);
+      ctx.lineTo(160, 400);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 40px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("TRAPEZOID DOC", 400, 250);
+      return c.toDataURL("image/png");
+    });
+    const imgPath = test.info().outputPath("trapezoid.png");
+    fs.writeFileSync(imgPath, Buffer.from(dataUrl.split(",")[1], "base64"));
+
+    await page.goto("/#/scan");
+    await upload(page, [imgPath]);
+    await expect(page.getByText("1 gambar")).toBeVisible();
+
+    // Perspective on (default), crop on, OCR off for a fast deterministic path.
+    await page.getByRole("switch", { name: "OCR bisa dicari" }).click();
+    await expect(page.getByRole("switch", { name: "OCR bisa dicari" })).toHaveAttribute("aria-checked", "false");
+
+    await page.getByRole("button", { name: /Pindai/ }).click();
+    await expect(page.getByText("Siap disimpan")).toBeVisible({ timeout: 120_000 });
+
+    const dl = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Unduh", exact: true }).click();
+    const path = test.info().outputPath("scan-perspective.pdf");
+    await (await dl).saveAs(path);
+
+    const doc = await PDFDocument.load(fs.readFileSync(path));
+    expect(doc.getPageCount()).toBe(1);
+    const first = doc.getPage(0);
+    // Corrected output should be roughly rectangular (not the skewed trapezoid).
+    const ratio = Math.max(first.getWidth(), first.getHeight()) / Math.min(first.getWidth(), first.getHeight());
+    expect(ratio).toBeGreaterThan(1.2);
+    expect(ratio).toBeLessThan(2.5);
+    expectNoErrors(errors);
+  });
+
   test("F42-H2 the scanner is reachable from the home tool list", async ({ page }) => {
     const errors = monitor(page);
     await page.goto("/#/");
