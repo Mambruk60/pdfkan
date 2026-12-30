@@ -34,8 +34,9 @@ History limit and auto-wipe,history,should,yes,yes,limit 5/10/20/50/unlimited; w
 Auto-download results,settings,should,yes,yes,
 Tool switcher menu,home,should,yes,yes,grouped by category
 PWA install and offline cache,platform,should,yes,partial,manifest and service worker written; install not verified
-Tap-to-open PDFs from file manager,platform,should,yes,no,needs the Capacitor Android wrapper
-Back button order handling,platform,should,yes,partial,in-app back arrow; no Android back integration
+Tap-to-open PDFs from file manager,platform,should,yes,yes,Android manifest VIEW/SEND intent filters + FileReceiver native plugin; PWA file_handlers + launchQueue; opened PDF lands in Ruang Kerja
+Back button order handling,platform,should,yes,yes,@capacitor/app backButton: history back, then home, exit at root; in-app back arrow unchanged
+Android APK build,platform,must,yes,yes,Capacitor android/ project with custom FileReceiver plugin; debug APK builds with gradlew assembleDebug (JDK 17 + SDK 37); publishing to GitHub Releases still open
 Signature reuse library,signature,should,yes,yes,kept in IndexedDB
 Deep OCR extraction,extract,should,yes,yes,tesseract.js vendored locally (eng model)
 Haptic feedback,settings,could,yes,partial,setting exists; no vibration on web

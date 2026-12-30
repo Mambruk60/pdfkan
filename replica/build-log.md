@@ -144,3 +144,12 @@ Tokens from `replica/design/`. Screenshots in `replica/clone-screens/`.
 - About page: new "Satu jalur untuk setiap operasi" section + tesseract.js credit; `replica/engine-registry.md` documents the pipeline, workers, engines and licenses (PRD ENGINE_REGISTRY deliverable).
 - e2e: `f35-jobs.spec.ts` (merge asserts the worker engine and a valid 5-page PDF; batch failure on an image-only PDF yields the named error and no result). Suite now 188 tests, all pass.
 - README, features.csv, sw cache v9 and docs/app refreshed.
+
+## Round 13 - platform: Android intents, back button, PWA file handlers, first APK build (2026-12-30)
+
+- Android manifest: intent filters for `ACTION_VIEW` (content/file, `application/pdf`) and `ACTION_SEND` (`application/pdf`) so pdfkan shows up in "open with" and the share sheet for PDFs.
+- Native plugin `FileReceiverPlugin.java` (Capacitor 9): captures the launch intent and new intents (`handleOnNewIntent`, `singleTask`), reads the URI via ContentResolver (display name + bytes, base64), exposes `getPendingFile()` and a `fileReceived` event when the web app is already running. Registered in `MainActivity.onCreate` before `super.onCreate`.
+- JS bridge `src/lib/native.ts` + open queue `src/lib/openFile.ts`: native pending file -> Ruang Kerja; `@capacitor/app` `backButton` (history back, then home, exit at app root); PWA side: `launchQueue` consumer + `file_handlers` for `application/pdf` in `manifest.webmanifest`. WorkspacePage consumes pending/incoming files and resets to them.
+- Built the first debug APK for real: `npm run build` -> `npx cap sync android` -> `./gradlew assembleDebug` (Gradle 9.9.2, JDK 17, Android SDK platform 37) -> `android/app/build/outputs/apk/debug/app-debug.apk` (18.2 MB). Verified with aapt2: package `app.pdfkan`, label pdfkan, launchable `app.pdfkan.MainActivity`, VIEW + SEND intent filters with `application/pdf`; FileReceiverPlugin + MainActivity present in classes7.dex. A copy sits at the repo root as `pdfkan-debug.apk` (gitignored via `*.apk`); publishing to GitHub Releases is still open.
+- e2e: `f36-platform.spec.ts` (stubbed `launchQueue` feeds a PDF while on Pustaka -> app routes to `#/workspace` and renders "HALAMAN 1 DARI 2"; manifest registers `.pdf`). Suite now 190 tests, all pass.
+- README (Android build steps, structure, roadmap), features.csv (file manager / back button = yes, APK build row), sw cache v10, manifest with file_handlers in `docs/app`, docs/app rebuilt.

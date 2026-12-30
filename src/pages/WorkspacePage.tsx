@@ -8,6 +8,7 @@ import { useProcessor } from "../tools/useProcessor";
 import { loadPdf, renderPage, renderPages } from "../lib/pdf";
 import { applyPlacements, editedName, findText, type Placement, type TextSearchResult } from "../lib/workspace";
 import { listLibraryDocs, type LibraryDoc } from "../lib/library";
+import { onIncomingFile, takePendingFile, type IncomingFile } from "../lib/openFile";
 import { baseName, cx, formatBytes } from "../lib/utils";
 
 type Tool = "select" | "text" | "image" | "highlight" | "box";
@@ -48,6 +49,17 @@ export function WorkspacePage() {
       .then((docs) => setStartDocs(docs.filter((d) => d.trashedAt === null && d.mime === "application/pdf")))
       .catch(() => {});
   }, [result]);
+
+  // Files opened from outside the app (Android intent, PWA file handler) land here.
+  useEffect(() => {
+    const open = (f: IncomingFile) => {
+      reset();
+      setFile({ name: f.name, bytes: f.bytes });
+    };
+    const pending = takePendingFile();
+    if (pending) open(pending);
+    return onIncomingFile(open);
+  }, []);
 
   const openFile = async (files: File[]) => {
     const f = files[0];

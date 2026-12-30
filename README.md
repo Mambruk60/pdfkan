@@ -97,6 +97,11 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck + build produksi (dist/)
 npm run test:e2e   # suite Playwright (memakai Google Chrome yang terpasang)
+
+# APK Android (butuh JDK 17 + Android SDK platform 37)
+npm run build
+npx cap sync android
+cd android && ./gradlew assembleDebug   # android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ## Struktur proyek
@@ -104,20 +109,22 @@ npm run test:e2e   # suite Playwright (memakai Google Chrome yang terpasang)
 ```
 src/
   components/   Shell navigasi, Dropzone, Toast, primitif UI
-  lib/          mesin PDF, riwayat (IndexedDB), pengaturan, router, tanda tangan
-  pages/        Beranda, Aktivitas, Pengaturan, Tentang, Welcome, Privasi, Ketentuan
+  lib/          mesin PDF, job pipeline, riwayat & Pustaka (IndexedDB), pengaturan, native bridge
+  pages/        Beranda, Aktivitas, Pustaka, Ruang Kerja, Buat PDF, Batch, Pengaturan, Tentang, dll.
   tools/        satu berkas per alat PDF + registry + kerangka ToolPage
+  workers/      Web Worker (gabung PDF)
   styles/       token desain + entry Tailwind
 e2e/            spec end-to-end Playwright
 docs/           landing page GitHub Pages + build web (docs/app)
-replica/        dokumen perencanaan: recon, arsitektur, parity, brand, launch
-scripts/        pembantu aset merek
-public/         manifest PWA, service worker, ikon
+replica/        dokumen perencanaan: recon, arsitektur, parity, brand, engine-registry, build-log
+scripts/        pembantu aset merek & fixture
+public/         manifest PWA, service worker, ikon, model OCR (tesseract)
+android/        wrapper Capacitor: intent PDF (buka dari file manager / share sheet), plugin FileReceiver
 ```
 
 ## Pengujian
 
-- 188 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
+- 190 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
 - Typecheck strict TypeScript dan build produksi bersih.
 
 ## Privasi
@@ -137,8 +144,8 @@ Aplikasi tidak mengirim dokumen ke mana pun. Kebijakan lengkapnya ada di aplikas
 - [x] Ruang Kerja: viewer PDF (zoom, thumbnail, cari teks) dan overlay teks/gambar/sorotan/kotak; Buat PDF dari template surat, sertifikat, kwitansi
 - [x] Processing lanjutan: Ekstrak Tabel ke CSV, laporan pemeriksaan berkas, OCR Bahasa Indonesia, antrean Batch dengan hasil ZIP
 - [x] Infrastruktur: pipeline Validasi → Proses → Verifikasi untuk semua keluaran, Web Worker untuk Gabung PDF, registry operasi + peta mesin di `replica/engine-registry.md`
-- [ ] Wrapper Android (Capacitor): buka dari file manager, share sheet
-- [ ] Rilis APK pertama
+- [x] Wrapper Android (Capacitor): buka PDF dari file manager & share sheet (intent VIEW/SEND + plugin FileReceiver), tombol back Android, file handler PWA (`launchQueue`), APK debug ter-build lewat Gradle
+- [ ] Rilis APK pertama (unggah ke GitHub Releases)
 
 ## Kontribusi
 
