@@ -119,7 +119,7 @@ android/        wrapper Capacitor: intent PDF (buka dari file manager / share sh
 
 ## Pengujian
 
-- 231 test end-to-end (41 berkas, Playwright + Chrome terpasang) - alur semua alat utama, audit layout mobile 320/360/375/390/412/430px + desktop (drawer buka/tutup, landscape, short screen, safe-area/notch, keyboard), viewport 390px untuk setiap rute, axe aksesibilitas setiap rute, dan boot offline PWA.
+- 243 test end-to-end (43 berkas, Playwright + Chrome terpasang) - alur semua alat utama, audit layout mobile 320/360/375/390/412/430px + desktop (drawer buka/tutup, landscape, short screen, safe-area/notch, keyboard), viewport 390px untuk setiap rute, axe aksesibilitas setiap rute, boot offline PWA, serta deployment subpath GitHub Pages (`/pdfkan/app/`: aset relatif, manifest, service worker scope, worker PDF & OCR).
 - Typecheck strict TypeScript, build produksi bersih, dan verifikasi `assembleDebug`/`assembleRelease` Gradle.
 
 ## Privasi

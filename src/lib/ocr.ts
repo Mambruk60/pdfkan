@@ -9,7 +9,10 @@ export type OcrLang = "eng" | "ind" | "eng+ind";
 const workers = new Map<OcrLang, Promise<Worker>>();
 
 function getWorker(lang: OcrLang = "eng"): Promise<Worker> {
-  const base = import.meta.env.BASE_URL;
+  // Resolve to an absolute directory URL: tesseract's worker resolves core/lang
+  // paths inside its own worker scope, so relative paths would double up under
+  // subpath deployments (e.g. GitHub Pages /pdfkan/app/).
+  const base = new URL(import.meta.env.BASE_URL, window.location.href).href;
   let worker = workers.get(lang);
   if (!worker) {
     worker = createWorker(lang, 1, {
