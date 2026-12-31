@@ -2,12 +2,15 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pdfkan - alat PDF privat</title>
-<meta name="description" content="Gabung, pisah, kompres, tanda tangan dan kunci PDF. Semuanya berjalan di perangkatmu - tanpa unggahan, tanpa akun.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pdfkan - alat PDF privat, 35 alat termasuk Pemindai OCR</title>
+<meta name="description" content="pdfkan - 35 alat PDF yang berjalan 100% lokal di perangkatmu: gabung, pisah, kompres, tanda tangan, kunci, konversi, dan Pemindai dokumen dengan OCR. Tersedia sebagai APK Android bertanda tangan dan PWA offline. Tanpa unggahan, tanpa akun.">
 <meta property="og:title" content="pdfkan - alat PDF privat">
-<meta property="og:description" content="Gabung, pisah, kompres, tanda tangan dan kunci PDF. Semuanya berjalan di perangkatmu.">
-<meta property="og:image" content="assets/og-image.png">
+<meta property="og:description" content="35 alat PDF lokal di perangkatmu, termasuk Pemindai dokumen/kartu dengan OCR. APK Android bertanda tangan + PWA offline di browser.">
+<meta property="og:url" content="https://mambruk60.github.io/pdfkan/">
+<meta property="og:image" content="https://mambruk60.github.io/pdfkan/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <style>
   :root {
@@ -47,12 +50,13 @@
     background: none; border: 0; padding: 8px 10px; border-radius: 999px; cursor: pointer;
     display: inline-flex; align-items: center; gap: 4px; }
   .dl-menu > button:hover { color: var(--text); background: var(--surface-2); }
-  .dl-panel { position: absolute; top: calc(100% + 6px); right: 0; min-width: 248px; z-index: 40;
+  .dl-panel { position: absolute; top: calc(100% + 6px); right: 0; min-width: 248px; max-width: calc(100vw - 24px); z-index: 40;
     background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
     box-shadow: 0 16px 40px rgba(16, 24, 40, .14); padding: 6px; display: none; }
-  .dl-menu:hover .dl-panel, .dl-menu:focus-within .dl-panel { display: block; }
+  .dl-menu.open .dl-panel { display: block; }
+  .dl-menu > button[aria-expanded="true"] { color: var(--text); background: var(--surface-2); }
   nav.main .dl-panel a { display: block; padding: 9px 12px; border-radius: 10px; font-size: 13px; color: var(--text); }
-  nav.main .dl-panel a:hover { background: var(--surface-2); }
+  nav.main .dl-panel a:hover, nav.main .dl-panel a:focus-visible { background: var(--surface-2); }
   .dl-panel a small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
   .gh { display: inline-flex; align-items: center; gap: 6px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -164,9 +168,10 @@
   .qr span { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .08em; }
   footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(--muted); font-size: 12px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
-  footer nav { display: flex; gap: 16px; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 10px 16px; }
   footer a { text-decoration: none; }
   footer a:hover { color: var(--text); }
+  .note { overflow-wrap: anywhere; }
 
   @media (max-width: 900px) {
     .hero .grid { grid-template-columns: 1fr; gap: 20px; }
@@ -180,6 +185,15 @@
     .cards, .privacy-grid { grid-template-columns: 1fr; }
     nav.main a.hide-sm { display: none; }
     .hero { padding-top: 36px; }
+    .top .wrap { height: 58px; gap: 8px; }
+    .brand { font-size: 17px; }
+    nav.main { gap: 2px; }
+    nav.main .gh { display: none; }
+    .dl-menu > button { padding: 8px 7px; }
+    .dl-panel { position: fixed; top: 56px; left: 12px; right: 12px; min-width: 0; max-width: none; }
+    .btn { padding: 0 12px; height: 36px; font-size: 12px; }
+    .download { padding: 22px; }
+    section.block { padding: 56px 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .sheet, .merged, .check, .scan, .chip, .blob { animation: none !important; }
@@ -203,11 +217,11 @@
       <a href="#fitur" class="hide-sm">Fitur</a>
       <a href="#privasi" class="hide-sm">Privasi</a>
       <div class="dl-menu">
-        <button type="button" aria-haspopup="true">Unduh <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden><path d="m6 9 6 6 6-6"/></svg></button>
-        <div class="dl-panel" role="menu">
-          <a href="https://github.com/Mambruk60/pdfkan/releases/download/v0.1.0/pdfkan-release.apk">Android APK<small>pdfkan-release.apk · v0.1.0 · ditandatangani resmi</small></a>
-          <a href="https://github.com/Mambruk60/pdfkan/releases" target="_blank" rel="noopener">Semua rilis<small>Riwayat versi di GitHub Releases</small></a>
-          <a href="./app/">Versi web / PWA<small>Langsung jalan di browser, bisa dipasang</small></a>
+        <button type="button" id="dl-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="dl-panel">Unduh <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="dl-panel" id="dl-panel" role="menu" aria-labelledby="dl-toggle">
+          <a role="menuitem" href="https://github.com/Mambruk60/pdfkan/releases/download/v0.1.0/pdfkan-release.apk">Android APK<small>pdfkan-release.apk · v0.1.0 · ditandatangani resmi</small></a>
+          <a role="menuitem" href="https://github.com/Mambruk60/pdfkan/releases" target="_blank" rel="noopener">Semua rilis<small>Riwayat versi di GitHub Releases</small></a>
+          <a role="menuitem" href="./app/">Versi web / PWA<small>Jalan langsung di browser · bisa dipasang · offline</small></a>
         </div>
       </div>
       <a class="gh" href="https://github.com/Mambruk60/pdfkan" target="_blank" rel="noopener" aria-label="GitHub pdfkan">
@@ -224,7 +238,7 @@
       <div>
         <span class="kicker">Mesin PDF privat</span>
         <h1>PDF-mu tidak pernah meninggalkan <em>perangkatmu.</em></h1>
-        <p class="lede">Gabung, pisah, kompres, tanda tangan, kunci dan konversi dokumen - semuanya diproses lokal, tanpa akun dan tanpa unggahan.</p>
+        <p class="lede">35 alat PDF yang diproses lokal di perangkatmu: gabung, pisah, kompres, tanda tangan, kunci, konversi, hingga Pemindai dokumen dengan OCR. Tanpa unggahan, tanpa akun.</p>
         <div class="cta">
           <a class="btn primary" href="https://github.com/Mambruk60/pdfkan/releases/download/v0.1.0/pdfkan-release.apk">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
@@ -233,7 +247,7 @@
           <a class="btn ghost" href="./app/">Buka aplikasi web</a>
         </div>
         <div class="micro">
-          <span><i></i>100% lokal</span><span><i></i>tanpa akun</span><span><i></i>open source</span>
+          <span><i></i>100% lokal</span><span><i></i>tanpa akun</span><span><i></i>35 alat</span><span><i></i>PWA offline</span>
         </div>
       </div>
 
@@ -293,38 +307,53 @@
       <div class="sec-head reveal">
         <p class="sec-kicker">Fitur</p>
         <h2>Satu kotak alat, semua di perangkatmu.</h2>
-        <p>Tiga puluh lima alat untuk pekerjaan PDF sehari-hari - dari menggabung halaman sampai mengunci dokumen, plus Pemindai, Pustaka, Ruang Kerja, Buat PDF, dan Batch.</p>
+        <p>35 alat untuk pekerjaan PDF sehari-hari - dari menggabung halaman sampai mengunci dokumen, plus Pemindai OCR, Pustaka, Ruang Kerja, Buat PDF, dan Batch. Semua jalan lokal, di browser maupun APK Android.</p>
       </div>
       <div class="cards">
         <div class="card reveal">
           <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></div>
           <h3>Gabung &amp; pisah</h3>
-          <p>Satukan beberapa dokumen atau ambil halaman tertentu lewat pratinjau visual atau rentang.</p>
+          <p>Satukan beberapa dokumen atau ambil halaman tertentu lewat pratinjau visual, rentang, per N halaman, atau per ukuran.</p>
         </div>
         <div class="card reveal d1">
           <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></div>
-          <h3>Kompres tiga tingkat</h3>
-          <p>Pilih kualitas tinggi, seimbang, atau paling kecil - dan kamu tidak pernah menerima berkas yang lebih besar.</p>
+          <h3>Kompres &amp; target ukuran</h3>
+          <p>Tiga tingkat kualitas atau target 200/500/900 KB &amp; kustom - hasil tidak pernah lebih besar dari aslinya.</p>
         </div>
         <div class="card reveal d2">
           <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-          <h3>Kunci &amp; buka kunci</h3>
-          <p>Enkripsi AES-256 dengan kata sandi, atau buka berkas terkunci milikmu sendiri.</p>
+          <h3>Kunci &amp; keamanan</h3>
+          <p>Enkripsi AES-256, buka kunci berkasmu sendiri, atur izin cetak/salin/ubah, sensor permanen, dan bersihkan metadata.</p>
         </div>
         <div class="card reveal">
           <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden><path d="M4 17 10 11 14 15 20 7"/><path d="M20 12V7h-5"/></svg></div>
           <h3>Konversi lengkap</h3>
-          <p>PDF ke JPG/PNG (72-300 DPI), gambar ke PDF, ekstrak gambar, dan ambil teks dari dokumen.</p>
+          <p>PDF ke JPG/PNG 72-300 DPI, gambar ke PDF, ekstrak gambar, PDF ke teks OCR Inggris/Indonesia, PDF ke Word (.docx), ekstrak tabel CSV/XLSX.</p>
         </div>
         <div class="card reveal d1">
-          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></div>
-          <h3>Kerja halaman visual</h3>
-          <p>Putar, susun ulang, nomori, dan beri tanda air dengan pratinjau halaman sungguhan.</p>
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg></div>
+          <h3>Pemindai &amp; OCR</h3>
+          <p>Pindai dokumen/kartu: potong tepi, koreksi perspektif, mode kartu ID, luruskan &amp; perjelas, OCR searchable dengan skor kepercayaan, simpan ke Pustaka.</p>
         </div>
         <div class="card reveal d2">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></div>
+          <h3>Kerja halaman visual</h3>
+          <p>Putar, susun ulang, N-Up, booklet, nomor halaman, header &amp; footer, tanda air, stempel, isi formulir, potong, ubah ukuran, bandingkan.</p>
+        </div>
+        <div class="card reveal">
           <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden><path d="M20 6 9 17l-5-5"/></svg></div>
-          <h3>Perbaiki &amp; tanda tangan</h3>
-          <p>Bangun ulang berkas rusak, dan bubuhkan tanda tangan yang bisa dipakai ulang.</p>
+          <h3>Tanda tangan &amp; perbaikan</h3>
+          <p>Tanda tangan bisa diseret dan dipakai ulang, stempel gambar, bangun ulang berkas rusak, laporan pemeriksaan berkas.</p>
+        </div>
+        <div class="card reveal d1">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden><path d="M4 5h4v14H4z"/><path d="M10 5h4v14h-4z"/><path d="M16 5h4v14h-4z"/></svg></div>
+          <h3>Pustaka, Ruang Kerja &amp; Batch</h3>
+          <p>Pustaka lokal (folder, tag, favorit, versi, sampah, cari teks penuh), viewer PDF dengan zoom/thumbnail/overlay, Buat PDF dari template, dan Batch hasil ZIP.</p>
+        </div>
+        <div class="card reveal d2">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
+          <h3>Offline di HP &amp; browser</h3>
+          <p>PWA bisa dipasang dan tetap jalan offline setelah kunjungan pertama + APK Android bertanda tangan. Layout edge-to-edge aman status bar, notch, navigation bar, dan keyboard.</p>
         </div>
       </div>
     </div>
@@ -358,13 +387,13 @@
       <div class="sec-head reveal">
         <p class="sec-kicker">Privasi</p>
         <h2>Berkasmu tidak pernah dikirim ke mana pun.</h2>
-        <p>Semua mesin - penggabungan, render halaman, enkripsi - berjalan di perangkat. Tidak ada server dokumen yang bisa bocor, karena tidak ada servernya.</p>
+        <p>Semua mesin - penggabungan, render halaman, OCR, enkripsi - berjalan di perangkat. Tidak ada server dokumen yang bisa bocor, karena tidak ada servernya. Setelah kunjungan pertama, versi web/PWA bahkan bisa dipakai offline.</p>
       </div>
       <div class="privacy-grid">
         <div class="card reveal"><h3>Tanpa akun</h3><p>Tidak ada pendaftaran, login, atau profil pengguna.</p></div>
         <div class="card reveal d1"><h3>Tanpa pelacak</h3><p>Tidak ada analitik, iklan, atau skrip pihak ketiga di aplikasi.</p></div>
-        <div class="card reveal d2"><h3>Riwayat milikmu</h3><p>Hasil tersimpan lokal dan bisa dihapus kapan saja - per entri atau semuanya.</p></div>
-        <div class="card reveal d3"><h3>Open source</h3><p>Kodenya terbuka di GitHub, siapa pun bisa memeriksanya.</p></div>
+        <div class="card reveal d2"><h3>Riwayat milikmu</h3><p>Hasil tersimpan lokal di IndexedDB dan bisa dihapus kapan saja - per entri atau semuanya.</p></div>
+        <div class="card reveal d3"><h3>Kode terbuka</h3><p>Kodenya tersedia di GitHub untuk transparansi dan audit siapa pun.</p></div>
       </div>
     </div>
   </section>
@@ -375,16 +404,16 @@
         <div>
           <p class="sec-kicker">Unduh</p>
           <h2>Bawa pdfkan ke mana-mana.</h2>
-          <p>APK Android tersedia di halaman Releases GitHub. Versi web langsung jalan di browser - dan bisa dipasang sebagai aplikasi.</p>
+          <p>APK Android v0.1.0 (bertanda tangan) tersedia di GitHub Releases. Versi web/PWA langsung jalan di browser - bisa dipasang sebagai aplikasi dan tetap berfungsi offline setelah kunjungan pertama.</p>
           <div class="cta">
             <a class="btn primary" href="https://github.com/Mambruk60/pdfkan/releases/download/v0.1.0/pdfkan-release.apk">Unduh APK v0.1.0</a>
-            <a class="btn ghost" href="https://github.com/Mambruk60/pdfkan/releases" target="_blank" rel="noopener">Semua rilis</a>
             <a class="btn ghost" href="./app/">Buka versi web</a>
+            <a class="btn ghost" href="https://github.com/Mambruk60/pdfkan/releases" target="_blank" rel="noopener">Semua rilis</a>
           </div>
-          <p class="note">APK ditandatangani kunci rilis resmi pdfkan (SHA-256 2B:5B:D7:8C:D8:00:A5:8E:43:E3:32:9E:CE:C1:8E:92:64:CA:4A:76:C1:B0:97:1E:2C:ED:4B:D5:DF:65:67:F8). Perbarui hanya dari tautan ini atau GitHub Releases.</p>
+          <p class="note">APK ditandatangani kunci rilis resmi pdfkan (SHA-256 2B:5B:D7:8C:D8:00:A5:8E:43:E3:32:9E:CE:C1:8E:92:64:CA:4A:76:C1:B0:97:1E:2C:ED:4B:D5:DF:65:67:F8). Android 8+ (minSdk 26). Perbarui hanya dari tautan ini atau GitHub Releases.</p>
         </div>
         <div class="qr" aria-hidden="true">
-          <span>APK &amp; web<br>di GitHub</span>
+          <span>APK v0.1.0<br>Web / PWA</span>
         </div>
       </div>
     </div>
@@ -397,6 +426,7 @@
     <nav aria-label="Footer">
       <a href="https://github.com/Mambruk60/pdfkan" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/Mambruk60/pdfkan/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="./app/">Versi web</a>
       <a href="./app/#/privacy">Privasi</a>
       <a href="./app/#/terms">Ketentuan</a>
     </nav>
@@ -404,6 +434,39 @@
 </footer>
 
 <script>
+  // Download dropdown: click/touch toggle, outside click & Escape close, ARIA sync.
+  (function () {
+    const menu = document.querySelector(".dl-menu");
+    const toggle = document.getElementById("dl-toggle");
+    const panel = document.getElementById("dl-panel");
+    if (!menu || !toggle || !panel) return;
+
+    function setOpen(open) {
+      menu.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    }
+
+    toggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setOpen(!menu.classList.contains("open"));
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!menu.contains(e.target)) setOpen(false);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.classList.contains("open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    panel.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setOpen(false);
+    });
+  })();
+
   // section reveals; cheap and reduced-motion friendly
   const els = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

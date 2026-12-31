@@ -5,7 +5,7 @@
 <h1 align="center">pdfkan</h1>
 
 <p align="center"><strong>Alat PDF privat yang berjalan sepenuhnya di perangkatmu.</strong><br>
-Gabung, pisah, kompres, tanda tangan, kunci dan konversi PDF - tanpa unggahan, tanpa akun, tanpa pelacakan.</p>
+Gabung, pisah, kompres, tanda tangan, kunci, konversi, dan pindai PDF - tanpa unggahan, tanpa akun, tanpa pelacakan.</p>
 
 <p align="center">
   <a href="https://github.com/Mambruk60/pdfkan/releases"><img alt="versi" src="https://img.shields.io/badge/versi-0.1.0-117a42"></a>
@@ -36,10 +36,10 @@ Kebanyakan alat PDF di internet adalah situs yang meminta kamu mengunggah dokume
 | --- | --- |
 | **Edit** | Gabung PDF (pratinjau, putar per berkas) · Pisah PDF (per halaman, per N halaman, per ukuran) · Hapus Halaman · Sisipkan PDF · Putar PDF (per halaman atau semua) · Susun Ulang PDF · Potong PDF · Ubah Ukuran PDF · N-Up (2/4/6/9 per lembar) · Booklet PDF · Nomor Halaman · Header & Footer · Tanda Air · Stempel Gambar · Tanda Tangan (seret & atur posisi, latar putih otomatis dihapus) · Isi Formulir PDF · Bandingkan PDF |
 | **Aman** | Kunci PDF (AES-256) · Buka Kunci PDF · Batasi PDF (izin cetak/salin/ubah) · Sensor PDF · Bersihkan PDF (metadata, lampiran, skrip, anotasi) · Metadata |
-| **Konversi** | PDF ke Gambar (JPG/PNG, 72-300 DPI, pilih halaman) · Gambar ke PDF (A4/Letter/ikuti gambar, margin, urutkan) · Ekstrak Gambar · PDF ke Teks (OCR lokal Inggris/Indonesia, pilih halaman) · OCR Searchable PDF · PDF ke Word (.docx) · Ekstrak Tabel (CSV) · Pemindai (potong tepi dokumen, luruskan & perjelas, OCR, simpan ke Pustaka) |
+| **Konversi** | PDF ke Gambar (JPG/PNG, 72-300 DPI, pilih halaman) · Gambar ke PDF (A4/Letter/ikuti gambar, margin, urutkan) · Ekstrak Gambar · PDF ke Teks (OCR lokal Inggris/Indonesia, pilih halaman) · OCR Searchable PDF · PDF ke Word (.docx) · Ekstrak Tabel (CSV) · **Pemindai** (potong tepi dokumen, koreksi perspektif, mode kartu ID rasio ISO ID-1, luruskan & perjelas, OCR searchable dengan skor kepercayaan, simpan ke Pustaka dengan pencarian teks penuh) |
 | **Optimasi** | Kompres PDF (kualitas tinggi, standar, paling kecil, atau target 200/500/900 KB & kustom) · Hitam Putih · Mode Gelap PDF · Perbaiki PDF |
 
-Plus: **Ruang Kerja** (viewer dengan zoom, thumbnail, cari teks di PDF, dan overlay teks/gambar/sorotan/kotak), **Buat PDF** dari template (surat, sertifikat, kwitansi), **Pustaka** dokumen lokal (folder, tag, favorit, versi, sampah, pencarian teks penuh), **Batch** (ekstrak teks / kompres / mode gelap untuk banyak PDF sekaligus, hasil ZIP), laporan pemeriksaan berkas di Perbaiki PDF, riwayat hasil dengan unduh ulang dan pencarian teks penuh, cetak PDF langsung dari kartu hasil, pengaturan tema terang/gelap/sistem, batas riwayat dan hapus otomatis, serta UI berbahasa Indonesia.
+Plus: **Ruang Kerja** (viewer dengan zoom, thumbnail, cari teks di PDF, dan overlay teks/gambar/sorotan/kotak), **Buat PDF** dari template (surat, sertifikat, kwitansi), **Pustaka** dokumen lokal (folder, tag, favorit, versi, sampah, pencarian teks penuh), **Batch** (ekstrak teks / kompres / mode gelap untuk banyak PDF sekaligus, hasil ZIP), laporan pemeriksaan berkas di Perbaiki PDF, riwayat hasil dengan unduh ulang dan pencarian teks penuh, cetak PDF langsung dari kartu hasil, pengaturan tema terang/gelap/sistem, batas riwayat dan hapus otomatis, UI berbahasa Indonesia, PWA offline (service worker precache seluruh aset), serta layout Android edge-to-edge dengan pengelolaan safe-area/notch/keyboard dan APK rilis bertanda tangan.
 
 ## Tampilan
 
@@ -49,20 +49,10 @@ Plus: **Ruang Kerja** (viewer dengan zoom, thumbnail, cari teks di PDF, dan over
 
 ## Demo & unduhan
 
-- **APK Android:** [GitHub Releases](https://github.com/Mambruk60/pdfkan/releases) - rilis pertama v0.1.0 (APK ditandatangani) tersedia di sana.
-
-### Landing page & versi web (GitHub Pages)
-
-Landing page dan versi web sudah ada di repo ini (folder `docs/`), tetapi **GitHub Pages belum diaktifkan**, jadi tautan di bawah baru hidup setelah itu:
-
-1. Buka **Settings ? Pages** di repo ini.
-2. Source: **Deploy from a branch**, branch **`main`**, folder **`/docs`**, lalu **Save**.
-3. Tunggu sekitar satu menit.
-
-- Landing page: https://mambruk60.github.io/pdfkan/
-- Versi web: https://mambruk60.github.io/pdfkan/app/
-
-Setelah aktif, tautan yang sama bisa dipasang di kolom **About ? Website** repo.
+- **Landing page:** https://mambruk60.github.io/pdfkan/
+- **Versi web / PWA:** https://mambruk60.github.io/pdfkan/app/
+- **APK Android:** [GitHub Releases](https://github.com/Mambruk60/pdfkan/releases) - rilis v0.1.0, APK bertanda tangan kunci resmi (`pdfkan-release.apk`, unduh langsung dari menu **Unduh** di landing page).
+- **GitHub Pages** aktif dari branch `main`, folder `/docs` (build web di `docs/app` disinkronkan dari `dist` setiap rilis).
 
 ## Paket & rilis
 
@@ -73,7 +63,9 @@ Setelah aktif, tautan yang sama bisa dipasang di kolom **About ? Website** repo.
 | Distribusi web | PWA (installable, offline cache) |
 | Distribusi Android | APK lewat GitHub Releases |
 | Android applicationId | `app.pdfkan` |
-| Status | rilis pertama v0.1.0 tersedia di GitHub Releases (APK ditandatangani) |
+| Signing Android | keystore lokal PKCS12/RSA-4096 (tidak di repo) via `android/keystore.properties`; APK Signature Scheme v2 |
+| Rentang Android | minSdk 26 (Android 8+) sampai API 37 |
+| Status | v0.1.0 tersedia di GitHub Releases (APK ditandatangani + pembaruan perbaikan layout mobile); landing page & PWA aktif di GitHub Pages |
 
 ## Stack
 
@@ -96,37 +88,39 @@ Setelah aktif, tautan yang sama bisa dipasang di kolom **About ? Website** repo.
 # butuh Node 20+
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # typecheck + build produksi (dist/)
+npm run build      # typecheck + vite build + generate precache service worker (dist/)
 npm run test:e2e   # suite Playwright (memakai Google Chrome yang terpasang)
 
 # APK Android (butuh JDK 17 + Android SDK platform 37)
 npm run build
 npx cap sync android
-cd android && ./gradlew assembleDebug   # android/app/build/outputs/apk/debug/app-debug.apk
+cd android && ./gradlew assembleDebug     # debug APK
+cd android && ./gradlew assembleRelease   # release APK bertanda tangan (butuh android/keystore.properties lokal)
 ```
 
 ## Struktur proyek
 
 ```
 src/
-  components/   Shell navigasi, Dropzone, Toast, primitif UI
-  lib/          mesin PDF, job pipeline, riwayat & Pustaka (IndexedDB), pengaturan, native bridge
+  components/   Shell navigasi + drawer, Dropzone, Toast, primitif UI
+  hooks/        useViewport (viewport/keyboard CSS vars)
+  lib/          mesin PDF, job pipeline, riwayat & Pustaka (IndexedDB), storage/quota guard, scanCrop/scanClean, pengaturan, native bridge
   pages/        Beranda, Aktivitas, Pustaka, Ruang Kerja, Buat PDF, Batch, Pengaturan, Tentang, dll.
-  tools/        satu berkas per alat PDF + registry + kerangka ToolPage
-  workers/      Web Worker (gabung PDF)
-  styles/       token desain + entry Tailwind
-e2e/            spec end-to-end Playwright
-docs/           landing page GitHub Pages + build web (docs/app)
+  tools/        satu berkas per alat PDF + registry + kerangka ToolPage (termasuk ScanTool/Pemindai)
+  workers/      Web Worker (gabung PDF, pemrosesan gambar Pemindai)
+  styles/       token desain + entry Tailwind (safe-area & keyboard utilities)
+e2e/            spec end-to-end Playwright (termasuk mobile-audit & pwa-offline)
+docs/           landing page GitHub Pages (index.html + aset) + build web (docs/app)
 replica/        dokumen perencanaan: recon, arsitektur, parity, brand, engine-registry, build-log
-scripts/        pembantu aset merek & fixture
-public/         manifest PWA, service worker, ikon, model OCR (tesseract)
-android/        wrapper Capacitor: intent PDF (buka dari file manager / share sheet), plugin FileReceiver
+scripts/        pembantu aset merek & fixture + generator precache service worker (precache-sw.js)
+public/         manifest PWA, ikon, model OCR (tesseract); service worker dihasilkan ke dist/sw.js saat build
+android/        wrapper Capacitor: intent PDF (buka dari file manager / share sheet), plugin FileReceiver, Edge-to-edge via SystemBars
 ```
 
 ## Pengujian
 
-- 200 test end-to-end (Playwright + Chrome terpasang) - semua alur alat utama, viewport 390px untuk setiap rute, dan pemindaian aksesibilitas axe di setiap rute.
-- Typecheck strict TypeScript dan build produksi bersih.
+- 231 test end-to-end (41 berkas, Playwright + Chrome terpasang) - alur semua alat utama, audit layout mobile 320/360/375/390/412/430px + desktop (drawer buka/tutup, landscape, short screen, safe-area/notch, keyboard), viewport 390px untuk setiap rute, axe aksesibilitas setiap rute, dan boot offline PWA.
+- Typecheck strict TypeScript, build produksi bersih, dan verifikasi `assembleDebug`/`assembleRelease` Gradle.
 
 ## Privasi
 
@@ -134,7 +128,7 @@ Aplikasi tidak mengirim dokumen ke mana pun. Kebijakan lengkapnya ada di aplikas
 
 ## Roadmap
 
-- [x] Shell 34 alat, riwayat lokal, pengaturan
+- [x] Shell 35 alat, riwayat lokal, pengaturan
 - [x] Kunci/Buka Kunci PDF (AES-256), tanda tangan, ekstrak gambar
 - [x] Alat lanjutan: crop, resize, N-up, booklet, header/footer, isi formulir, stempel gambar, sensor, batasi izin, PDF ke Word, mode gelap
 - [x] Kompres ke target ukuran, pisah per N halaman / per ukuran, OCR searchable PDF, bandingkan PDF, bersihkan PDF
@@ -146,9 +140,12 @@ Aplikasi tidak mengirim dokumen ke mana pun. Kebijakan lengkapnya ada di aplikas
 - [x] Processing lanjutan: Ekstrak Tabel ke CSV, laporan pemeriksaan berkas, OCR Bahasa Indonesia, antrean Batch dengan hasil ZIP
 - [x] Infrastruktur: pipeline Validasi → Proses → Verifikasi untuk semua keluaran, Web Worker untuk Gabung PDF, registry operasi + peta mesin di `replica/engine-registry.md`
 - [x] Engine presisi: PDFium WASM (mesin teks/render kedua), qpdf WASM (`--check`, dekripsi, kompres lossless), OxiPNG + MozJPEG (`@jsquash`), pembersih pindaian sebelum OCR (deskew + kontras), deteksi tabel bergaris (grid) + ekspor XLSX, PDF ke Word via pustaka `docx` dengan tabel Word asli
-- [x] Wrapper Android (Capacitor): buka PDF dari file manager & share sheet (intent VIEW/SEND + plugin FileReceiver), tombol back Android, file handler PWA (`launchQueue`), APK debug ter-build lewat Gradle
-- [x] Pemindai: alur capture → arsip (potong tepi dokumen, luruskan & perjelas, OCR Inggris/Indonesia, simpan ke Pustaka dengan pencarian teks penuh) - roadmap Option C tahap 1
-- [x] Rilis APK pertama v0.1.0 di GitHub Releases (APK release ditandatangani kunci resmi; landing page dilengkapi menu Unduh)
+- [x] Wrapper Android (Capacitor): buka PDF dari file manager & share sheet (intent VIEW/SEND + plugin FileReceiver), tombol back Android, file handler PWA (`launchQueue`), APK release bertanda tangan lewat Gradle
+- [x] Pemindai lengkap (roadmap Option C): potong tepi dokumen, koreksi perspektif/keystone, mode kartu identitas ISO ID-1, luruskan & perjelas, OCR Inggris/Indonesia, lapisan teks tersembunyi PDF searchable (satu pass OCR), skor kepercayaan + peringatan confidence rendah, simpan ke Pustaka dengan pencarian teks penuh, guard kuota IndexedDB, worker pemrosesan gambar
+- [x] PWA offline: service worker precache seluruh aset build (termasuk worker PDF & model OCR), indikator Mode offline, test boot ulang offline
+- [x] Audit & perbaikan layout mobile: edge-to-edge Android via Capacitor SystemBars (safe-area CSS vars env() fallback), header di bawah status bar/notch, drawer dengan padding safe-area + scroll independen + kunci scroll + tombol back, viewport 100dvh/keyboard-aware, action bar aman di atas navigation bar/keyboard, tanpa overflow 320–430px, copy hero & typo diperbaiki
+- [x] Rilis APK v0.1.0 di GitHub Releases (APK release ditandatangani kunci resmi; aset diperbarui dengan perbaikan layout mobile; landing page punya menu Unduh dengan tautan APK langsung + versi web/PWA)
+- [x] Landing page & versi web aktif di GitHub Pages (https://mambruk60.github.io/pdfkan/ dan /app/), menu Unduh dapat diakses via klik/keyboard/touch
 
 ## Kontribusi
 
